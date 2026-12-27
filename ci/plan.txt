@@ -1,8 +1,3 @@
 fmt
-lab-prich+mim
-lab-prich+vol
-old-prich+lic
-lab-baza
-lab-melkie
-lab-skor2
-# 1798379033
+lab-prich+shr
+# 1798379094

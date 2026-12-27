@@ -374,7 +374,7 @@ export const MORPH = {
 
 // ---------- кожа ----------
 const HEAD_FS = `
-uniform sampler2D tM,tZ,tP,tB,tG,tV;uniform vec3 uTone,uHair,uBrow,uIris,uRed,uLip;uniform vec4 uL[${LN}];uniform vec4 uBr,uFade,uEy;uniform float uHa,uBa,uMu,uFk,uBs,uSeed,uSw,uBt,uJn;
+uniform sampler2D tM,tZ,tP,tB,tG,tV;uniform vec3 uTone,uHair,uBrow,uIris,uRed,uLip;uniform vec4 uL[${LN}];uniform vec4 uBr,uFade,uEy,uSc;uniform float uHa,uBa,uMu,uFk,uBs,uSeed,uSw,uBt,uJn;
 varying vec3 vC;
 float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
@@ -396,6 +396,8 @@ if(vC.z<.5){
  // брови
  vec2 b=vec2((th-uBr.x)/uBr.y,.5-(ph-uBr.z-(th-.36)*uEy.w)/uBr.w);
  if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r;col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
+ // шрам у редких: тонкая светлая черта, бровь в этом месте не растёт
+ if(uSc.w>0.){vec2 q=vec2(th*sign(vMapUv.x-.5)-uSc.x,ph-uSc.y);q=vec2(q.x*cos(uSc.z)+q.y*sin(uSc.z),q.y*cos(uSc.z)-q.x*sin(uSc.z));float d=abs(q.x+.012*sin(q.y*38.)),s=smoothstep(uSc.w,uSc.w*.7,abs(q.y));col=mix(col,uTone*vec3(1.08,.98,.95),smoothstep(.013,.004,d)*s*.75);col*=1.-.16*smoothstep(.03,.012,d)*smoothstep(.006,.014,d)*s;}
  // тень корней волос и щетина
  float sv=texture2D(tV,vMapUv).r,ea=smoothstep(.35,.27,vC.z);
  float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.8+(sv-.5)*.9,ha=smoothstep(-.35,.8,dh)*uHa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
@@ -438,6 +440,7 @@ export function skinMat(o) {
     uBr: { value: new T.Vector4() },
     uFade: { value: new T.Vector4() },
     uEy: { value: new T.Vector4() },
+    uSc: { value: new T.Vector4() },
     uHa: { value: 0 },
     uBa: { value: 0 },
     uMu: { value: 0 },
@@ -537,5 +540,18 @@ export function skinSet(m, ob, st, gz) {
   U.uFk.value = ob.fk || 0;
   U.uBs.value = (ob.bs ?? 0.4) * (1 - dark * 0.5);
   U.uSeed.value = ((ob.seed || 1) % 977) / 7;
+  // место шрама: бровь, скула, подбородок или лоб. Номер игрока решает, есть ли он; sc в таблице: 1–4, 0 нет
+  const sc = ob.sc ?? ((ob.seed || 0) % 29 === 11 ? 1 + ((ob.seed >> 6) % 4) : 0),
+    sg = (ob.seed >> 4) % 2 ? 1 : -1;
+  U.uSc.value.set(
+    ...(sc && !ob.fem
+      ? [
+          [0.4 * sg, -0.02, 0.35, 0.11],
+          [0.55 * sg, -0.42, -0.9, 0.1],
+          [0.16 * sg, -0.93, 1.2, 0.07],
+          [0.26 * sg, 0.24, 0.5, 0.1],
+        ][sc - 1]
+      : [0, 0, 0, 0])
+  );
   U.uEy.value.set(gz ? gz[0] : 0, gz ? gz[1] : 0, 0, ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012);
 }
