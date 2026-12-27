@@ -74,16 +74,16 @@ BODY = [i for i, g in enumerate(FG) if g == 'body']
 IB = tri([FV[i] for i in BODY])
 
 
-def person(eth=(1, 0, 0), old=0., mus=.7, wt=.45, ex={}):
+def person(eth=(1, 0, 0), old=0., mus=.7, wt=.45, ex={}, sex='male'):
     """eth: доли европейца, африканца, азиата; old 0–1; mus, wt 0–1; ex: черта → сила."""
     X = V0.copy()
     for e, k in zip(('caucasian', 'african', 'asian'), eth):
-        add(X, f'macrodetails/{e}-male-young', k * (1 - old)); add(X, f'macrodetails/{e}-male-old', k * old)
+        add(X, f'macrodetails/{e}-{sex}-young', k * (1 - old)); add(X, f'macrodetails/{e}-{sex}-old', k * old)
     w = wt * 2 - 1; h = max(0, mus * 2 - 1)
     for a, ka in (('young', 1 - old), ('old', old)):
         for m, km in (('averagemuscle', 1 - h), ('maxmuscle', h)):
             for n, kw in (('averageweight', 1 - abs(w)), ('maxweight', max(0, w)), ('minweight', max(0, -w))):
-                add(X, f'macrodetails/universal-male-{a}-{m}-{n}', ka * km * kw)
+                add(X, f'macrodetails/universal-{sex}-{a}-{m}-{n}', ka * km * kw)
     for n, k in ex.items(): add(X, n, k)
     return X
 

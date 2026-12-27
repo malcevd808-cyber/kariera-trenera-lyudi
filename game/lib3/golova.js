@@ -324,19 +324,19 @@ if(vC.z<.5){
  float red=zz.g*(.12+.55*uBs)+(vn(vMapUv*22.+uSeed)-.5)*.16;col*=mix(vec3(1.),uRed,clamp(red,0.,1.));
  col*=mix(vec3(1.),uLip,zz.r);
  if(uFk>.01){float m=smoothstep(.95,.35,th)*smoothstep(-.8,-.45,ph)*smoothstep(.3,-.12,ph);for(int j=0;j<2;j++){vec2 q=vMapUv*(j==0?vec2(250.,200.):vec2(390.,330.))+uSeed+float(j)*7.3,c=floor(q);float r=h1(c),c2=vn(q*.13);float d=length((fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.85)*vec2(1.,.8+.5*fract(r*3.)));col*=1.-smoothstep(.34,.04,d)*step(1.-uFk*(.25+.6*c2),fract(r*29.))*m*(.10+.22*fract(r*41.));}}
- {vec2 q=vMapUv*vec2(26.,24.)+uSeed*3.1,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.7);col*=1.-smoothstep(.075,.04,d*(1.+fract(r*31.)))*step(.955,fract(r*19.))*.55;}
+ {vec2 q=vMapUv*vec2(26.,24.)+uSeed*3.1,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.7);col*=1.-smoothstep(.075,.04,d*(1.+fract(r*31.)))*step(.968,fract(r*19.))*.5*step(ph,L.x-.05);}
  // брови
  vec2 b=vec2((th-uBr.x)/uBr.y,.5-(ph-uBr.z-(th-.36)*uEy.w)/uBr.w);
  if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r;col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
  // тень корней волос и щетина
- float sv=texture2D(tV,vMapUv).r,ea=smoothstep(.29,.20,vC.z);
+ float sv=texture2D(tV,vMapUv).r,ea=smoothstep(.35,.27,vC.z);
  float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.8+(sv-.5)*.9,ha=smoothstep(-.35,.8,dh)*uHa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
  float dt=(L.y-ph)*${RAD.toFixed(1)}+(nz-.5)*.3+(sv-.5)*.35,dl=(ph-L.z)*${RAD.toFixed(1)}+(nz-.5)*.5,ba=smoothstep(-.12,.42,dt)*smoothstep(-.2,1.1,dl);
  float mq=1.6*pow(th,2.4),me=smoothstep(.21,.30,th)*uJn;
  ba=max(ba,uMu*smoothstep(.37,.31,th)*smoothstep(-.592-mq,-.616-mq,ph)*smoothstep(-.715-me,-.695-me,ph)*(.6+.4*smoothstep(0.,.025,th)))*(1.-smoothstep(.1,.6,zz.r))*uBa*ea;
  gHair=max(ha,ba);
  // волоски: рисунок роста режется порогом, при редких волосах остаётся ровная тень
- float ch=ha*mix(1.,.62+.38*smoothstep(.96-ha*1.15,1.2-ha*1.15,sv),smoothstep(.32,.6,ha)),cb=ba*mix(1.,.45+.62*smoothstep(1.-ba*1.05,1.3-ba*1.05,sv),smoothstep(.0,.25,ba));
+ float ch=ha*mix(1.,.62+.38*smoothstep(.96-ha*1.15,1.2-ha*1.15,sv),smoothstep(.55,.85,ha)),sb=mix(vn(vMapUv*vec2(690.,610.)),sv,smoothstep(.6,.75,uBa)),cb=ba*mix(1.,.55+.55*smoothstep(1.-ba*1.05,1.35-ba*1.05,sb),smoothstep(.0,.25,ba));
  col=mix(col,uHair*(.76+.4*sv),clamp(ch*1.04,0.,.97));col=mix(col,uBrow*(.78+.36*sv),clamp(cb,0.,.95));
  gR=mix(gR,.78,gHair*.8);
 }else if(vC.z<1.5){

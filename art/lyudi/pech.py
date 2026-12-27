@@ -61,14 +61,15 @@ hair_a = np.maximum(hair, ss(.50, .74, TH) * ss(-.62, -.34, PH)) * SKIN
 def save(n, a, q=90, **k): Image.fromarray(np.clip(a * 255 + .5, 0, 255).astype('u1')).save(OUT + n + '.webp', quality=q, method=6, **k)
 
 
-KEYS = dict(y='young_caucasian_male', y2='young_caucasian_male2', m='middleage_caucasian_male', o='old_caucasian_male', a='young_african_male', am='old_african_male', s='young_asian_male')
+KEYS = dict(y='young_caucasian_male', y2='young_caucasian_male2', m='middleage_caucasian_male', o='old_caucasian_male', a='young_african_male', am='old_african_male', s='young_asian_male',
+            fy='young_caucasian_female', fm='middleage_caucasian_female', fa='young_african_female', fs='young_asian_female')
 relief = {}
 for k, f in KEYS.items():
     im = np.asarray(Image.open(SK + f + '_2k.webp').convert('RGB')).astype(float) / 255
     c = samp(im, OU[..., 0], OU[..., 1])
     face = SKIN & (TH < .75) & (PH > -.75) & (PH < .15) & (P3[..., 1] > 160)
     mean = np.median(c[face], 0)
-    H_ = hair_a if k in ('a', 'am') else hair
+    H_ = hair_a if k in ('a', 'am', 'fa') else hair
     # волосы черепа убираем: дальше от лица ровный тон лба и чуть пятен
     lo = np.median(c[SKIN & (TH < .5) & (PH > .02) & (PH < .16)], 0)
     ns = gauss(rs.normal(size=(Z, Z)), 14); ns = ns / ns.std() * .012 + gauss(rs.normal(size=(Z, Z)), 1.2) * .035
@@ -77,7 +78,7 @@ for k, f in KEYS.items():
     # свет, нарисованный на снимке, убираем наполовину: свет даёт сама сцена
     L = r @ np.array([.3, .59, .11]); w = np.where(SKIN, 1., 0.); b = gauss(L * w, 26) / np.maximum(gauss(w, 26), 1e-3)
     r = r / (1 + (np.clip(b, .55, 1.5)[..., None] - 1) * .55)
-    if k in ('a', 'am'):   # на тёмной коже цвет снимка пёстрый: оставляем светотень и треть цвета
+    if k in ('a', 'am', 'fa'):   # на тёмной коже цвет снимка пёстрый: оставляем светотень и треть цвета
         l = (r @ np.array([.3, .59, .11]))[..., None]; l = 1 + (l - 1) * .8; r = l * (1 + (r / np.maximum(l, .05) - 1) * .3)
     r = np.where(SKIN[..., None], np.clip(r, .3, 1.55), 1)
     # рот изнутри, зубы, язык рисуются тут же и тоном кожи не красятся

@@ -81,17 +81,29 @@ L = {
     # ещё один европеец для смесей
     'Male_Adult_05': ((.7, .3, 0), .02, .7, .42, dict(ov=.3, ck=.35, nl=.15, ll=.3, ul=.2, jw=.1), {'nose-3-l': .5}, 'y2'),
 }
+# женщины: журналистки, сотрудницы клуба, гостьи церемоний
+L.update({
+    'Business_Female_01': ((1, 0, 0), .05, .5, .42, dict(ov=.4, nl=.1, nw=-.2, ck=.4, ul=.2, ll=.2, es=.2), {'nose-1-l': .4}, 'fy'),
+    'Business_Female_02': ((.95, 0, .05), .20, .5, .46, dict(re=.3, nh=.25, nl=.2, jw=.2, eb=.2, lf=.2, ul=-.2), {'mouth-1-r': .4}, 'fm'),
+    'Business_Female_03': ((.05, .95, 0), .03, .55, .42, dict(ov=.3, ck=.5, nw=-.1, ul=.1, hv=.1, es=.2), {'eye-1-l': .4}, 'fa'),
+    'Business_Female_04': ((.05, 0, .95), .02, .5, .38, dict(ov=.3, ck=.2, nl=.1, jw=-.2, ch=.2), {'nose-1-r': .4}, 'fs'),
+    'Female_Adult_02': ((.7, .25, .05), .02, .5, .40, dict(di=.4, ck=.5, nl=.15, ll=.35, ul=.3, by=-.2), {'cheek-1-l': .4}, 'fy'),
+    'Female_Adult_05': ((1, 0, 0), .0, .45, .36, dict(it=.4, jw=-.3, nt=-.3, np=.35, es=.3, fh=.2), {'eye-2-r': .4}, 'fy'),
+    'Female_Adult_07': ((.9, .1, 0), .28, .5, .56, dict(ro=.4, cv=.3, nw=.15, eb=.3, lf=.35), {'nose-2-l': .4}, 'fm'),
+    'Female_Adult_11': ((.4, .6, 0), .04, .5, .45, dict(ro=.25, nw=.05, ck=.35, ll=.3, es=.25, ch=.1), {'mouth-2-l': .4}, 'fa'),
+})
 
 
 def face(k):
     e, old, mus, wt, f, a, sk = L[k]
-    X = person(e, old, mus, wt); feats(X, f)
+    X = person(e, old, mus, wt, sex='female' if 'Female' in k else 'male'); feats(X, f)
     for n, v in a.items(): add(X, 'asym/asym-' + n, v * 1.0)
     return X
 
 
 if __name__ == '__main__':
     import sys
+    if len(sys.argv) > 1: sheet([face(k) for k in L if sys.argv[1] in k], '/tmp/k/v2.jpg', (0, -.75, -1.57), 2, 120, 290, 360, 1.3); sys.exit()
     K = list(L); h = len(K) // 2
     sheet([face(k) for k in K[:h]], '/tmp/k/v2.jpg', (0, -.75, -1.57), 3, 120, 290, 360, 1.3)
     sheet([face(k) for k in K[h:]], '/tmp/k/v3.jpg', (0, -.75, -1.57), 3, 120, 290, 360, 1.3)

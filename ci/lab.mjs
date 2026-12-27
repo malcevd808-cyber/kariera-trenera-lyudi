@@ -94,6 +94,9 @@ try {
   }
   await ev(`window.lab={k:0,w:{},ok(k){this.w[k]();delete this.w[k]},go(o){return new Promise(r=>{o.k=++this.k;this.w[o.k]=r;__lab(JSON.stringify(o))})},
 save(n,c,q=.9){return this.go({n:n+(/png$/.test(n)?'':'.jpg'),d:typeof c==='string'?c:c.toDataURL(/png$/.test(n)?'image/png':'image/jpeg',q)})},shot(n){return this.go({n})},log(...a){console.log(...a.map(x=>typeof x==='string'?x:JSON.stringify(x)))},W:ms=>new Promise(r=>setTimeout(r,ms))}`);
+  // ручные часы те же, что в tests/pole3.py
+  const clk = (fs.readFileSync('tests/pole3.py', 'utf8').match(/CLK = """([\s\S]*?)"""/) || [])[1];
+  if (clk) await ev(`lab.clk=${clk}`);
   await ev(`(async()=>{${src}\n})()`);
 } catch (e) {
   console.log('ОШИБКА', e.message.slice(0, 1500));

@@ -305,6 +305,71 @@ function obCap(p) {
 // цвет рук на листе формы против её собственной кожи
 const obArm = sk => [1, 3, 5].map((i, j) => parseInt(OBSK[sk].slice(i, i + 2), 16) / [203, 146, 118][j]);
 
+// остальные люди: тренеры, журналисты, сотрудники, гости. Имена прежние, голова новая.
+// кожа, причёска, цвет волос, борода, лицо (или смесь двух) и мелочи, как в obtab.js. Own_* остаются собой
+const OBLU = {
+  Business_Male_01: [2, 5, 2, 0, 'Business_Male_01', { ln: 0.9 }],
+  Business_Male_02: [3, 2, 0, 0, 'Business_Male_02'],
+  Business_Male_03: [2, 5, 0, 1, 'Business_Male_03'],
+  Business_Male_04: [2, 0, 6, 1, 'Business_Male_04', { bc: 6, wc: 8 }],
+  Business_Male_05: [5, 1, 1, 3, 'Business_Male_05'],
+  Business_Male_06: [3, 6, 0, 0, 'Business_Male_06', { gy: 2 }],
+  Business_Male_07: [2, 15, 6, 0, 'Business_Male_04/Police_Male_07', { rc: 2.6, wc: 6 }],
+  Male_Adult_02: [2, 18, 1, 0, 'Male_Adult_02'],
+  Male_Adult_03: [2, 6, 6, 0, 'Male_Adult_13/Business_Male_04', { wc: 6 }],
+  Male_Adult_04: [5, 2, 0, 4, 'Male_Adult_04'],
+  Male_Adult_05: [2, 6, 1, 5, 'Police_Male_07', { gy: 4, bc: 6 }],
+  Male_Adult_06: [3, 8, 2, 0, 'Male_Adult_06'],
+  Male_Adult_07: [4, 4, 0, 1, 'Male_Adult_07'],
+  Male_Adult_08: [2, 2, 8, 0, 'Male_Adult_08'],
+  Male_Adult_10: [4, 5, 0, 0, 'Male_Adult_10'],
+  Male_Adult_12: [8, 1, 0, 0, 'Male_Adult_12'],
+  Male_Adult_13: [3, 15, 2, 0, 'Male_Adult_13', { rc: 2 }],
+  Male_Adult_14: [3, 15, 2, 1, 'Male_Adult_13/Business_Male_01', { rc: 2.8 }],
+  Male_Adult_16: [2, 7, 4, 0, 'Male_Adult_16'],
+  Male_Adult_20: [2, 2, 2, 1, 'Male_Adult_20'],
+  Business_Female_01: [5, 13, 0, 0, 'Female_Adult_11'],
+  Business_Female_02: [2, 13, 4, 0, 'Business_Female_02', { ln: 0.8 }],
+  Business_Female_03: [3, 13, 0, 0, 'Business_Female_04', { ln: 0.6 }],
+  Business_Female_04: [2, 14, 2, 0, 'Business_Female_01'],
+  Female_Adult_02: [3, 14, 1, 0, 'Female_Adult_02'],
+  Female_Adult_05: [4, 13, 0, 0, 'Female_Adult_05', { ln: 0.65 }],
+  Female_Adult_07: [2, 21, 2, 0, 'Female_Adult_07'],
+  Female_Adult_09: [2, 21, 8, 0, 'Female_Adult_05/Business_Female_01'],
+  Female_Adult_11: [5, 9, 0, 0, 'Business_Female_03/Female_Adult_11'],
+  Female_Adult_14: [2, 13, 8, 0, 'Female_Adult_07/Female_Adult_05', { ln: 0.85 }],
+  Female_Adult_15: [3, 9, 5, 0, 'Business_Female_01/Female_Adult_02', { fk: 4 }],
+};
+function obLyud(id) {
+  const [sk, hs, hc, bd, fa, x = {}] = OBLU[id],
+    [g, tx] = fa.split('/'),
+    h = (n, m) => hash(n + '|' + id) % m,
+    dk = hc === 4 || hc === 9 ? 3 : hc;
+  return {
+    sk,
+    hs,
+    hc,
+    bd,
+    ht: 181,
+    bl: 0,
+    g,
+    tx: tx || g,
+    bc: x.bc ?? dk,
+    wc: x.wc ?? dk,
+    seed: 1 + h('sd', 99991),
+    f: {},
+    ec: (sk < 4 ? [0, 1, 1, 2, 3, 3, 4, 0] : [0, 1, 0, 5])[h('ec', sk < 4 ? 8 : 4)],
+    fk: (x.fk || 0) / 10,
+    bs: 0.35,
+    gy: (x.gy || 0) / 10,
+    hl: 0,
+    rc: x.rc || 0,
+    ln: x.ln || 1,
+    old: 0,
+    fem: /Female/.test(id) ? 1 : 0,
+  };
+}
+
 // ---------- 3D ----------
 const OB = {
   K: null,
@@ -346,7 +411,14 @@ const OB = {
         } catch (e) {
           console.warn('oblik', e.message);
         }
-      return add.call(this, id && id.ob ? String(id) : id, nm, sm, kit);
+      const n = id && id.ob ? String(id) : id;
+      if (!kit && OBLU[n])
+        try {
+          return await (await OB.kit()).lyud(this, n, obLyud(n), nm, sm, add);
+        } catch (e) {
+          console.warn('oblik', e.message);
+        }
+      return add.call(this, n, nm, sm, kit);
     };
   },
   kit() {

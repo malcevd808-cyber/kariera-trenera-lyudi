@@ -34,6 +34,45 @@ export const moodOf = ob => {
   if (k === 6) o.bup = 0.25;
   return o;
 };
+// глаза живут сами: идут к цели раньше головы, а без цели переводятся мелкими скачками
+const E1 = new V3(),
+  E2 = new V3(),
+  E3 = new V3(),
+  EQ = new T.Quaternion();
+function gaze(m, U) {
+  const f = m.mimic.bind(m);
+  let x = 0,
+    y = 0,
+    sx = 0,
+    sy = 0,
+    t = 0;
+  m.mimic = dt => {
+    f(dt);
+    if ((t -= dt) < 0) {
+      t = 0.5 + Math.random() * 2.2;
+      const k = m.lk ? 0.05 : 0.13;
+      sx = (Math.random() - 0.5) * 2 * k;
+      sy = (Math.random() - 0.5) * k;
+    }
+    let a = sx,
+      b = sy;
+    const h = m.bone.Bip01_Head;
+    if (m.lk && h) {
+      h.getWorldPosition(E1);
+      h.getWorldQuaternion(EQ);
+      E2.copy(m.lk).sub(E1);
+      E3.set(0, 1, 0).applyQuaternion(EQ);
+      const d = Math.atan2(E2.x, E2.z) - Math.atan2(E3.x, E3.z);
+      a += clamp(Math.atan2(Math.sin(d), Math.cos(d)), -0.42, 0.42);
+      b += clamp(Math.atan2(E2.y, Math.hypot(E2.x, E2.z)) - Math.asin(clamp(E3.y / E3.length(), -1, 1)), -0.22, 0.2);
+    }
+    const k = Math.min(1, dt * 22);
+    x += (a - x) * k;
+    y += (b - y) * k;
+    U.x = -Math.sin(x) * 0.5;
+    U.y = Math.sin(y) * 0.5;
+  };
+}
 export class Kit {
   constructor(base, heads) {
     this.b = base;
@@ -157,6 +196,34 @@ export class Kit {
       P[i] = x * k - O[0];
       P[i + 2] = z * k - 0.4 - O[2];
     }
+  }
+  // у женщин вырез: грудь и ключицы были частью прежней головы. Оставляем низ ровным тоном кожи
+  chest(me, ob) {
+    const { G } = this,
+      g = me.geometry,
+      R = g.attributes.position,
+      j = me.skeleton.bones.findIndex(b => b.name === 'Bip01_Head'),
+      M = me.skeleton.boneInverses[j].clone().multiply(me.bindMatrix),
+      m = G.H.hb,
+      v = new V3(),
+      Y = new Float32Array(R.count);
+    for (let i = 0; i < R.count; i++) {
+      v.fromBufferAttribute(R, i).applyMatrix4(M);
+      Y[i] = m[1] * (v.x - m[3]) + m[5] * (v.y - m[7]) + m[9] * (v.z - m[11]);
+    }
+    const I = g.index.array,
+      o = [];
+    for (let i = 0; i < I.length; i += 3) if (Math.min(Y[I[i]], Y[I[i + 1]], Y[I[i + 2]]) < 150.5) o.push(I[i], I[i + 1], I[i + 2]);
+    if (!o.length) return null;
+    const h = g.clone();
+    h.morphAttributes = {};
+    h.setIndex(o);
+    const x = new T.SkinnedMesh(h, new T.MeshStandardMaterial({ color: SKIN[ob.sk], roughness: 0.55, envMapIntensity: 0.8 }));
+    x.material.name = x.name = 'chest';
+    x.bindMode = me.bindMode;
+    x.bind(me.skeleton, me.bindMatrix);
+    x.frustumCulled = false;
+    return x;
   }
   // рисунки кожи в материал. big: поры и морщины
   async wear(S, m, ob, st, big, gz) {
@@ -442,7 +509,7 @@ export class Kit {
         fd = ss(0.55, 0.85, t);
       let w = 0;
       if (bx > 0 && bx < 1 && by > 0 && by < 1) w = B[((((bt + by) * 128) | 0) * 512 + ((bx * 512) | 0)) * 4] / 255;
-      const ea = ss(0.29, 0.2, C.e[i]),
+      const ea = ss(0.35, 0.27, C.e[i]),
         ha = ss(-0.35, 0.75, dh) * ea * st.a * (1 - fd + fd * (st.fd + (1 - st.fd) * ss(st.f0, st.f1, p))) * (0.72 + 0.4 * n),
         ba = st.B ? beardAt(st.B, t, p) * ea * (1 - ss(0.1, 0.6, zr)) * st.ba * (0.72 + 0.4 * n) : 0;
       for (let q = 0; q < 3; q++) {
@@ -527,6 +594,8 @@ export class Kit {
         m.bone.Bip01_Head.add(s);
         (m.st = m.st || []).push(s);
       }
+      const c = o.chest && K.chest(me, ob);
+      if (c) L.push(c);
     }
     for (const x of m.ms.filter(x => /^(head|hair|glass)$/.test(x.material.name))) out(x);
     for (const x of L) {
@@ -534,7 +603,18 @@ export class Kit {
       m.ms.push(x);
       m.morph.push(x.morphTargetDictionary || {});
     }
+    if (!o.low) gaze(m, L[0].material.userData.U.uEy.value);
     return m;
+  }
+  // человек в своей одежде: тело прежнее, голова новая. nm: видно близко
+  async lyud(S, id, ob, nm, sm, add) {
+    const K = this,
+      X = Object.create(S, { tex: { value: async (u, ...a) => (/_(h|o|nh)\.webp$/.test(u) ? null : S.tex(u, ...a)) } }),
+      m = await add.call(X, id, nm, sm);
+    m.P = S;
+    m.ob = ob;
+    const low = typeof S.merge === 'function';
+    return K.fit(S, m, ob, { low, mid: !low && !nm, chest: ob.fem });
   }
   // ставит в сцену S человека с обликом ob. o: { kit: лист формы, low, q }
   async man(S, ob, o = {}) {
