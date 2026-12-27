@@ -1,0 +1,20 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[3 с] npm
+[4 с] исходная игра
+
+  game/src/trx.js  1013.1kb
+
+⚡ Done in 131ms
+[4 с] lib3
+-rw-r--r-- 1 runner runner 1037382 Dec 27 13:14 game/src/trx.js
+
+[4 с] web
+[8 с] pip
+       да  матч 9 на 1× доигран в 3D, повтор гола шёл секунд: 27 
+       да  виды разные: View3 и View
+       да  счёт, события, статистика и оценки совпали: [1, 2] и [1, 2]
+OK     3D-матч: счёт1
+[1213 с] тест pole3+schet1 код 0
+code 0
