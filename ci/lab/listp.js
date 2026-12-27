@@ -1,5 +1,5 @@
 // opt {"size":[1280,800]}
-// Портреты для листов «было/стало»: одни и те же игроки, работает на старой и новой игре. ARG: lico | vidy | spisok
+// Портреты для листов «было/стало»: одни и те же игроки, работает на старой и новой игре. ARG: lico | vidy | sostav | spisok
 await trxLib();
 while (OBH.run || OBH.q.length) await lab.W(50);
 const c = uc(), L = c.sq.map(P).filter(p => !PH[pkey(p)]), G0 = L.find(p => p.pos[0] === 'GK'), F = L.filter(p => p.pos[0] !== 'GK');
@@ -22,6 +22,14 @@ if (LAB_ARG === 'lico') {
   bg.width = 1840; bg.height = H * 2; x.fillStyle = '#24406e'; x.fillRect(0, 0, bg.width, bg.height);
   let X = 0, Y = 0;
   for (const [z, p] of J) { const w = Math.round((H * BUV[z].w) / BUV[z].h); if (X + w > bg.width) { X = 0; Y += H; } x.drawImage(await get(p, z, w * 1.5), X, Y, w, H); X += w; }
+} else if (LAB_ARG === 'sostav') {
+  const H = 420, W = 190;
+  bg.width = W * 10; bg.height = H * 3; x.fillStyle = '#24406e'; x.fillRect(0, 0, bg.width, bg.height);
+  for (const [i, p] of L.slice(0, 30).entries()) {
+    const w = Math.round((H * BUV.f.w) / BUV.f.h), k = clamp((p.ht || 181) / 200, 0.8, 1);
+    x.drawImage(await get(p, 'f', w * 1.5), (i % 10) * W + (W - w * k) / 2, ((i / 10) | 0) * H + H * (1 - k), w * k, H * k);
+    x.fillStyle = '#fff'; x.font = '14px sans-serif'; x.fillText(p.n, (i % 10) * W + 6, ((i / 10) | 0) * H + 16);
+  }
 } else {
   const A = G.clubs.flatMap(c => c.sq).map(P).filter(p => !c.sq.includes(p.id)).sort((a, b) => b.o - a.o), W = 150, N = 48;
   bg.width = W * 12; bg.height = W * 4; x.fillStyle = '#16222a'; x.fillRect(0, 0, bg.width, bg.height);
