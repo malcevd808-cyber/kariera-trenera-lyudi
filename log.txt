@@ -1,0 +1,29 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[2 с] npm
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+⚡ Done in 153ms
+trx.js из архива совпал с собранным заново
+61M	game
+
+  game/src/trx.js  1018.8kb
+
+⚡ Done in 153ms
+[6 с] lib3
+-rw-r--r-- 1 runner runner 1043215 Dec 27 14:01 game/src/trx.js
+
+[6 с] web
+[10 с] pip
+       да  на паузе стоят и расчёт, и картинка
+       да  замена: на поле вышел Konsa
+       да  пенальти: камера за бьющим, удар нанесён, игра пошла дальше
+       да  удалённый уходит с поля пешком и исчезает, команда играет вдесятером
+       да  касание обрывает повтор гола
+       да  выход посреди матча: 3D убрано, движок отцеплен
+       да  возвращение: матч идёт дальше в 3D
+       да  досчитать матч: итоги открылись, память отдана
+OK     3D-матч: игра
+[402 с] тест pole3+igra код 0
+code 0
