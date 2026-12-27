@@ -40,7 +40,19 @@ const C0 = [0, 171, 1.2],
 export const HS = {
   1: { k: 's', tp: 0.45, sd: 0.3, bk: 0.3, a: 0.86, fl: 'n', fd: 0.82, f0: -0.5, f1: 0.1 },
   2: { k: 'r', tp: 4.2, sd: 1.9, bk: 2.1, a: 0.92, fl: 'q', up: 0.5, sp: 0.3 },
-  3: { k: 'r', tp: 5.2, sd: 1.0, bk: 1.1, a: 0.9, fl: 'q', up: 0.62, sp: 0.25, fd: 0.16, f0: -0.32, f1: 0.42 },
+  3: {
+    k: 'r',
+    tp: 5.2,
+    sd: 1.0,
+    bk: 1.1,
+    a: 0.9,
+    fl: 'q',
+    up: 0.62,
+    sp: 0.25,
+    fd: 0.16,
+    f0: -0.32,
+    f1: 0.42,
+  },
   4: { k: 'r', tp: 5.6, sd: 1.6, bk: 1.9, a: 0.92, fl: 'f', up: 0.42, sp: 0.22 },
   5: { k: 'r', tp: 6.4, sd: 2.6, bk: 2.8, a: 0.92, fl: 'p', up: 0.55, sp: 0.16, sm: 1 },
   6: { k: 'r', tp: 8.5, sd: 3.4, bk: 3.6, a: 0.92, fl: 'b', up: 0.4, sp: 0.12 },
@@ -53,10 +65,48 @@ export const HS = {
   13: { k: 'r', tp: 21, sd: 19, bk: 20, a: 0.92, fl: 'm', up: 0.34, sp: 0.12, sm: 1 },
   14: { k: 'r', tp: 11, sd: 9, bk: 8, a: 0.92, fl: 'k', up: 0.12, sp: 0.05, bun: 1 },
   15: { k: 'r', tp: 2.0, sd: 1.1, bk: 1.2, a: 0.72, fl: 'q', up: 0.45, sp: 0.35, thin: 0.55, rc: 2.3 },
-  16: { k: 'c', tp: 5, sd: 0.3, bk: 0.4, a: 0.92, fl: 'q', up: 0.95, sp: 0.55, r: 0.36, fd: 0.06, f0: -0.25, f1: 0.34 },
-  17: { k: 'r', tp: 8, sd: 1.5, bk: 1.8, a: 0.92, fl: 'w', up: 0.95, sp: 0.14, fd: 0.86, f0: -0.45, f1: 0.1, wv: 0.5 },
+  16: {
+    k: 'c',
+    tp: 5,
+    sd: 0.3,
+    bk: 0.4,
+    a: 0.92,
+    fl: 'q',
+    up: 0.95,
+    sp: 0.55,
+    r: 0.36,
+    fd: 0.06,
+    f0: -0.25,
+    f1: 0.34,
+  },
+  17: {
+    k: 'r',
+    tp: 8,
+    sd: 1.5,
+    bk: 1.8,
+    a: 0.92,
+    fl: 'w',
+    up: 0.95,
+    sp: 0.14,
+    fd: 0.86,
+    f0: -0.45,
+    f1: 0.1,
+    wv: 0.5,
+  },
   18: { k: 'r', tp: 6.6, sd: 2.2, bk: 2.6, a: 0.92, fl: 'f', up: 0.62, sp: 0.55, wv: 0.3 },
-  19: { k: 'r', tp: 4.4, sd: 0.35, bk: 0.6, a: 0.9, fl: 'c', up: 0.95, sp: 0.2, fd: 0.1, f0: -0.25, f1: 0.42 },
+  19: {
+    k: 'r',
+    tp: 4.4,
+    sd: 0.35,
+    bk: 0.6,
+    a: 0.9,
+    fl: 'c',
+    up: 0.95,
+    sp: 0.2,
+    fd: 0.1,
+    f0: -0.25,
+    f1: 0.42,
+  },
   20: { k: 'b', tp: 4.5, sd: 5, bk: 5, a: 0.36, fl: 'b', n: 19, r: 0.31 },
   21: { k: 'r', tp: 22, sd: 19, bk: 20, a: 0.92, fl: 'k', up: 0.15, sp: 0.08, band: 1 },
   22: { k: 't', tp: 2.6, sd: 1.6, bk: 1.8, a: 0.8, fl: 'u', up: 1, sp: 0.6, r: 0.33 },
@@ -67,7 +117,13 @@ export function skinStyle(ob) {
     B = beardline(ob.bd, (((ob.seed || 0) >> 5) % 5) - 2),
     st = { B, L: null, ba: [0, 0.62, 0.55, 0.62, 0.84, 0.9, 0.42, 0.92][ob.bd || 0] };
   const rc = Math.max(S && S.rc ? S.rc : 0, ob.rc || 0);
-  st.L = hairline(ob.hl || 0, rc + (S || ob.hs === 0 ? 0 : 0), ((ob.seed || 0) >> 2) % 3 === 0 ? 0.8 : 0, ob.bd ? 0.4 : ob.fem ? -0.6 : 0, ob.fem || 0);
+  st.L = hairline(
+    ob.hl || 0,
+    rc + (S || ob.hs === 0 ? 0 : 0),
+    ((ob.seed || 0) >> 2) % 3 === 0 ? 0.8 : 0,
+    ob.bd ? 0.4 : ob.fem ? -0.6 : 0,
+    ob.fem || 0
+  );
   if (S) Object.assign(st, { a: S.a, fd: S.fd ?? 1, f0: S.f0 ?? 0, f1: S.f1 ?? 0.1 });
   // бритая голова: лёгкая тень там, где росли бы волосы
   else Object.assign(st, { a: ob.old ? 0.16 : 0.3, fd: 0.45, f0: -0.45, f1: 0.1 });
@@ -176,7 +232,11 @@ class Out {
       for (const s of [-1, 1]) {
         this.p.push(P[i][0] + sx * s, P[i][1] + sy * s, P[i][2] + sz * s);
         // нормаль чуть расходится к краям: лента выглядит выпуклой прядью
-        this.n.push(n[0] + (sx * s * 0.7) / (w * l || 1), n[1] + (sy * s * 0.7) / (w * l || 1), n[2] + (sz * s * 0.7) / (w * l || 1));
+        this.n.push(
+          n[0] + (sx * s * 0.7) / (w * l || 1),
+          n[1] + (sy * s * 0.7) / (w * l || 1),
+          n[2] + (sz * s * 0.7) / (w * l || 1)
+        );
         this.t.push(tx, ty, tz);
         this.u.push(s < 0 !== !!flip ? u0 : u1, v);
         this.c.push(sh, ao, kk);
@@ -296,7 +356,10 @@ function comb(S, o, side, R) {
       d = [x * 0.14, -0.25 - 0.55 * bk - 0.3 * (1 - top) * ss(1.2, 1.9, o.th), -1.25];
       break;
     case 'w':
-      d = top > 0.3 ? [x * 0.1 + side * 0.25, 0.1, -1.1 + 1.2 * ss(0.62, 0.42, o.ph) * ss(0.9, 0.3, o.th)] : [x * 0.05, -0.75, -0.75];
+      d =
+        top > 0.3
+          ? [x * 0.1 + side * 0.25, 0.1, -1.1 + 1.2 * ss(0.62, 0.42, o.ph) * ss(0.9, 0.3, o.th)]
+          : [x * 0.05, -0.75, -0.75];
       break;
     case 'p': {
       const px = side * 3.2,
@@ -306,7 +369,11 @@ function comb(S, o, side, R) {
     }
     case 'm': {
       const w = x + side * 0.5;
-      d = [lerp(Math.sign(w || 1) * (0.55 + 0.5 * top), x * 0.05, bk), -0.9, 0.12 * (1 - bk) - 0.3 - 0.5 * bk * top];
+      d = [
+        lerp(Math.sign(w || 1) * (0.55 + 0.5 * top), x * 0.05, bk),
+        -0.9,
+        0.12 * (1 - bk) - 0.3 - 0.5 * bk * top,
+      ];
       break;
     }
     case 'k': // к узлу на затылке
@@ -375,7 +442,8 @@ export function hair(K, ob, P, N, q = 1) {
         M.push(i ? n : [(r.nx + n[0]) / 2, (r.ny + n[1]) / 2, (r.nz + n[2]) / 2]);
         if (i === m - 1) break;
         // подъём у корня, дальше волос ложится по голове
-        const u = S.rad || (up * (1 - ss(0.05, 0.75, t)) * 1.05 + 0.05) * Math.min(1, 1.15 / s + (l < 7 ? 0.25 : 0));
+        const u =
+          S.rad || (up * (1 - ss(0.05, 0.75, t)) * 1.05 + 0.05) * Math.min(1, 1.15 / s + (l < 7 ? 0.25 : 0));
         const v = [d[0] + n[0] * u, d[1] + n[1] * u - fall * t, d[2] + n[2] * u],
           w = norm(v);
         const x = [p[0] + w[0] * s, p[1] + w[1] * s, p[2] + w[2] * s];
@@ -400,7 +468,11 @@ export function hair(K, ob, P, N, q = 1) {
         const f = [x[0] - p[0], x[1] - p[1], x[2] - p[2]],
           e = Math.hypot(x[0], x[1], x[2]) || 1,
           k = (f[0] * x[0] + f[1] * x[1] + f[2] * x[2]) / e / e;
-        d = norm([lerp(d[0], f[0] - x[0] * k, 0.5), lerp(d[1], f[1] - x[1] * k, 0.5), lerp(d[2], f[2] - x[2] * k, 0.5)]);
+        d = norm([
+          lerp(d[0], f[0] - x[0] * k, 0.5),
+          lerp(d[1], f[1] - x[1] * k, 0.5),
+          lerp(d[2], f[2] - x[2] * k, 0.5),
+        ]);
         if (l > 7 && p[1] < 2 && S.fl !== 'k') d = norm([d[0], lerp(d[1], -1.2, 0.55), d[2]]);
         p = x;
       }
@@ -409,7 +481,10 @@ export function hair(K, ob, P, N, q = 1) {
     const near = q >= 0;
     if (S.k === 'r' || S.k === 's') {
       const LM = S.tp > 12 ? 9 : S.tp > 5 ? 6 : 5,
-        cnt = Math.min(R.length, Math.round((S.tp > 9 ? 2300 : 5200) * Math.min(1, Q * (q > 1 ? 1 : 1.05)) * (S.thin ? 0.8 : 1)));
+        cnt = Math.min(
+          R.length,
+          Math.round((S.tp > 9 ? 2300 : 5200) * Math.min(1, Q * (q > 1 ? 1 : 1.05)) * (S.thin ? 0.8 : 1))
+        );
       for (let i = 0; i < cnt; i++) {
         const r = R[i],
           d = inside(r, rs());
@@ -431,14 +506,38 @@ export function hair(K, ob, P, N, q = 1) {
         if (S.fl === 'k') l = Math.min(l, Math.hypot(r.x, r.y - 2.6, r.z + 9.6) * 1.12 + 0.6);
         const lay = i / cnt,
           // нарисованные волоски не должны ни сплющиваться, ни растягиваться: лента вчетверо длиннее ширины
-          w = clamp(l * 0.27, 0.3, 1.5) * (0.75 + 0.45 * rs()) * Math.min(2, Math.max(1, dens * 0.95)) * (e < 0.5 ? 0.7 : 1),
+          w =
+            clamp(l * 0.27, 0.3, 1.5) *
+            (0.75 + 0.45 * rs()) *
+            Math.min(2, Math.max(1, dens * 0.95)) *
+            (e < 0.5 ? 0.7 : 1),
           m = near ? (l < 1.1 ? 2 : l < 2.2 ? 3 : l > 9 ? LM : Math.min(LM, 5)) : l < 2 ? 2 : l > 9 ? 5 : 3,
-          z = e < 0.4 ? 4 : lay < 0.5 ? (S.wv && near && rs() < 0.4 ? 6 : TL.d[(rs() * 3) | 0]) : rs() < 0.55 ? 3 : 4,
+          z =
+            e < 0.4
+              ? 4
+              : lay < 0.5
+                ? S.wv && near && rs() < 0.4
+                  ? 6
+                  : TL.d[(rs() * 3) | 0]
+                : rs() < 0.55
+                  ? 3
+                  : 4,
           h = 0.08 + clamp(l * 0.13, 0.05, 0.75) * lay,
           D = comb(S, r, side, rs);
         const [L, M] = grow(r, l, m, h, S.tp > 12 ? 1.1 : 0.3, D);
         if (S.wv) for (let j = 1; j < L.length; j++) L[j][0] += Math.sin(j * 1.7 + r.z) * S.wv * 0.35;
-        o.strip(L, M, t => w * (1 - 0.3 * t * t), z, (0.86 + 0.18 * rs()) * (1 + 0.16 * tuft), 0, l < 1.2 ? 0.25 : 0, 1, 0.35 + 0.4 * lay, rs() < 0.5);
+        o.strip(
+          L,
+          M,
+          t => w * (1 - 0.3 * t * t),
+          z,
+          (0.86 + 0.18 * rs()) * (1 + 0.16 * tuft),
+          0,
+          l < 1.2 ? 0.25 : 0,
+          1,
+          0.35 + 0.4 * lay,
+          rs() < 0.5
+        );
       }
       // отдельные волоски поверх
       if (q > 0 && S.k === 'r')
@@ -447,7 +546,14 @@ export function hair(K, ob, P, N, q = 1) {
           if (inside(r, 0.5) < 0.4) continue;
           const l = len(r) * (0.9 + 0.5 * rs());
           if (l < 1.5) continue;
-          const [L, M] = grow(r, l, 5, 0.9 + rs() * 0.5, 0.35, comb({ ...S, sp: (S.sp || 0.2) + 0.35 }, r, side, rs));
+          const [L, M] = grow(
+            r,
+            l,
+            5,
+            0.9 + rs() * 0.5,
+            0.35,
+            comb({ ...S, sp: (S.sp || 0.2) + 0.35 }, r, side, rs)
+          );
           o.strip(L, M, clamp(l * 0.3, 0.5, 1.2), 5, 1.05, 0, 0, 1, 0.7);
         }
       if (S.band) {
@@ -464,7 +570,15 @@ export function hair(K, ob, P, N, q = 1) {
             const t = j / (m - 1),
               w = (0.8 + 1.5 * Math.sin(Math.min(1, t * 1.5) * 1.57)) * (1 - 0.4 * t * t) * k,
               b = 2.4 * Math.sin(Math.min(1, t * 2.4) * 1.57);
-            L.push([Math.cos(a) * w, 2.7 + 0.9 * Math.sin(Math.min(1, t * 5) * 3.14) - t * t * l * 0.55 - t * l * 0.4 + Math.sin(a) * w * 0.5, -8.6 - b + Math.sin(a) * w]);
+            L.push([
+              Math.cos(a) * w,
+              2.7 +
+                0.9 * Math.sin(Math.min(1, t * 5) * 3.14) -
+                t * t * l * 0.55 -
+                t * l * 0.4 +
+                Math.sin(a) * w * 0.5,
+              -8.6 - b + Math.sin(a) * w,
+            ]);
             M.push(norm([Math.cos(a) * 0.8, 0.25, Math.sin(a) - 0.35]));
           }
           o.strip(L, M, 1.3, TL.d[i % 3], 0.8 + 0.35 * rs(), 0, 0, 1, 0.4 + 0.6 * k, i % 2);
@@ -502,7 +616,9 @@ export function hair(K, ob, P, N, q = 1) {
         const lay = i / cnt,
           D = comb(S, r, side, rs),
           turns = clamp(l / (S.r * 4.6), 0.7, 4),
-          m = near ? Math.max(5, Math.min(18, Math.round(turns * 5.5))) : Math.max(4, Math.round(turns * 2.5)),
+          m = near
+            ? Math.max(5, Math.min(18, Math.round(turns * 5.5)))
+            : Math.max(4, Math.round(turns * 2.5)),
           [L0, M0] = grow(r, l * 0.78, m, 0.25 + 0.5 * lay, S.tp > 9 ? 0.95 : 0.2, D),
           a0 = rs() * 6.28,
           rr = S.r * (0.65 + 0.7 * rs()),
@@ -520,10 +636,24 @@ export function hair(K, ob, P, N, q = 1) {
             k = rr * Math.min(1, j * 0.5),
             x = Math.cos(g),
             y = Math.sin(g);
-          L.push([p[0] + (s[0] * x + n[0] * (y + 0.6)) * k, p[1] + (s[1] * x + n[1] * (y + 0.6)) * k, p[2] + (s[2] * x + n[2] * (y + 0.6)) * k]);
+          L.push([
+            p[0] + (s[0] * x + n[0] * (y + 0.6)) * k,
+            p[1] + (s[1] * x + n[1] * (y + 0.6)) * k,
+            p[2] + (s[2] * x + n[2] * (y + 0.6)) * k,
+          ]);
           M.push(norm([s[0] * x + n[0] * (y + 1), s[1] * x + n[1] * (y + 1), s[2] * x + n[2] * (y + 1)]));
         }
-        o.strip(L, M, t => (S.tp > 9 ? 0.95 : 0.5) * (1.1 - 0.5 * t) * Math.min(2, Math.max(1, dens)), rs() < 0.75 ? TL.d[(rs() * 3) | 0] : 3, 0.72 + 0.5 * rs(), 0, 0, 0.92, 0.3 + 0.4 * lay);
+        o.strip(
+          L,
+          M,
+          t => (S.tp > 9 ? 0.95 : 0.5) * (1.1 - 0.5 * t) * Math.min(2, Math.max(1, dens)),
+          rs() < 0.75 ? TL.d[(rs() * 3) | 0] : 3,
+          0.72 + 0.5 * rs(),
+          0,
+          0,
+          0.92,
+          0.3 + 0.4 * lay
+        );
       }
     } else if (S.k === 'a') {
       const cnt = Math.min(R.length, Math.round(1500 * Q));
@@ -534,7 +664,11 @@ export function hair(K, ob, P, N, q = 1) {
         const e = ss(0, 2.2, d),
           l = len(r) * (0.35 + 0.65 * e) * (0.9 + 0.14 * rs()),
           lay = i / cnt,
-          n = norm([r.nx + r.x * 0.05 + (rs() - 0.5) * 0.3, r.ny + 0.12 + (rs() - 0.5) * 0.3, r.nz + r.z * 0.05 + (rs() - 0.5) * 0.3]),
+          n = norm([
+            r.nx + r.x * 0.05 + (rs() - 0.5) * 0.3,
+            r.ny + 0.12 + (rs() - 0.5) * 0.3,
+            r.nz + r.z * 0.05 + (rs() - 0.5) * 0.3,
+          ]),
           // лента лежит на шаре: видна её плоскость, а не ребро
           h = l * (0.3 + 0.7 * lay),
           c = [r.x + n[0] * h, r.y + n[1] * h, r.z + n[2] * h],
@@ -545,7 +679,11 @@ export function hair(K, ob, P, N, q = 1) {
           M = [];
         for (let j = 0; j < 3; j++) {
           const a = (j - 1) * w * 0.75;
-          L.push([c[0] + t[0] * a - n[0] * a * a * 0.12, c[1] + t[1] * a - n[1] * a * a * 0.12, c[2] + t[2] * a - n[2] * a * a * 0.12]);
+          L.push([
+            c[0] + t[0] * a - n[0] * a * a * 0.12,
+            c[1] + t[1] * a - n[1] * a * a * 0.12,
+            c[2] + t[2] * a - n[2] * a * a * 0.12,
+          ]);
           M.push(n);
         }
         const v = rs() * 0.7;
@@ -554,7 +692,24 @@ export function hair(K, ob, P, N, q = 1) {
         for (let j = 0; j < 6; j++) o.c[o.c.length - 2 - j * 3] = 0.3 + 0.7 * lay;
       }
     } else if (S.k === 'd' || S.k === 't') {
-      const cnt = Math.min(R.length, S.k === 'd' ? (q > 0 ? 150 : near ? 90 : q === -1 ? 60 : 30) : q > 0 ? 330 : near ? 170 : q === -1 ? 90 : 0);
+      const cnt = Math.min(
+        R.length,
+        S.k === 'd'
+          ? q > 0
+            ? 150
+            : near
+              ? 90
+              : q === -1
+                ? 60
+                : 30
+          : q > 0
+            ? 330
+            : near
+              ? 170
+              : q === -1
+                ? 90
+                : 0
+      );
       for (let i = 0; i < cnt; i++) {
         const r = R[i];
         if (inside(r, 0.5) < 0.25) continue;
@@ -564,7 +719,15 @@ export function hair(K, ob, P, N, q = 1) {
           k = S.r * (S.k === 't' && !near ? 1.5 : 1) * (S.k === 'd' && !near ? 1.35 : 1),
           f = rs() * 6;
         for (let j = 1; j < L.length; j++) L[j][0] += Math.sin(f + j) * 0.12;
-        o.tube(L, t => k * (1 + 0.16 * Math.sin(t * l * 5 + f)) * (t > 0.93 ? 0.45 : 1), 0.8 + 0.35 * rs(), 0, 7, Math.max(1, l / 3), q > 0 ? 6 : near ? 4 : 3);
+        o.tube(
+          L,
+          t => k * (1 + 0.16 * Math.sin(t * l * 5 + f)) * (t > 0.93 ? 0.45 : 1),
+          0.8 + 0.35 * rs(),
+          0,
+          7,
+          Math.max(1, l / 3),
+          q > 0 ? 6 : near ? 4 : 3
+        );
       }
     } else if (S.k === 'b') {
       // косички вдоль головы: ряды спереди назад, дальше свободные концы
@@ -597,10 +760,25 @@ export function hair(K, ob, P, N, q = 1) {
         for (let j = 1; j <= k; j++) {
           const y = e[1] - (tl * j) / k,
             g = Math.max(7.6, Math.hypot(e[0], e[2] + 2.4)) / (Math.hypot(e[0], e[2] + 2.4) || 1);
-          L.push([e[0] * lerp(1, g, Math.min(1, j / 2)), y, (e[2] + 2.4) * lerp(1, g, Math.min(1, j / 2)) - 2.4]);
+          L.push([
+            e[0] * lerp(1, g, Math.min(1, j / 2)),
+            y,
+            (e[2] + 2.4) * lerp(1, g, Math.min(1, j / 2)) - 2.4,
+          ]);
         }
         const len_ = L.length;
-        o.tube(L, t => S.r * (0.82 + 0.3 * Math.abs(Math.sin(t * len_ * (S.n > 10 ? 1.5 : 1.15)))) * (t < 0.04 ? 0.6 : t > 0.97 ? 0.4 : 1), 0.85 + 0.25 * rs(), 0, 0, len_ * 0.3, q > 0 ? 6 : near ? 4 : 3);
+        o.tube(
+          L,
+          t =>
+            S.r *
+            (0.82 + 0.3 * Math.abs(Math.sin(t * len_ * (S.n > 10 ? 1.5 : 1.15)))) *
+            (t < 0.04 ? 0.6 : t > 0.97 ? 0.4 : 1),
+          0.85 + 0.25 * rs(),
+          0,
+          0,
+          len_ * 0.3,
+          q > 0 ? 6 : near ? 4 : 3
+        );
       }
     }
   }
@@ -620,7 +798,10 @@ export function hair(K, ob, P, N, q = 1) {
     const B = st.B,
       R = rootsOf(K, 'br', P, N, q < 0 ? 500 : 0),
       l0 = [0, 0, 0.8, 0.9, 0.6, 1.5, 0, 4.2][ob.bd],
-      cnt = Math.min(R.length, Math.round([0, 0, 900, 900, 700, 1700, 0, 2200][ob.bd] * Math.min(1, Q * 1.05)));
+      cnt = Math.min(
+        R.length,
+        Math.round([0, 0, 900, 900, 700, 1700, 0, 2200][ob.bd] * Math.min(1, Q * 1.05))
+      );
     for (let i = 0; i < cnt; i++) {
       const r = R[i],
         a = r.e > 0.3 ? 0 : beardAt(B, r.th, r.ph);
@@ -640,11 +821,28 @@ export function hair(K, ob, P, N, q = 1) {
         M = [];
       for (let j = 0; j < m; j++) {
         const t = j / (m - 1),
-          u = mu ? 0.12 + 0.12 * t : (ob.bd === 7 ? 0.45 : 0.3) * Math.sin(Math.min(1, t * 1.4) * 1.57) * Math.min(1.4, l);
-        L.push([r.x + d[0] * l * t + n[0] * u, r.y + d[1] * l * t + n[1] * u - (ob.bd === 7 ? t * t * 0.6 : 0), r.z + d[2] * l * t + n[2] * u]);
+          u = mu
+            ? 0.12 + 0.12 * t
+            : (ob.bd === 7 ? 0.45 : 0.3) * Math.sin(Math.min(1, t * 1.4) * 1.57) * Math.min(1.4, l);
+        L.push([
+          r.x + d[0] * l * t + n[0] * u,
+          r.y + d[1] * l * t + n[1] * u - (ob.bd === 7 ? t * t * 0.6 : 0),
+          r.z + d[2] * l * t + n[2] * u,
+        ]);
         M.push(n);
       }
-      o.strip(L, M, clamp(l * 0.32, 0.22, 0.9) * Math.min(2, Math.max(1, dens)) * (0.75 + 0.5 * rs()), ob.bd === 4 || a < 0.75 || i > cnt * 0.45 ? 4 : 3, 0.85 + 0.25 * rs(), 1, 0.2, 1, 0.55, rs() < 0.5);
+      o.strip(
+        L,
+        M,
+        clamp(l * 0.32, 0.22, 0.9) * Math.min(2, Math.max(1, dens)) * (0.75 + 0.5 * rs()),
+        ob.bd === 4 || a < 0.75 || i > cnt * 0.45 ? 4 : 3,
+        0.85 + 0.25 * rs(),
+        1,
+        0.2,
+        1,
+        0.55,
+        rs() < 0.5
+      );
     }
   }
   // ---------- ресницы ----------
@@ -652,7 +850,11 @@ export function hair(K, ob, P, N, q = 1) {
     const O = K.H.org;
     for (const s of ['l', 'r'])
       for (const [w, L0] of K.H['lid' + s].entries()) {
-        const V = L0.map(i => [P[i * 3] + O[0] - C0[0], P[i * 3 + 1] + O[1] - C0[1], P[i * 3 + 2] + O[2] - C0[2]]),
+        const V = L0.map(i => [
+            P[i * 3] + O[0] - C0[0],
+            P[i * 3 + 1] + O[1] - C0[1],
+            P[i * 3 + 2] + O[2] - C0[2],
+          ]),
           m = V.length,
           b = o.p.length / 3,
           up = w ? -1 : 1;
@@ -689,8 +891,20 @@ function cap(K, ob, S, st, P, N, o, lod, q = -1) {
     g = ob.ln || 1,
     up = S.up || 0.4,
     tk = [
-      S.k === 's' ? 0.3 : S.k === 'c' || S.k === 'a' ? Math.min(3.6, S.tp * (S.rad ? 0.8 : 0.42)) : S.k === 't' ? 1.3 : Math.min(2, 0.3 + S.tp * 0.13 * (0.6 + up)),
-      S.k === 's' ? 0.2 : S.k === 'c' || S.k === 'a' ? Math.min(3.2, S.sd * (S.rad ? 0.75 : 0.45)) : S.k === 't' ? 0.9 : Math.min(1.3, 0.12 + S.sd * 0.17),
+      S.k === 's'
+        ? 0.3
+        : S.k === 'c' || S.k === 'a'
+          ? Math.min(3.6, S.tp * (S.rad ? 0.8 : 0.42))
+          : S.k === 't'
+            ? 1.3
+            : Math.min(2, 0.3 + S.tp * 0.13 * (0.6 + up)),
+      S.k === 's'
+        ? 0.2
+        : S.k === 'c' || S.k === 'a'
+          ? Math.min(3.2, S.sd * (S.rad ? 0.75 : 0.45))
+          : S.k === 't'
+            ? 0.9
+            : Math.min(1.3, 0.12 + S.sd * 0.17),
     ],
     put = v => {
       if (M.has(v)) return M.get(v);
@@ -711,7 +925,10 @@ function cap(K, ob, S, st, P, N, o, lod, q = -1) {
         o.p.push(x, y, z);
         o.n.push(n[0], n[1], n[2]);
         o.t.push(0, 0, 1);
-        o.u.push((q < 0 ? 6 : 0) / 8 + (0.08 + 0.84 * clamp(Math.atan2(x, y + 4) / 3 + 0.5, 0, 1)) / 8, 0.22 + 0.4 * clamp((9 - z) / 19, 0, 1));
+        o.u.push(
+          (q < 0 ? 6 : 0) / 8 + (0.08 + 0.84 * clamp(Math.atan2(x, y + 4) / 3 + 0.5, 0, 1)) / 8,
+          0.22 + 0.4 * clamp((9 - z) / 19, 0, 1)
+        );
         o.c.push(1, 1, 0.2);
       }
       M.set(v, r);
@@ -808,17 +1025,39 @@ function lash(o, x, y, z, u, e = 0) {
 // ---------- материал ----------
 const VS_ = `attribute vec3 aT;attribute vec3 aS;varying vec3 vT,vS;`;
 export function strandMat(tex, vs) {
-  const m = new T.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0, envMapIntensity: 0.35, side: T.DoubleSide, alphaTest: 0.38 });
+  const m = new T.MeshStandardMaterial({
+    map: tex,
+    roughness: 0.55,
+    metalness: 0,
+    envMapIntensity: 0.35,
+    side: T.DoubleSide,
+    alphaTest: 0.38,
+  });
   m.alphaToCoverage = true;
   m.name = 'hair';
-  const U = (m.userData.U = { uC0: { value: new T.Vector3() }, uC1: { value: new T.Vector3() }, uB0: { value: new T.Vector3() }, uB1: { value: new T.Vector3() }, uG: { value: 0 }, uWet: { value: 0 }, uSp: { value: 1 }, tV: { value: vs } });
+  const U = (m.userData.U = {
+    uC0: { value: new T.Vector3() },
+    uC1: { value: new T.Vector3() },
+    uB0: { value: new T.Vector3() },
+    uB1: { value: new T.Vector3() },
+    uG: { value: 0 },
+    uWet: { value: 0 },
+    uSp: { value: 1 },
+    tV: { value: vs },
+  });
   m.onBeforeCompile = q => {
     Object.assign(q.uniforms, U);
     q.vertexShader = q.vertexShader
       .replace('#include <common>', '#include <common>\n' + VS_)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=aS;vec3 oT=aT;\n#ifdef USE_SKINNING\noT=mat3(skinMatrix)*oT;\n#endif\nvT=normalMatrix*oT;');
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvS=aS;vec3 oT=aT;\n#ifdef USE_SKINNING\noT=mat3(skinMatrix)*oT;\n#endif\nvT=normalMatrix*oT;'
+      );
     q.fragmentShader = q.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vT,vS;uniform vec3 uC0,uC1,uB0,uB1;uniform float uG,uWet,uSp;uniform sampler2D tV;float gS=0.,gA=1.;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vT,vS;uniform vec3 uC0,uC1,uB0,uB1;uniform float uG,uWet,uSp;uniform sampler2D tV;float gS=0.,gA=1.;'
+      )
       .replace(
         '#include <map_fragment>',
         `vec4 tt=texture2D(map,vMapUv);float vv=fract(vMapUv.y*.999);gS=tt.b-.5;gA=vS.y;
@@ -831,7 +1070,10 @@ if(vS.z>2.5){float s=texture2D(tV,vMapUv).r,k=saturate(vS.z-3.),t=1.-vS.x*mix(1.
  hc=mix(hc,vec3(.52,.51,.50),step(1.-uG,fract(sin(floor(s*61.)*12.9898)*43758.5))*.7);al=smoothstep(t-.07,t+.07,s);}
 hc*=mix(1.,.55,uWet);diffuseColor=vec4(hc,al);`
       )
-      .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
+      .replace(
+        '#include <normal_fragment_begin>',
+        'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'
+      )
       .replace(
         '#include <lights_physical_pars_fragment>',
         `#include <lights_physical_pars_fragment>
@@ -847,7 +1089,10 @@ void RE_Direct_Hair(const in IncidentLight L,const in vec3 P,const in vec3 N,con
 // отражения комнаты на волосах не видны, а стоят дорого: остаётся рассеянный свет
 #undef RE_IndirectSpecular`
       )
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(.45,1.1,gA);reflectedLight.indirectSpecular*=gA*(vS.z>.5&&vS.z<2.9||vS.z>3.4?.15:.5);');
+      .replace(
+        '#include <aomap_fragment>',
+        'reflectedLight.indirectDiffuse*=mix(.45,1.1,gA);reflectedLight.indirectSpecular*=gA*(vS.z>.5&&vS.z<2.9||vS.z>3.4?.15:.5);'
+      );
   };
   m.customProgramCacheKey = () => 'pryad2';
   return m;
@@ -876,6 +1121,10 @@ export function strandGeo(K, o) {
   // верхние пряди рисуются первыми: закрытое ими видеокарта пропускает
   for (let a = 0, b = o.i.length - 3; a < b; a += 3, b -= 3)
     for (let k = 0; k < 3; k++) [o.i[a + k], o.i[b + k]] = [o.i[b + k], o.i[a + k]];
-  g.setIndex(n > 65535 ? new T.BufferAttribute(new Uint32Array(o.i), 1) : new T.BufferAttribute(new Uint16Array(o.i), 1));
+  g.setIndex(
+    n > 65535
+      ? new T.BufferAttribute(new Uint32Array(o.i), 1)
+      : new T.BufferAttribute(new Uint16Array(o.i), 1)
+  );
   return g;
 }

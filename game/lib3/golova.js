@@ -11,10 +11,44 @@ export const GREY = 0.62,
   LN = 64,
   RAD = 8.6;
 // оттенки кожи 1–10, цвет щеки на обычном свету
-export const SKIN = [0, '#F0C9B0', '#E8B99B', '#DDA886', '#CC9471', '#B87F5C', '#A06A49', '#87563A', '#6C4430', '#553626', '#40281D'];
+export const SKIN = [
+  0,
+  '#F0C9B0',
+  '#E8B99B',
+  '#DDA886',
+  '#CC9471',
+  '#B87F5C',
+  '#A06A49',
+  '#87563A',
+  '#6C4430',
+  '#553626',
+  '#40281D',
+];
 // чёрный, тёмный, каштановый, русый, светлый, рыжий, седой, обесцвеченный, тёмно-русый, пепельный
-export const HAIR = ['#1C1714', '#2A1E17', '#40291B', '#574330', '#8C6E4B', '#6A351B', '#8E8A85', '#D9C08C', '#4A3626', '#786650'];
-export const TIP = ['#30271F', '#443024', '#624229', '#7F6549', '#BFA078', '#97552C', '#B4B0AB', '#EFDDB2', '#6E5338', '#9C8A70'];
+export const HAIR = [
+  '#1C1714',
+  '#2A1E17',
+  '#40291B',
+  '#574330',
+  '#8C6E4B',
+  '#6A351B',
+  '#8E8A85',
+  '#D9C08C',
+  '#4A3626',
+  '#786650',
+];
+export const TIP = [
+  '#30271F',
+  '#443024',
+  '#624229',
+  '#7F6549',
+  '#BFA078',
+  '#97552C',
+  '#B4B0AB',
+  '#EFDDB2',
+  '#6E5338',
+  '#9C8A70',
+];
 export const EYE = ['#3E2412', '#6A4522', '#6F6A35', '#566A78', '#75807F', '#27170D'];
 // ломаная по точкам [θ, φ] на LN равных шагов
 const line = P => {
@@ -115,13 +149,29 @@ export function beardline(bd, k = 0) {
           [0.36, -0.9],
           [3.2, -0.9],
         ];
-  return { top: bd === 2 ? line([[0, -1.6], [3.2, -1.6]]) : line(top), low: line(low), mu: 1, jn: bd === 2 ? 0.05 : 0.13 };
+  return {
+    top:
+      bd === 2
+        ? line([
+            [0, -1.6],
+            [3.2, -1.6],
+          ])
+        : line(top),
+    low: line(low),
+    mu: 1,
+    jn: bd === 2 ? 0.05 : 0.13,
+  };
 }
 // усы: от носа к углам рта, у бороды сходятся с ней
 const must = (th, ph, jn) => {
   const q = 1.6 * Math.pow(th, 2.4),
     e = ss(0.21, 0.3, th);
-  return ss(0.37, 0.31, th) * ss(-0.592 - q, -0.616 - q, ph) * ss(-0.715 - e * jn, -0.695 - e * jn, ph) * (0.6 + 0.4 * ss(0, 0.025, th));
+  return (
+    ss(0.37, 0.31, th) *
+    ss(-0.592 - q, -0.616 - q, ph) *
+    ss(-0.715 - e * jn, -0.695 - e * jn, ph) *
+    (0.6 + 0.4 * ss(0, 0.025, th))
+  );
 };
 // сколько бороды в точке: 0–1
 export function beardAt(B, th, ph, w = 1) {
@@ -129,7 +179,9 @@ export function beardAt(B, th, ph, w = 1) {
   const a = ss(-0.12, 0.42, (at(B.top, th) - ph) * RAD) * ss(-0.2, 1.1, (ph - at(B.low, th)) * RAD),
     m = B.mu * must(th, ph, B.jn);
   // к выбритому виску борода сходит на нет вместе с волосами
-  const f = B.f ? lerp(1, lerp(B.f[0], 1, ss(B.f[1], B.f[2], ph)), ss(-0.62, -0.34, ph) * ss(0.72, 0.9, th)) : 1;
+  const f = B.f
+    ? lerp(1, lerp(B.f[0], 1, ss(B.f[1], B.f[2], ph)), ss(-0.62, -0.34, ph) * ss(0.72, 0.9, th))
+    : 1;
   return Math.max(a, m) * w * f;
 }
 export class Golovy {
@@ -146,7 +198,9 @@ export class Golovy {
       H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))),
       A = (this.A = {}),
       K = { '<u2': Uint16Array, uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array };
-    for (const k in H) if (Array.isArray(H[k]) && typeof H[k][2] === 'string' && K[H[k][2]]) A[k] = new K[H[k][2]](b, 4 + n + H[k][0], H[k][1]);
+    for (const k in H)
+      if (Array.isArray(H[k]) && typeof H[k][2] === 'string' && K[H[k][2]])
+        A[k] = new K[H[k][2]](b, 4 + n + H[k][0], H[k][1]);
     this.H = H;
     this.n = H.n;
     const m = H.n,
@@ -224,7 +278,13 @@ export class Golovy {
       add = (k, v) => Math.abs(v) > 0.02 && this.spread(o, k + (v > 0 ? 'p' : 'm'), Math.abs(v));
     let s = (ob.seed || 7) >>> 0;
     const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296) * 2 - 1;
-    for (const k of H.sl) add(k, k[0] === 'x' ? rnd() * (k === 'x7' ? 0.45 : 0.8) : clamp(f[k] || 0, -1, 1) * (k === 'jw' ? 0.55 : k === 'ch' ? 0.7 : 0.9));
+    for (const k of H.sl)
+      add(
+        k,
+        k[0] === 'x'
+          ? rnd() * (k === 'x7' ? 0.45 : 0.8)
+          : clamp(f[k] || 0, -1, 1) * (k === 'jw' ? 0.55 : k === 'ch' ? 0.7 : 0.9)
+      );
     for (const k of H.as) add(k, rnd() * 0.7);
     if (md) for (const k in md) this.spread(o, 'u.' + k, md[k]);
     return o;
@@ -451,9 +511,15 @@ export function skinSet(m, ob, st, gz) {
   const hc = hx(HAIR[ob.hc]),
     bc = hx(HAIR[ob.bc ?? ob.hc]),
     wc = hx(HAIR[ob.wc ?? ob.hc]);
-  v(U.uHair, hc.map(x => x * 0.72));
+  v(
+    U.uHair,
+    hc.map(x => x * 0.72)
+  );
   // борода и брови одного тона: борода чуть светлее у светлых
-  v(U.uBrow, (ob.bd ? bc.map((x, i) => (x + wc[i]) / 2) : wc).map(x => x * 0.85));
+  v(
+    U.uBrow,
+    (ob.bd ? bc.map((x, i) => (x + wc[i]) / 2) : wc).map(x => x * 0.85)
+  );
   v(U.uIris, hx(EYE[ob.ec ?? 0]));
   v(U.uRed, dark > 0.5 ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75]);
   v(U.uLip, dark > 0.5 ? [0.84, 0.7, 0.7] : [0.88, 0.9, 0.9]);
@@ -472,5 +538,5 @@ export function skinSet(m, ob, st, gz) {
   U.uFk.value = ob.fk || 0;
   U.uBs.value = (ob.bs ?? 0.4) * (1 - dark * 0.5);
   U.uSeed.value = ((ob.seed || 1) % 977) / 7;
-  U.uEy.value.set(gz ? gz[0] : 0, gz ? gz[1] : 0, 0, (((ob.seed || 0) >> 3) % 9 - 4) * 0.012);
+  U.uEy.value.set(gz ? gz[0] : 0, gz ? gz[1] : 0, 0, ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012);
 }

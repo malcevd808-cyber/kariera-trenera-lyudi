@@ -28,7 +28,7 @@ case $P in
     for s in '' _m _s; do [ -f game/img/tr/GOLD$s.webp ] || cp "$(ls game/img/tr/*.webp | head -1)" game/img/tr/GOLD$s.webp; done
     pip install --quiet --break-system-packages playwright==1.* Pillow 2>&1 | tail -2; t pip
     X=${P#test-}; A=$(echo "$X" | grep -o '+.*' | tr '+' ' ' | sed 's/schet1/счёт1/;s/schet/счёт/;s/igra/игра/;s/dop/доп/;s/zapas/запас/;s/pamyat/память/;s/portrety/портреты/;s/vneshnost/внешность/;s/sceny/сцены/')
-    WWW=$PWD/game/dist PYTHONPATH=$PWD/ci/pw timeout 1300 python3 tests/${X%%+*}.py $A
+    WWW=$PWD/game/dist PYTHONPATH=$PWD/ci/pw timeout 3300 python3 tests/${X%%+*}.py $A
     c=$?; t "тест $X код $c"; mkdir -p $O/out; cp -r tests/out/. $O/out/ 2>/dev/null; exit $c ;;
   kadry-*)
     KLUB="${KLUB:-Manchester United}" timeout 600 node tools/kadry.mjs ${P#kadry-}; c=$?

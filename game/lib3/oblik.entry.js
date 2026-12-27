@@ -2,7 +2,21 @@
 // Kit собирает человека для любой сцены, Studio рисует портреты и модель на странице «Внешность».
 import * as T from 'three';
 import { Press } from './press.entry.js';
-import { Golovy, MOOD, MORPH, skinMat, skinSet, SKIN, HAIR, TIP, EYE, GREY, RAD, at, beardAt } from './golova.js';
+import {
+  Golovy,
+  MOOD,
+  MORPH,
+  skinMat,
+  skinSet,
+  SKIN,
+  HAIR,
+  TIP,
+  EYE,
+  GREY,
+  RAD,
+  at,
+  beardAt,
+} from './golova.js';
 import { hair, strandGeo, strandMat, strandSet, skinStyle } from './pryadi.js';
 export { SKIN, HAIR };
 const V3 = T.Vector3,
@@ -68,7 +82,11 @@ function gaze(m, U) {
       E3.set(0, 1, 0).applyQuaternion(EQ);
       const d = Math.atan2(E2.x, E2.z) - Math.atan2(E3.x, E3.z);
       a += clamp(Math.atan2(Math.sin(d), Math.cos(d)), -0.42, 0.42);
-      b += clamp(Math.atan2(E2.y, Math.hypot(E2.x, E2.z)) - Math.asin(clamp(E3.y / E3.length(), -1, 1)), -0.22, 0.2);
+      b += clamp(
+        Math.atan2(E2.y, Math.hypot(E2.x, E2.z)) - Math.asin(clamp(E3.y / E3.length(), -1, 1)),
+        -0.22,
+        0.2
+      );
     }
     // радость с открытым ртом и злость на пределе, усталость после тяжёлого матча
     const g = m.mood || 0,
@@ -107,7 +125,9 @@ export class Kit {
     const k = 'glb' + (bod || '') + g;
     let p = this.im.get(k);
     if (!p) {
-      p = fetch((bod || this.h + 'p/P_') + g + '.glb').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(g))));
+      p = fetch((bod || this.h + 'p/P_') + g + '.glb').then(r =>
+        r.ok ? r.arrayBuffer() : Promise.reject(new Error(g))
+      );
       p.catch(() => this.im.delete(k));
       this.im.set(k, p);
     }
@@ -204,7 +224,7 @@ export class Kit {
         s += q[2] * f;
         w += f;
       }
-      const k = 1 + ((s / w) * 0.985 / r - 1) * ss(158.5, 153.5, y);
+      const k = 1 + (((s / w) * 0.985) / r - 1) * ss(158.5, 153.5, y);
       P[i] = x * k - O[0];
       P[i + 2] = z * k - 0.4 - O[2];
     }
@@ -225,12 +245,16 @@ export class Kit {
     }
     const I = g.index.array,
       o = [];
-    for (let i = 0; i < I.length; i += 3) if (Math.min(Y[I[i]], Y[I[i + 1]], Y[I[i + 2]]) < 150.5) o.push(I[i], I[i + 1], I[i + 2]);
+    for (let i = 0; i < I.length; i += 3)
+      if (Math.min(Y[I[i]], Y[I[i + 1]], Y[I[i + 2]]) < 150.5) o.push(I[i], I[i + 1], I[i + 2]);
     if (!o.length) return null;
     const h = g.clone();
     h.morphAttributes = {};
     h.setIndex(o);
-    const x = new T.SkinnedMesh(h, new T.MeshStandardMaterial({ color: SKIN[ob.sk], roughness: 0.55, envMapIntensity: 0.8 }));
+    const x = new T.SkinnedMesh(
+      h,
+      new T.MeshStandardMaterial({ color: SKIN[ob.sk], roughness: 0.55, envMapIntensity: 0.8 })
+    );
     x.material.name = x.name = 'chest';
     x.bindMode = me.bindMode;
     x.bind(me.skeleton, me.bindMatrix);
@@ -274,7 +298,10 @@ export class Kit {
         skinIndex: new T.BufferAttribute(G.si, 4),
         skinWeight: new T.BufferAttribute(G.sw, 4),
         ix: new T.BufferAttribute(G.A.ix, 1),
-        near: new T.BufferAttribute(Uint16Array.from(G.A.l0, i => G.A.lv[i]), 1),
+        near: new T.BufferAttribute(
+          Uint16Array.from(G.A.l0, i => G.A.lv[i]),
+          1
+        ),
       });
     for (const k of ['aC', 'uv', 'skinIndex', 'skinWeight']) g.setAttribute(k, A[k].clone());
     return A;
@@ -326,7 +353,15 @@ export class Kit {
         g.setAttribute('skinWeight', new T.BufferAttribute(w, 4));
       },
       add = (g, map, name) => {
-        const x = new T.SkinnedMesh(g, new T.MeshStandardMaterial({ map, roughness: 0.6, alphaTest: name === 'hair' ? 0.4 : 0, side: name === 'hair' ? T.DoubleSide : T.FrontSide }));
+        const x = new T.SkinnedMesh(
+          g,
+          new T.MeshStandardMaterial({
+            map,
+            roughness: 0.6,
+            alphaTest: name === 'hair' ? 0.4 : 0,
+            side: name === 'hair' ? T.DoubleSide : T.FrontSide,
+          })
+        );
         x.material.name = x.name = name;
         x.bindMode = me.bindMode;
         x.bind(me.skeleton, me.bindMatrix);
@@ -428,7 +463,13 @@ export class Kit {
     if (this.ch && this.ch.z === z) return this.ch;
     const { G } = this,
       { A, uv, c } = G,
-      o = { z, t: new Float32Array(z * z), p: new Float32Array(z * z), k: new Uint8Array(z * z).fill(9), e: new Float32Array(z * z) },
+      o = {
+        z,
+        t: new Float32Array(z * z),
+        p: new Float32Array(z * z),
+        k: new Uint8Array(z * z).fill(9),
+        e: new Float32Array(z * z),
+      },
       ix = A.ix;
     for (let e = 0; e < ix.length; e += 3) {
       const [a, b, d] = [ix[e], ix[e + 1], ix[e + 2]],
@@ -486,7 +527,7 @@ export class Kit {
       lip = dark ? [0.84, 0.7, 0.7] : [0.88, 0.9, 0.9],
       bt = (ob.seed || 0) % 6,
       bh = (ob.fem ? 0.2 : 0.27) * (1 + (ob.f?.br || 0) * 0.16),
-      tl = (((ob.seed || 0) >> 3) % 9 - 4) * 0.012,
+      tl = ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012,
       bs = (ob.bs ?? 0.4) * (dark ? 0.5 : 1);
     let s = ob.seed || 1;
     for (let i = 0; i < z * z; i++) {
@@ -503,7 +544,8 @@ export class Kit {
           ey = (((i / z) | 0) + 0.5) / z / 0.28 - 0.86 / 0.28,
           d = Math.hypot(ex, ey),
           f = 0.45 + 0.55 * ss(0, 0.6, ao);
-        for (let q = 0; q < 3; q++) D[o + q] = (d < 0.074 ? 6 : d < 0.2 ? ir[q] * (d > 0.17 ? 0.5 : 1.05) : [196, 184, 176][q]) * f;
+        for (let q = 0; q < 3; q++)
+          D[o + q] = (d < 0.074 ? 6 : d < 0.2 ? ir[q] * (d > 0.17 ? 0.5 : 1.05) : [196, 184, 176][q]) * f;
         continue;
       }
       const f = 0.5 + 0.5 * Math.min(1, ao * 1.15);
@@ -522,10 +564,23 @@ export class Kit {
         dh = (p - at(st.L, t)) * RAD + (n - 0.5) * 0.5,
         fd = ss(0.55, 0.85, t);
       let w = 0;
-      if (bx > 0 && bx < 1 && by > 0 && by < 1) w = B[((((bt + by) * 128) | 0) * 512 + ((bx * 512) | 0)) * 4] / 255;
+      if (bx > 0 && bx < 1 && by > 0 && by < 1)
+        w = B[((((bt + by) * 128) | 0) * 512 + ((bx * 512) | 0)) * 4] / 255;
       const ea = ss(0.35, 0.27, C.e[i]),
-        ha = ss(-0.35, 0.75, dh) * ea * st.a * (1 - fd + fd * (st.fd + (1 - st.fd) * ss(st.f0, st.f1, p))) * (0.72 + 0.4 * n),
-        ba = st.B ? beardAt(st.B, t, p) * ea * (1 - ss(0.1, 0.6, zr)) * st.ba * (ob.bd === 1 || ob.bd === 6 ? 0.62 : 1) * (0.72 + 0.4 * n) : 0;
+        ha =
+          ss(-0.35, 0.75, dh) *
+          ea *
+          st.a *
+          (1 - fd + fd * (st.fd + (1 - st.fd) * ss(st.f0, st.f1, p))) *
+          (0.72 + 0.4 * n),
+        ba = st.B
+          ? beardAt(st.B, t, p) *
+            ea *
+            (1 - ss(0.1, 0.6, zr)) *
+            st.ba *
+            (ob.bd === 1 || ob.bd === 6 ? 0.62 : 1) *
+            (0.72 + 0.4 * n)
+          : 0;
       for (let q = 0; q < 3; q++) {
         let v = ((sk[q] * a[o + q]) / 255 / GREY) * (1 + (red[q] - 1) * zg) * (1 + (lip[q] - 1) * zr);
         v += (bw[q] - v) * Math.min(0.94, w);
@@ -548,7 +603,9 @@ export class Kit {
   async raw(ob) {
     const { G } = this;
     await Promise.all(
-      ['k_' + skinOf(G, ob), 'm', 'z', 'br', 'vs'].map(async n => (G['i_' + n] = await G.img(n))).concat(G.img('pr').then(b => (G.prI = b)))
+      ['k_' + skinOf(G, ob), 'm', 'z', 'br', 'vs']
+        .map(async n => (G['i_' + n] = await G.img(n)))
+        .concat(G.img('pr').then(b => (G.prI = b)))
     );
   }
   // новая голова на место прежней. o: low матч, mid тоннель и доска, big поры, md выражение
@@ -624,7 +681,9 @@ export class Kit {
   // человек в своей одежде: тело прежнее, голова новая. nm: видно близко
   async lyud(S, id, ob, nm, sm, add) {
     const K = this,
-      X = Object.create(S, { tex: { value: async (u, ...a) => (/_(h|o|nh)\.webp$/.test(u) ? null : S.tex(u, ...a)) } }),
+      X = Object.create(S, {
+        tex: { value: async (u, ...a) => (/_(h|o|nh)\.webp$/.test(u) ? null : S.tex(u, ...a)) },
+      }),
       m = await add.call(X, id, nm, sm);
     m.P = S;
     m.ob = ob;
@@ -735,7 +794,11 @@ export class Studio extends Press {
       this.rig = (async () => {
         const X = Object.create(this, {
             tex: { value: async () => null },
-            gl: { value: { loadAsync: async () => this.gl.parseAsync((await K.buf('Sports_Male_02')).slice(0), '') } },
+            gl: {
+              value: {
+                loadAsync: async () => this.gl.parseAsync((await K.buf('Sports_Male_02')).slice(0), ''),
+              },
+            },
           }),
           m = await Press.prototype.add.call(X, 'Sports_Male_02', 0, 0, () => mk(4)[0]);
         m.P = this;
@@ -757,16 +820,26 @@ export class Studio extends Press {
         x.frustumCulled = false;
         x.castShadow = x.receiveShadow = true;
         me.parent.add(x);
-        const s = new T.Mesh(new T.BufferGeometry(), strandMat(await G.tex(this, 'pr'), await G.tex(this, 'vs')));
+        const s = new T.Mesh(
+          new T.BufferGeometry(),
+          strandMat(await G.tex(this, 'pr'), await G.tex(this, 'vs'))
+        );
         s.name = 'strand';
         s.renderOrder = -1;
         s.frustumCulled = false;
         s.castShadow = s.receiveShadow = true;
-        s.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: s.material.map, alphaTest: 0.4, side: T.DoubleSide });
+        s.customDepthMaterial = new T.MeshDepthMaterial({
+          depthPacking: T.RGBADepthPacking,
+          map: s.material.map,
+          alphaTest: 0.4,
+          side: T.DoubleSide,
+        });
         m.bone.Bip01_Head.add(s);
         // плотность в зелёном канале листа
         s.customDepthMaterial.onBeforeCompile = q => {
-          q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aS;varying float vk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvk=aS.z;');
+          q.vertexShader = q.vertexShader
+            .replace('#include <common>', '#include <common>\nattribute vec3 aS;varying float vk;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvk=aS.z;');
           q.fragmentShader = q.fragmentShader
             .replace('#include <common>', '#include <common>\nvarying float vk;')
             .replace('#include <map_fragment>', 'if(vk>2.5)discard;diffuseColor.a=texture2D(map,vMapUv).g;');
@@ -800,7 +873,8 @@ export class Studio extends Press {
       for (const x of m.ms.concat(m.st || [])) {
         x.geometry.dispose();
         for (const k of ['map', 'normalMap', 'roughnessMap'])
-          if (x.material[k] && x.material[k] !== this.kn && !L.includes(x.material[k])) x.material[k].dispose();
+          if (x.material[k] && x.material[k] !== this.kn && !L.includes(x.material[k]))
+            x.material[k].dispose();
         x.material.dispose();
         if (x.skeleton) x.skeleton.dispose();
       }
