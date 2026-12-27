@@ -373,6 +373,7 @@ function obLyud(id) {
 }
 
 // ---------- 3D ----------
+const OBTK = S => TRX.Taktika && S instanceof TRX.Taktika;
 const OB = {
   K: null,
   on: [],
@@ -416,7 +417,8 @@ const OB = {
       const n = id && id.ob ? String(id) : id;
       if (!kit && OBLU[n])
         try {
-          return await (await OB.kit()).lyud(this, n, obLyud(n), nm, sm, add);
+          // тренер у доски стоит далеко, подробная причёска там не видна
+          return await (await OB.kit()).lyud(this, n, obLyud(n), OBTK(this) ? 0 : nm, sm, add);
         } catch (e) {
           console.warn('oblik', e.message);
         }
@@ -436,11 +438,11 @@ const OB = {
     if (
       (TRX.Pole3 && S instanceof TRX.Pole3) ||
       (TRX.Tunnel && S instanceof TRX.Tunnel) ||
-      (TRX.Taktika && S instanceof TRX.Taktika)
+      OBTK(S)
     )
       q.low = 1;
     // над доской люди видны издалека
-    if (TRX.Taktika && S instanceof TRX.Taktika) q.hq = -2;
+    if (OBTK(S)) q.hq = -2;
     const K = await this.kit(),
       m = await K.man(S, o, q),
       at = m.at,
