@@ -8,6 +8,7 @@ npm ci --no-audit --no-fund 2>&1 | tail -3; t npm
 case $P in
   dump) node ci/dump.mjs $O; exit $? ;;
 esac
+case $P in old-*) git fetch -q --depth 1 origin tag bylo && rm -rf game && git checkout -q bylo -- game; P=lab-${P#old-}; t 'исходная игра' ;; esac
 npm run lib3 2>&1 | tail -4 || exit 1; t lib3
 ls -la game/src/trx.js
 npm run web 2>&1 | tail -1; t web

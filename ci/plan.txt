@@ -1,14 +1,2 @@
-dump
-test-imena
-test-oblik
-test-faces
-test-forma
-test-pole3
-test-styk
-test-taktika3
-test-scenes
-test-kabinet
-test-gala
-test-screens
-test-clicks
-test-skorost
+lab-proba
+old-proba
