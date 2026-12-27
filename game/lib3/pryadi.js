@@ -340,10 +340,10 @@ export function hair(K, ob, P, N, q = 1) {
     o = new Out(),
     rs = rng((ob.seed || 7) * 13 + 5),
     side = (ob.seed || 0) % 2 ? 1 : -1,
-    Q = [0.16, 0.34, 0.55, 1, 1.5][q + 2];
+    Q = [0.05, 0.2, 0.55, 1, 1.5][q + 2];
   const dens = Math.sqrt(1 / Q);
   if (S) {
-    const R = rootsOf(K, 'sr', P, N, q < 0 ? 1300 : 0),
+    const R = rootsOf(K, 'sr', P, N, q < 0 ? 900 : 0),
       sk = new Skull(R),
       gl = (ob.ln || 1) * (0.94 + 0.12 * rs());
     // длина в точке
@@ -486,7 +486,7 @@ export function hair(K, ob, P, N, q = 1) {
       }
     } else if (S.k === 'c') {
       // завитки: лента идёт спиралью вокруг своей пряди
-      const cnt = Math.min(R.length, Math.round((S.tp > 9 ? 1300 : 2600) * Q));
+      const cnt = Math.min(R.length, Math.round((S.tp > 9 ? 1300 : 2600) * Q * (near ? 1 : 0.6)));
       for (let i = 0; i < cnt; i++) {
         const r = R[i],
           d = inside(r, rs());
@@ -552,7 +552,7 @@ export function hair(K, ob, P, N, q = 1) {
         for (let j = 0; j < 6; j++) o.c[o.c.length - 2 - j * 3] = 0.3 + 0.7 * lay;
       }
     } else if (S.k === 'd' || S.k === 't') {
-      const cnt = Math.min(R.length, S.k === 'd' ? (near ? 125 : 70) : near ? 330 : 150);
+      const cnt = Math.min(R.length, S.k === 'd' ? (near ? 150 : q === -1 ? 60 : 30) : near ? 330 : q === -1 ? 90 : 0);
       for (let i = 0; i < cnt; i++) {
         const r = R[i];
         if (inside(r, 0.5) < 0.25) continue;
@@ -562,7 +562,7 @@ export function hair(K, ob, P, N, q = 1) {
           k = S.r * (S.k === 't' && !near ? 1.5 : 1) * (S.k === 'd' && !near ? 1.35 : 1),
           f = rs() * 6;
         for (let j = 1; j < L.length; j++) L[j][0] += Math.sin(f + j) * 0.12;
-        o.tube(L, t => k * (1 + 0.16 * Math.sin(t * l * 5 + f)) * (t > 0.93 ? 0.45 : 1), 0.8 + 0.35 * rs(), 0, 7, Math.max(1, l / 3), near ? 6 : 4);
+        o.tube(L, t => k * (1 + 0.16 * Math.sin(t * l * 5 + f)) * (t > 0.93 ? 0.45 : 1), 0.8 + 0.35 * rs(), 0, 7, Math.max(1, l / 3), near ? 6 : 3);
       }
     } else if (S.k === 'b') {
       // косички вдоль головы: ряды спереди назад, дальше свободные концы
@@ -570,7 +570,7 @@ export function hair(K, ob, P, N, q = 1) {
       for (let i = 0; i < n; i++) {
         const a = ((i + 0.5) / n) * 2 - 1,
           L = [],
-          far = near ? 26 : 12;
+          far = near ? 26 : q === -1 ? 10 : 7;
         // ряд лежит в наклонной плоскости: у лба ряды сходятся ближе, на затылке ещё ближе
         for (let j = 0; j < far; j++) {
           const t = j / (far - 1),
@@ -598,11 +598,20 @@ export function hair(K, ob, P, N, q = 1) {
           L.push([e[0] * lerp(1, g, Math.min(1, j / 2)), y, (e[2] + 2.4) * lerp(1, g, Math.min(1, j / 2)) - 2.4]);
         }
         const len_ = L.length;
-        o.tube(L, t => S.r * (0.82 + 0.3 * Math.abs(Math.sin(t * len_ * (S.n > 10 ? 1.5 : 1.15)))) * (t < 0.04 ? 0.6 : t > 0.97 ? 0.4 : 1), 0.85 + 0.25 * rs(), 0, 0, len_ * 0.3, near ? 6 : 4);
+        o.tube(L, t => S.r * (0.82 + 0.3 * Math.abs(Math.sin(t * len_ * (S.n > 10 ? 1.5 : 1.15)))) * (t < 0.04 ? 0.6 : t > 0.97 ? 0.4 : 1), 0.85 + 0.25 * rs(), 0, 0, len_ * 0.3, near ? 6 : 3);
       }
     }
   }
   if (q >= 0) nap(K, ob, S, st, P, N, o, q);
+  else if (S && S.k !== 'b') {
+    // вдали и для тени волосы: гладкая шапка той же формы и цвета
+    cap(K, ob, S, st, P, N, o, 1);
+    if (q === -1) {
+      const n = o.i.length;
+      cap(K, ob, S, st, P, N, o, 2);
+      o.cap = [n, o.i.length - n];
+    }
+  }
   // ---------- борода ----------
   if (ob.bd && ob.bd !== 1 && ob.bd !== 6) {
     const B = st.B,
@@ -667,6 +676,50 @@ function flow(x, y, z, th, ph) {
     wb = ss(-0.12, -0.4, ph) * ss(1.45, 1.2, th),
     wm = ss(0.36, 0.28, th) * ss(-0.76, -0.7, ph) * ss(-0.5, -0.56, ph) * ss(0, 0.03, th);
   return [0, 1, 2].map(i => lerp(lerp(a[i], b[i], wb), m[i], wm));
+}
+// шапка: упрощённая кожа головы, поднятая на толщину причёски
+function cap(K, ob, S, st, P, N, o, lod) {
+  const { A, H, c } = K,
+    O = H.org,
+    L = A['l' + lod],
+    M = new Map(),
+    g = ob.ln || 1,
+    up = S.up || 0.4,
+    tk = [
+      S.k === 's' ? 0.3 : S.k === 'c' || S.k === 'a' ? Math.min(3.6, S.tp * (S.rad ? 0.8 : 0.42)) : S.k === 't' ? 1.3 : Math.min(2, 0.3 + S.tp * 0.13 * (0.6 + up)),
+      S.k === 's' ? 0.2 : S.k === 'c' || S.k === 'a' ? Math.min(3.2, S.sd * (S.rad ? 0.75 : 0.45)) : S.k === 't' ? 0.9 : Math.min(1.3, 0.12 + S.sd * 0.17),
+    ],
+    put = v => {
+      if (M.has(v)) return M.get(v);
+      const th = c[v * 3],
+        ph = c[v * 3 + 1],
+        ea = ss(0.35, 0.27, c[v * 3 + 2]),
+        d = (ph - at(st.L, th)) * RAD,
+        f = lerp(1, lerp(st.fd, 1, ss(st.f0, st.f1, ph)), ss(0.55, 0.85, th)),
+        a = ss(-0.1, 0.5, d) * ea * ss(0.35, 0.8, f);
+      let r = -1;
+      if (a > 0.05) {
+        const t = lerp(tk[1], tk[0], ss(0.0, 0.6, ph)) * g * (0.25 + 0.75 * ss(0, 2.2, d)) * a,
+          n = [N[v * 3], N[v * 3 + 1], N[v * 3 + 2]],
+          x = P[v * 3] + O[0] - C0[0] + n[0] * t,
+          y = P[v * 3 + 1] + O[1] - C0[1] + n[1] * t,
+          z = P[v * 3 + 2] + O[2] - C0[2] + n[2] * t;
+        r = o.p.length / 3;
+        o.p.push(x, y, z);
+        o.n.push(n[0], n[1], n[2]);
+        o.t.push(0, 0, 1);
+        o.u.push((0.08 + 0.84 * clamp(Math.atan2(x, y + 4) / 3 + 0.5, 0, 1)) / 8, 0.22 + 0.4 * clamp((9 - z) / 19, 0, 1));
+        o.c.push(1, 1, 0);
+      }
+      M.set(v, r);
+      return r;
+    };
+  for (let i = 0; i < L.length; i += 3) {
+    const a = put(A.lv[L[i]]),
+      b = put(A.lv[L[i + 1]]),
+      d = put(A.lv[L[i + 2]]);
+    if (a >= 0 && b >= 0 && d >= 0) o.i.push(a, b, d);
+  }
 }
 // ворс: кожа под волосами повторяется слоями, в каждом следующем слое остаются только длинные волоски
 function nap(K, ob, S, st, P, N, o, q) {

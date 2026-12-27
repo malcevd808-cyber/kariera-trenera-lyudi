@@ -165,7 +165,7 @@ def eyelod(step, rings):
             r.append([idx(rings[0], j), idx(rings[0], j + 1), idx(0, 0)])
             for a, c in zip(rings, rings[1:]): r += [[idx(a, j), idx(c, j), idx(c, j + 1)], [idx(a, j), idx(c, j + 1), idx(a, j + 1)]]
     m = {int(s): i for i, s in enumerate(SRCV)}; return np.array([[m[x] for x in t] for t in r])
-A = simplify(body, [2700, 620, 260]); print('упрощение', [len(a) for a in A])
+A = simplify(body, [2100, 560, 140]); print('упрощение', [len(a) for a in A])
 A[0] = np.vstack([A[0], eyelod(2, [4, 7, 9])]); A[1] = np.vstack([A[1], eyelod(5, [6, 8])])
 used = sorted(set(A[0].ravel()) | set(A[1].ravel()) | set(A[2].ravel())); m = {v: i for i, v in enumerate(used)}
 put_('lv', np.array(used, '<u2'))

@@ -6,7 +6,7 @@ from mh import *
 sys.path.insert(0, '/tmp/k')
 T0 = np.array([0, 86.436, -3.6435])
 YC, ZC = 171.0, 1.2          # центр черепа для углов
-CUT = 148.6
+CUT = 144
 
 
 def cm(X): return X * 10 + T0
@@ -18,7 +18,7 @@ grp = lambda g: [i for i, x in enumerate(FG) if x == g]
 # ---------- какие грани берём ----------
 def keep(i):
     p = MEAN[FV[i]]
-    return p[:, 1].min() > CUT and np.abs(p[:, 0]).max() < 12.5
+    return p[:, 1].min() > CUT and np.abs(p[:, 0]).max() < 11.5
 
 
 Q = [i for i in BODY if keep(i)]
@@ -77,7 +77,7 @@ for i in Q:
     elif c[0] < .16 and .35 < 1 - c[1] < .46:      # за веками
         put(FV[i], np.stack([.80 + (x - .01) / .145 * .1, .86 + (y - .365) / .09 * .05], 1), 'sock', u)
     else:                                        # шея и ключицы
-        put(FV[i], np.stack([.005 + (x - .2) / .36 * .48, .72 + (y - .025) / .155 * .275], 1), 'skin', u)
+        put(FV[i], np.stack([.005 + (x - .2) / .36 * .48, .72 + (y - .025) / .155 * .24], 1), 'skin', u)
 # глаза: общий кружок для обоих
 EY = (.50, .72, .28)
 for k, f in enumerate(eyeq):

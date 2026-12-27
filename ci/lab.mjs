@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-const [file, OUT] = process.argv.slice(2),
+const [file, OUT, ARG = ''] = process.argv.slice(2),
   WWW = path.resolve('game/dist'),
   src = fs.readFileSync(file, 'utf8'),
   opt = JSON.parse((src.match(/^\/\/ opt (.*)$/m) || [])[1] || '{}'),
@@ -97,7 +97,7 @@ save(n,c,q=.9){return this.go({n:n+(/png$/.test(n)?'':'.jpg'),d:typeof c==='stri
   // ручные часы те же, что в tests/pole3.py
   const clk = (fs.readFileSync('tests/pole3.py', 'utf8').match(/CLK = """([\s\S]*?)"""/) || [])[1];
   if (clk) await ev(`lab.clk=${clk}`);
-  await ev(`(async()=>{${src}\n})()`);
+  await ev(`(async()=>{const LAB_ARG=${JSON.stringify(ARG)};${src}\n})()`);
 } catch (e) {
   console.log('ОШИБКА', e.message.slice(0, 1500));
   fail = 1;

@@ -22,5 +22,5 @@ case $P in
     KLUB="${KLUB:-Manchester United}" timeout 600 node tools/kadry.mjs ${P#kadry-}; c=$?
     mkdir -p $O/kadry; cp kadry/*.jpg $O/kadry/; exit $c ;;
   lab-*)
-    timeout 900 node ci/lab.mjs ci/lab/${P#lab-}.js $O; c=$?; t "lab код $c"; exit $c ;;
+    X=${P#lab-}; timeout 900 node ci/lab.mjs ci/lab/${X%%+*}.js $O $(echo "$X" | grep -o '+.*' | tr -d '+'); c=$?; t "lab код $c"; exit $c ;;
 esac

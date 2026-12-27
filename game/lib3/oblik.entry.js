@@ -21,10 +21,11 @@ const mk = (w, h) => {
 const skinOf = (K, ob) => {
   const k = K.H.skins[ob.g] || 'y',
     old = /^(o|am)$/.test(k);
+  if (k[0] === 'f') return ob.sk > 6 ? 'fa' : k === 'fa' ? 'fy' : k;
   if (ob.sk > 6) return old ? 'am' : 'a';
   return { y: 'y', y2: 'y2', m: 'm', o: 'o', s: 's', sm: 's', a: 'y2', a2: 'y2', am: 'o' }[k];
 };
-const NM = { y: 'y', y2: 'y', m: 'y', s: 'y', o: 'o', am: 'o', a: 'a' };
+const NM = { y: 'y', y2: 'y', m: 'y', s: 'y', o: 'o', am: 'o', a: 'a', fy: 'y', fm: 'y', fs: 'y', fa: 'a' };
 // выражение портрета: у каждого своё и всегда одно
 export const moodOf = ob => {
   const k = (ob.seed || 0) % 10,
@@ -73,6 +74,8 @@ function gaze(m, U) {
     U.y = Math.sin(y) * 0.5;
   };
 }
+// на поле свет холоднее, чем в студии: лица чуть теплее
+const WM = [1.07, 1.01, 0.95];
 export class Kit {
   constructor(base, heads) {
     this.b = base;
@@ -374,7 +377,7 @@ export class Kit {
       const I0 = Uint16Array.from(a.i),
         I1 = Uint16Array.from(b.i, i => i + c);
       h.setIndex(new T.BufferAttribute(I0, 1));
-      h.userData.I = [I0, I1, I1.length > 900 ? I1.slice(0, 900) : I1];
+      h.userData.I = [I0, I1, a.cap ? I0.slice(a.cap[0], a.cap[0] + a.cap[1]) : I1.slice(0, 180)];
       out.push(add(h, this.tex(this.sheet(ob)), 'hair'));
     }
     return out;
@@ -457,6 +460,7 @@ export class Kit {
       a = get('k_' + k),
       M = get('m'),
       Z = get('z'),
+      V = get('vs'),
       B = P.br || (P.br = this.px(G.i_br, 512, 768)),
       [c, x] = mk(z),
       I = x.createImageData(z, z),
@@ -498,7 +502,7 @@ export class Kit {
         continue;
       }
       s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-      const n = s / 4294967296,
+      const n = (s / 4294967296) * 0.35 + (V[o] / 255) * 0.65,
         t = C.t[i],
         p = C.p[i],
         zr = Z[o] / 255,
@@ -511,13 +515,13 @@ export class Kit {
       if (bx > 0 && bx < 1 && by > 0 && by < 1) w = B[((((bt + by) * 128) | 0) * 512 + ((bx * 512) | 0)) * 4] / 255;
       const ea = ss(0.35, 0.27, C.e[i]),
         ha = ss(-0.35, 0.75, dh) * ea * st.a * (1 - fd + fd * (st.fd + (1 - st.fd) * ss(st.f0, st.f1, p))) * (0.72 + 0.4 * n),
-        ba = st.B ? beardAt(st.B, t, p) * ea * (1 - ss(0.1, 0.6, zr)) * st.ba * (0.72 + 0.4 * n) : 0;
+        ba = st.B ? beardAt(st.B, t, p) * ea * (1 - ss(0.1, 0.6, zr)) * st.ba * (ob.bd === 1 || ob.bd === 6 ? 0.62 : 1) * (0.72 + 0.4 * n) : 0;
       for (let q = 0; q < 3; q++) {
         let v = ((sk[q] * a[o + q]) / 255 / GREY) * (1 + (red[q] - 1) * zg) * (1 + (lip[q] - 1) * zr);
         v += (bw[q] - v) * Math.min(0.94, w);
-        v += (hc[q] - v) * Math.min(0.96, ha);
-        v += (bw[q] - v) * Math.min(0.93, ba);
-        D[o + q] = v * f;
+        v += (hc[q] * (0.8 + 0.4 * n) - v) * Math.min(0.96, ha);
+        v += (bw[q] * (0.8 + 0.4 * n) - v) * Math.min(0.93, ba);
+        D[o + q] = v * f * WM[q];
       }
     }
     x.putImageData(I, 0, 0);
@@ -534,7 +538,7 @@ export class Kit {
   async raw(ob) {
     const { G } = this;
     await Promise.all(
-      ['k_' + skinOf(G, ob), 'm', 'z', 'br'].map(async n => (G['i_' + n] = await G.img(n))).concat(G.img('pr').then(b => (G.prI = b)))
+      ['k_' + skinOf(G, ob), 'm', 'z', 'br', 'vs'].map(async n => (G['i_' + n] = await G.img(n))).concat(G.img('pr').then(b => (G.prI = b)))
     );
   }
   // новая голова на место прежней. o: low матч, mid тоннель и доска, big поры, md выражение
@@ -584,7 +588,7 @@ export class Kit {
         x.morphTargetDictionary = D;
         x.morphTargetInfluences = Object.keys(D).map(() => 0);
       }
-      const h2 = hair(G, ob, P, N, o.q ?? (o.mid ? 0 : 1));
+      const h2 = hair(G, ob, P, N, o.q ?? (o.mid ? -1 : 1));
       if (h2.i.length) {
         const s = new T.Mesh(strandGeo(G, h2), strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs')));
         strandSet(s.material, ob);
