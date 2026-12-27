@@ -1,0 +1,77 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[3 с] npm
+[4 с] исходная игра
+
+  game/src/trx.js  1013.1kb
+
+⚡ Done in 141ms
+[5 с] lib3
+-rw-r--r-- 1 runner runner 1037382 Dec 27 14:07 game/src/trx.js
+
+[5 с] web
+[9 с] pip
+       да  показан матч
+       да  показан пресс-зал
+       да  показаны портреты
+       да  показан итог
+       НЕТ три числа: ['1', '1', '–']
+       да  карьера и случайные числа не изменились
+       да  сцена убрана, без видеокарты 3D не выключено
+       да  закрылось, итог виден в настройках
+Traceback (most recent call last):
+  File "/home/runner/work/kariera-trenera-lyudi/kariera-trenera-lyudi/tests/skorost.py", line 52, in <module>
+    run(main)
+    ~~~^^^^^^
+  File "/home/runner/work/kariera-trenera-lyudi/kariera-trenera-lyudi/tests/lib.py", line 78, in run
+    ok = asyncio.run(main())
+  File "/usr/lib/python3.14/asyncio/runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/runner/work/kariera-trenera-lyudi/kariera-trenera-lyudi/tests/skorost.py", line 40, in main
+    await pg.click('[data-a="spGo"]'); await E(WAIT, ['Матч', 60]); await pg.click('[data-sp="stop"]'); await pg.wait_for_timeout(700)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/async_api/_generated.py", line 16379, in click
+    await self._impl_obj.click(
+    ...<12 lines>...
+    )
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/page.py", line 1127, in click
+    return await self._main_frame.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<12 lines>...
+    )
+    ^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/frame.py", line 575, in click
+    return await self._channel.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<13 lines>...
+    )
+    ^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[data-sp=\"stop\"]")
+    - locator resolved to <button class="b" data-sp="stop">Остановить</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - performing click action
+
+[167 с] тест skorost код 1
+code 1
