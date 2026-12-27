@@ -115,7 +115,7 @@ export const HS = {
 export function skinStyle(ob) {
   const S = HS[ob.hs],
     B = beardline(ob.bd, (((ob.seed || 0) >> 5) % 5) - 2),
-    st = { B, L: null, ba: [0, 0.62, 0.55, 0.62, 0.84, 0.9, 0.42, 0.92][ob.bd || 0] };
+    st = { B, L: null, ba: [0, 0.54, 0.55, 0.62, 0.84, 0.9, 0.4, 0.92][ob.bd || 0] };
   const rc = Math.max(S && S.rc ? S.rc : 0, ob.rc || 0);
   st.L = hairline(
     ob.hl || 0,
@@ -978,7 +978,10 @@ function nap(K, ob, S, st, P, N, o, q) {
         sd = ss(0.55, 0.85, th),
         f = lerp(1, lerp(st.fd, 1, ss(st.f0, st.f1, ph)), sd),
         top = ss(0.16, 0.52, ph + 0.08 * Math.cos(th * 2)),
-        L = lerp(lerp(S.sd, S.bk, ss(1.65, 2.25, th)), S.tp, top) * (ob.ln || 1) * (S.fl === 'c' ? 0.07 + 0.93 * ss(3.6, 2, Math.abs(P[i * 3])) : 1);
+        L =
+          lerp(lerp(S.sd, S.bk, ss(1.65, 2.25, th)), S.tp, top) *
+          (ob.ln || 1) *
+          (S.fl === 'c' ? 0.07 + 0.93 * ss(3.6, 2, Math.abs(P[i * 3])) : 1);
       a = ss(-0.1, 1.3, d) * ea * ss(0.42, 0.95, f);
       l = Math.min(lh, L * (S.k === 's' ? 1 : 0.6)) * (0.35 + 0.65 * ss(0, 1.6, d)) * (0.4 + 0.6 * f);
       if (S.thin) a *= lerp(1, S.thin, ss(0.2, 0.75, ph));
