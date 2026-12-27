@@ -887,8 +887,19 @@ async function obReady(L) {
 // ---------- портреты ----------
 // Голова рисуется той же моделью без тела и ложится на картинку формы из bust.js. Ключ картинки: облик, а не игрок,
 // поэтому одинаковые головы считаются один раз. Готовые лежат на устройстве под ключами obh:
-const OBV = 5,
-  OBR = { s: 256, m: 880 };
+const OBV = 6,
+  OBR = { s: 256, m: 880 },
+  // размер готового портрета по видам BUV: список, крупно, по пояс, в рост, со спины
+  OBZ3 = { s: [256, 256], h: [960, 960], m: [900, 900], f: [560, 1415], b: [760, 1102] },
+  OBCR = new WeakMap();
+// герб мог загрузить владелец: в ключ идёт отпечаток картинки
+const obCrest = c => {
+  const i = CRI[crKey(c)];
+  if (!i || !i.src) return c.k0 || c.n;
+  if (!OBCR.has(i)) OBCR.set(i, hash(i.src));
+  return OBCR.get(i);
+};
+const obKitOf = (c, o) => o.k || (o.gk ? GKK(c) : kitOf(c));
 const obWait = ms => new Promise(r => setTimeout(r, ms));
 const obSig = b =>
   [
@@ -923,6 +934,74 @@ const OBH = {
   run: 0,
   has: new Map(),
   id: (p, z) => 'ob' + (z === 's' ? 's' : 'm') + ':' + obSig(obModel(p, obOf(p))),
+  // портрет целиком: облик, форма, вид
+  fid(p, c, z, o = {}) {
+    const b = obModel(p, obOf(p)),
+      k = obKitOf(c, o),
+      n = z === 'f' || z === 'b';
+    return (
+      (z === 's' ? 'obs:' : 'obm:') +
+      obSig(b) +
+      '~' +
+      z +
+      hash(
+        [
+          k.c,
+          k.d,
+          k.p,
+          k.sg || k.sh,
+          c.ab,
+          obCrest(c),
+          n ? o.no || '' : '',
+          z === 'b' ? o.nm || '' : '',
+          ...(z === 's' ? [b.bl] : [b.bl, b.sl, b.sx, b.bt, b.wr, b.gv, b.tt, b.hot]),
+        ].join('|')
+      )
+    );
+  },
+  got: (p, c, z, o) => !!BUI[OBH.fid(p, c, z, o)],
+  // портрет в памяти, с устройства или новый. 0: сейчас нельзя, видеокарта занята сценой
+  async full(p, c, z, o = {}) {
+    const id = this.fid(p, c, z, o);
+    if (BUI[id] || (await this.disk(id))) return 1;
+    if (OB.busy()) return 0;
+    const r = (this.dr || Promise.resolve()).then(() => (BUI[id] ? 1 : this.make(id, p, c, z, o)));
+    this.dr = r.catch(() => 0);
+    return r;
+  },
+  async make(id, p, c, z, o) {
+    const b = obModel(p, obOf(p)),
+      K = await OB.kit(),
+      S = await this.studio();
+    if (!S) return 0;
+    await kitBase();
+    const k = obKitOf(c, o),
+      n = z === 'f' || z === 'b' ? 2 : z === 's' ? 0.5 : 1,
+      no = n > 1 ? o.no || '' : '',
+      nm = z === 'b' ? o.nm || '' : '',
+      ge = z === 's' ? null : obGear(b, { cap: 0 }),
+      kit = {
+        key: [n, k.c, k.d, k.p, k.sg || k.sh, c.ab, obCrest(c), b.sk, no, nm, ge && JSON.stringify(ge)].join('|'),
+        cv: () => {
+          const q = kitSheet(obArm(b.sk), k, { no, nm, z: n, ge: ge || undefined });
+          if (c.ab) drawBadge(q.getContext('2d'), c, 568, 615, 44);
+          return q;
+        },
+      },
+      [w, h] = OBZ3[z],
+      q = z === 's' ? 1.25 : SET.sp && SET.sp.hq === 0 ? 1 : 1.3,
+      f = await S.bust(K, b, kit, { ...BUV[z], z: z === 's' ? 512 : 1024 }, Math.round(w * q), Math.round(h * q), z === 'b');
+    if (this.S !== S) return 0;
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const x = cv.getContext('2d', { willReadFrequently: z === 's' });
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(f, 0, 0, w, h);
+    this.put(id, cv, null, obArm(b.sk));
+    cv.toBlob(f => f && DBX.set('obh:' + OBV + id, { f }).catch(() => {}), 'image/webp', 0.92);
+    return 1;
+  },
   use: () => OBH.ok && typeof BU !== 'undefined' && buOn(),
   // задание на портрет; метка едет в конце адреса силуэта, по ней картинка потом меняется
   ask(p, c, z, o, key) {
@@ -940,10 +1019,10 @@ const OBH = {
       j.n
     );
   },
-  // готовая голова игрока нужна целиком: ждём не дольше ms
-  async need(p, z, ms) {
-    if (BUI[this.id(p, z)]) return 1;
-    const j = { p, z, head: 1, wait: 1, key: '', n: ++this.n };
+  // портрет нужен раньше картинки на экране: ждём не дольше ms. c клуб, o как у bust()
+  async need(p, z, ms, c = uKc(p), o = { gk: p.pos[0] === 'GK' }) {
+    if (this.got(p, c, z, o)) return 1;
+    const j = { p, c, z, o, head: 1, wait: 1, key: '', n: ++this.n };
     j.done = new Promise(r => (j.end = r));
     this.q.unshift(j);
     this.pump();
@@ -1061,18 +1140,14 @@ const OBH = {
       }
       try {
         await obReady([j.p]);
-        const id = this.id(j.p, j.z),
-          b = obModel(j.p, obOf(j.p));
-        if (!BUI[id] && !(await this.disk(id, obArm(b.sk)))) {
-          if (OB.busy() || !(await this.draw(id, b, j.z))) {
-            // идёт 3D-сцена: силуэт остаётся до её конца
-            if (j.wait) {
-              this.q.splice(this.q.indexOf(j), 1);
-              j.end('');
-            }
-            await obWait(500);
-            continue;
+        if (!(await this.full(j.p, j.c, j.z, j.o))) {
+          // идёт 3D-сцена: силуэт остаётся до её конца
+          if (j.wait) {
+            this.q.splice(this.q.indexOf(j), 1);
+            j.end('');
           }
+          await obWait(500);
+          continue;
         }
         this.q.splice(this.q.indexOf(j), 1);
         const set = u => {
@@ -1142,6 +1217,18 @@ const buPack = j => {
   buKey = (p, c, z, o) => ((Z = z), key0(p, c, z, o));
   buDraw = (p, c, z, o) => {
     Z = z;
+    // портрет целиком из 3D; прежняя сборка из слоёв остаётся запасной
+    const F = OBH.use() && !obPic(p) && BUI[OBH.fid(p, c, z, o)];
+    if (F) {
+      const q = document.createElement('canvas'),
+        R = BUV[z];
+      q.width = Math.min(z === 's' ? 400 : 1300, Math.round((o.w || 200) * KS()));
+      q.height = Math.round((q.width * R.h) / R.w);
+      const x = q.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(F.i, 0, 0, q.width, q.height);
+      return q;
+    }
     const cv = draw0(p, c, z, o);
     if (z !== 'b') {
       // между шеей и воротом виден не фон, а изнанка ворота
@@ -1163,13 +1250,13 @@ const buPack = j => {
     const c = o.c || NOC,
       k = buKey(p, c, z, o),
       r = KC.get(k);
-    return r || (BUI[OBH.id(p, z)] ? bust0(p, z, o) : OBH.ask(p, c, z, o, k));
+    return r || (OBH.got(p, c, z, o) ? bust0(p, z, o) : OBH.ask(p, c, z, o, k));
   };
   bustLazy = function (p, z, o) {
     if (!OBH.use() || obPic(p) || (z === 's' && PH[pkey(p)])) return lazy0(p, z, o);
     const c = o.c || NOC,
       k = buKey(p, c, z, o);
-    if (KC.has(k) || BUI[OBH.id(p, z)]) return lazy0(p, z, o);
+    if (KC.has(k) || OBH.got(p, c, z, o)) return lazy0(p, z, o);
     KLQ.set(k, () => OBH.ask(p, c, z, o, k));
     return `src="${KL0}" data-kl="${esc(k)}"`;
   };
@@ -1179,24 +1266,34 @@ const buPack = j => {
   const hero0 = uHero,
     el0 = uHeroEl,
     warm0 = uWarm;
+  const args = (p, w, bk) => [p, uKc(p), bk ? 'b' : 'h', uHo(p, w, bk)],
+    has = (p, bk) => OBH.got(...args(p, 0, bk)),
+    want = (p, bk, ms) => {
+      const [, c, z, o] = args(p, 0, bk);
+      return OBH.need(p, z, ms, c, o);
+    };
   uHero = async function (box, p, ...r) {
-    if (box && p && OBH.use() && !obPic(p) && !BUI[OBH.id(p, 'm')]) {
+    const bk = r[1];
+    if (box && p && OBH.use() && !obPic(p) && !has(p, bk)) {
       const n = (box.obn = (box.obn || 0) + 1);
       await obReady([p]);
-      const ok = await OBH.need(p, 'm', 3000);
+      const ok = await want(p, bk, 3000);
       if (!box.isConnected || box.obn !== n) return;
-      // голова ещё рисуется: пока стоит силуэт, готовое лицо встанет на его место само
-      if (!ok && !BUI[OBH.id(p, 'm')])
+      // портрет ещё рисуется: пока стоит дымка, готовое лицо встанет на её место само
+      if (!ok && !has(p, bk))
         (async () => {
-          for (let i = 0; i < 4 && !BUI[OBH.id(p, 'm')]; i++) await OBH.need(p, 'm', 15000);
-          if (box.isConnected && box.obn === n && BUI[OBH.id(p, 'm')]) uHero(box, p, ...r);
+          for (let i = 0; i < 4 && !has(p, bk); i++) await want(p, bk, 15000);
+          if (box.isConnected && box.obn === n && has(p, bk)) {
+            delete box.dataset.p;
+            uHero(box, p, ...r);
+          }
         })();
     } else if (box) box.obn = (box.obn || 0) + 1;
     return hero0(box, p, ...r);
   };
   // головы так и нет: силуэт вместо ошибки
   uHeroEl = function (p, w, col, bk) {
-    if (!OBH.use() || obPic(p) || BUI[OBH.id(p, 'm')]) return el0(p, w, col, bk);
+    if (!OBH.use() || obPic(p) || has(p, bk)) return el0(p, w, col, bk);
     const i = new Image();
     i.src = kitImg(bk ? 'back' : 'bust', uKc(p), { ...uHo(p, w, bk), w: 620 });
     i.alt = '';
@@ -1219,7 +1316,7 @@ const buPack = j => {
     for (const p of uc().sq.map(P)) {
       await obWait(120);
       if (!G || cur().s === 'match' || OB.busy()) return (done = '');
-      if (!PH[pkey(p)] && !obPic(p)) await OBH.need(p, 's', 4000);
+      if (!PH[pkey(p)] && !obPic(p)) await OBH.need(p, 's', 4000, uc());
     }
   };
 }
@@ -1238,7 +1335,10 @@ async function obBust(p, z, o = {}) {
     f = g && g.load;
   if (f)
     g.load = async function () {
-      if (OBH.use()) await Promise.all(this.e.top3.map(r => OBH.need(gaP(r), 'm', 9000)));
+      if (OBH.use()) 
+        await Promise.all(
+          this.e.top3.map(r => OBH.need(gaP(r), 'm', 9000, C(r.ci), { gk: r.ps === 'GK' }))
+        );
       return f.call(this);
     };
   // карточка покупки готовится, пока идёт сцена подписания: голову рисуем до сцены, потом видеокарта занята
@@ -1247,7 +1347,7 @@ async function obBust(p, z, o = {}) {
   if (l)
     s.load = async function (d) {
       const p = P(d.p);
-      if (p && OBH.use() && !obPic(p)) await OBH.need(p, 'm', 6000);
+      if (p && OBH.use() && !obPic(p)) await OBH.need(p, 'h', 6000, uKc(p), uHo(p, 0));
       return l.call(this, d);
     };
 }

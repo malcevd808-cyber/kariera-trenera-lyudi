@@ -105,6 +105,48 @@ function gaze(m, U) {
     U.y = Math.sin(y) * 0.5;
   };
 }
+// поворот кости в осях сцены
+const turn = (b, ax, a) => {
+  b.parent.getWorldQuaternion(EQ);
+  E1.copy(ax).applyQuaternion(EQ.invert());
+  b.quaternion.premultiply(EQ.setFromAxisAngle(E1.normalize(), a));
+  b.updateMatrixWorld(true);
+};
+// поза портрета: корпус вполоборота, лицо к камере, лёгкий наклон головы. У каждого своя и всегда одна
+function stance(m, ob, U, back) {
+  const r = n => (((Math.imul((ob.seed || 7) + n * 7919, 2654435761) >>> 9) % 1000) / 1000) * 2 - 1,
+    sd = r(1) < 0 ? -1 : 1,
+    h = m.bone.Bip01_Head,
+    n = m.bone.Bip01_Neck,
+    a0 = back ? Math.PI + sd * 0.16 : sd * (0.36 + 0.12 * r(2)),
+    a1 = back ? Math.PI + sd * 0.5 : sd * (0.13 + 0.07 * r(3)),
+    face = () => {
+      h.getWorldQuaternion(EQ);
+      return E3.set(0, 1, 0).applyQuaternion(EQ);
+    },
+    Y = new V3(0, 1, 0);
+  m.g.position.set(0, m.fy || 0, 0);
+  m.g.rotation.set(0, a0, r(4) * 0.018);
+  m.g.updateMatrixWorld(true);
+  let d = a1 - Math.atan2(face().x, E3.z);
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  turn(n, Y, d * 0.4);
+  turn(h, Y, d * 0.6);
+  // подбородок чуть приподнят, голова чуть набок
+  const p = Math.asin(clamp(face().y, -1, 1)),
+    X = new V3(E3.z, 0, -E3.x);
+  turn(h, X, p - (0.035 + 0.035 * r(5)));
+  turn(h, face().clone(), r(6) * 0.075);
+  h.getWorldPosition(E1);
+  m.g.position.x = -E1.x + sd * 0.012;
+  m.g.updateMatrixWorld(true);
+  // глаза смотрят в камеру, а не вслед за носом
+  if (!back) {
+    face();
+    U.x = -Math.sin(clamp(-Math.atan2(E3.x, E3.z), -0.3, 0.3)) * 0.5;
+    U.y = Math.sin(clamp(0.02 - Math.asin(clamp(E3.y, -1, 1)), -0.2, 0.2)) * 0.5;
+  }
+}
 // на поле свет холоднее, чем в студии: лица чуть теплее
 const WM = [1.07, 1.01, 0.95];
 export class Kit {
@@ -772,12 +814,13 @@ export class Studio extends Press {
     k.shadow.radius = 5;
   }
   // кадр в метрах: левый край, верх, ширина, высота
-  frame(m, R, w, h, yaw = 0, dt = 0) {
+  frame(m, R, w, h, yaw = 0, dt = 0, st) {
     if (this.cv.width !== w || this.cv.height !== h) this.size(w, h);
     m.g.rotation.y = yaw;
     m.bl.visible = false;
     for (const q of this.men) q.g.visible = q === m;
     m.pose(dt);
+    if (st) st();
     const c = this.o3;
     c.left = R.x;
     c.right = R.x + R.w;
@@ -847,9 +890,13 @@ export class Studio extends Press {
             .replace('#include <common>', '#include <common>\nvarying float vk;')
             .replace('#include <map_fragment>', 'if(vk>2.5)discard;diffuseColor.a=texture2D(map,vMapUv).g;');
         };
-        return { m, me, x, s, M: [x.material, skinMat({ pores: 1 })] };
+        // тело общее: сложение меняет сетку, форма приходит готовым листом
+        const b = m.ms.find(x => x.material.name === 'body');
+        b.receiveShadow = true;
+        return { m, me, x, s, b, bg: [b.geometry], kt: new Map(), M: [x.material, skinMat({ pores: 1 })] };
       })();
-    const { m, me, x, s, M } = await this.rig;
+    const { m, me, x, s, M, b } = await this.rig;
+    b.visible = false;
     const st = skinStyle(ob),
       { g, P, N } = K.geo(ob, me, MOOD[ob.em] || moodOf(ob));
     K.attrs(g);
@@ -866,6 +913,40 @@ export class Studio extends Press {
     if (s.visible) s.geometry = strandGeo(G, h);
     strandSet(s.material, ob);
     return m;
+  }
+  // игрок в форме целиком: голова, шея и ткань в одном свете. kit { key, cv() } лист формы, V вид из bust.js
+  async bust(K, ob, kit, V, w, h, back) {
+    const m = await this.head(K, ob, V.z),
+      R = await this.rig,
+      { b, bg, kt } = R,
+      bl = ob.bl || 0;
+    if (!bg[bl + 3]) {
+      b.geometry = bg[0];
+      if (bl) K.build(b, bl);
+      bg[bl + 3] = b.geometry;
+    }
+    b.geometry = bg[bl + 3];
+    let t = kt.get(kit.key);
+    if (!t) {
+      kt.set(kit.key, (t = this.cvt(kit.cv())));
+      // листы больших портретов тяжёлые: в памяти только последние
+      while (kt.size > 4) {
+        const k = kt.keys().next().value;
+        kt.get(k).dispose();
+        kt.delete(k);
+      }
+    }
+    b.material.map = t;
+    b.visible = true;
+    const k = this.key;
+    k.castShadow = R.x.receiveShadow = R.s.receiveShadow = true;
+    const f = V.w > 0.7 ? 1.1 : 0.42,
+      c = k.shadow.camera;
+    if (c.right !== f) {
+      Object.assign(c, { left: -f, right: f, top: f, bottom: -f });
+      c.updateProjectionMatrix();
+    }
+    return this.frame(m, V, w, h, 0, 0, () => stance(m, ob, R.x.material.userData.U.uEy.value, back));
   }
   drop(m) {
     m.g.removeFromParent();
