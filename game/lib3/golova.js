@@ -346,7 +346,7 @@ export class Golovy {
 // ---------- выражения: из них складываются портреты, сцены и радость после гола ----------
 export const MOOD = {
   calm: { bdown: 0.05 },
-  half: { pull: 0.28, slit: 0.1, comp: 0.06 },
+  half: { pull: 0.22, slit: 0.1, comp: 0.05 },
   joy: { pull: 0.95, elev: 0.9, open: 0.24, parl: 0.45, slit: 0.5, bout: 0.25, nel: 0.4 },
   rage: {
     bdown: 1,
@@ -398,6 +398,10 @@ vec3 zz=texture2D(tZ,vMapUv).rgb,mm=texture2D(tM,vMapUv).rgb;gTh=mm.r;gR=mm.g;gA
 float th=vC.x,ph=vC.y;vec3 base=texture2D(map,vMapUv).rgb/${GREY};vec3 col;
 if(vC.z<.5){
  vec4 L=ln(th);float nz=vn(vec2(th*sign(vMapUv.x-.5)*9.+uSeed,ph*9.)),nf=vn(vMapUv*vec2(420.,420.));
+ base=mix(pow(base,vec3(1.32)),mix(base,vec3(dot(base,vec3(.3333))),.38),zz.r);
+ // живая кожа пятнистая: крупные, средние и мелкие пятна, красное и жёлтое порознь
+ vec2 sp=vMapUv+uSeed*.017;float s1=vn(sp*34.)-.5,s2=vn(sp*88.+7.)-.5,s3=vn(sp*230.+3.)-.5;
+ base*=1.+(s1*.10+s2*.09+s3*.09*clamp(1.6-fwidth(vMapUv.y)*230.,0.,1.))*vec3(.55,1.,1.25)+(vn(sp*47.+19.)-.5)*vec3(.05,-.02,-.06);
  col=uTone*base;
  float red=zz.g*(.12+.55*uBs)+(vn(vMapUv*22.+uSeed)-.5)*.16;col*=mix(vec3(1.),uRed,clamp(red,0.,1.));
  col*=mix(vec3(1.),uLip,zz.r);
@@ -405,6 +409,8 @@ if(vC.z<.5){
  {vec2 q=vMapUv*vec2(26.,24.)+uSeed*3.1,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.7);col*=1.-smoothstep(.075,.04,d*(1.+fract(r*31.)))*step(.968,fract(r*19.))*.5*step(ph,L.x-.05);}
  // брови
  vec2 b=vec2((th-uBr.x)/uBr.y,.5-(ph-uBr.z-(th-.36)*uEy.w)/uBr.w);
+ // у мужчин бровь почти прямая: дугу листа распрямляем
+ b.y-=uEy.z*(1.-1.6*(b.x-.56)*(b.x-.56)/.31);
  if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r;col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
  // тень корней волос и щетина
  float sv=texture2D(tV,vMapUv).r,ea=smoothstep(.35,.27,vC.z);
@@ -542,10 +548,10 @@ export function skinSet(m, ob, st, gz) {
   const br = ob.f?.br || 0;
   U.uBt.value = (ob.seed || 0) % 6;
   // место бровей: начало и длина по θ, высота и толщина по φ; w непрозрачность
-  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.085, (ob.fem ? 0.15 : 0.185) * (1 + br * 0.16));
+  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.092, (ob.fem ? 0.15 : 0.205) * (1 + br * 0.16));
   U.uFade.value.set(st.fd ?? 1, st.f0 ?? 0, st.f1 ?? 0.1, (ob.fem ? 0.68 : 0.86) + br * 0.22);
   U.uFk.value = ob.fk || 0;
   U.uBs.value = (ob.bs ?? 0.4) * (1 - dark * 0.5);
   U.uSeed.value = ((ob.seed || 1) % 977) / 7;
-  U.uEy.value.set(gz ? gz[0] : 0, gz ? gz[1] : 0, 0, ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012);
+  U.uEy.value.set(gz ? gz[0] : 0, gz ? gz[1] : 0, ob.fem ? 0 : 0.11, ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012);
 }
