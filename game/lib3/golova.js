@@ -13,10 +13,10 @@ export const GREY = 0.62,
 // оттенки кожи 1–10. Светлые темнее образцов на странице «Внешность»: на ярком свету стадиона кожа выгорает
 export const SKIN = [
   0,
-  '#E2AC88',
-  '#DAA07B',
-  '#D0946D',
-  '#C3865F',
+  '#E3AF92',
+  '#DCA484',
+  '#D29876',
+  '#C58A67',
   '#B87F5C',
   '#A06A49',
   '#87563A',
@@ -345,8 +345,8 @@ export class Golovy {
 export const MOOD = {
   calm: { slit: 0.08, bdown: 0.08 },
   half: { pull: 0.36, slit: 0.22, bdown: 0.1, comp: 0.08 },
-  joy: { pull: 0.95, open: 0.32, parl: 0.55, slit: 0.5, bout: 0.25, nel: 0.4 },
-  rage: { bdown: 1, slit: 0.35, ncomp: 0.8, open: 0.3, parl: 0.7, depr: 0.35, ndil: 0.8, plat: 0.4 },
+  joy: { pull: 0.95, elev: 0.9, open: 0.24, parl: 0.45, slit: 0.5, bout: 0.25, nel: 0.4 },
+  rage: { bdown: 1, slit: 0.35, ncomp: 0.8, elev: 0.5, open: 0.26, parl: 0.7, depr: 0.35, ndil: 0.8, plat: 0.4 },
   tired: { close: 0.24, bin: 0.35, part: 0.35, dep: 0.2 },
   sad: { bin: 0.85, dep: 0.65, comp: 0.25, close: 0.14, elev: 0.2 },
 };
@@ -365,8 +365,8 @@ export const MORPH = {
   brow: { bdown: 0.9 },
   up: { bup: 0.7 },
   // сильные чувства: сцена задаёт mood, глаза и рот доделывает gaze в oblik.entry.js
-  joy: { open: 0.3, parl: 0.4, slit: 0.25, bout: 0.2, nel: 0.25 },
-  rage: { ncomp: 0.7, slit: 0.25, parl: 0.45, comp: 0.2, ndil: 0.7 },
+  joy: { elev: 0.75, open: 0.24, parl: 0.35, slit: 0.25, bout: 0.2, nel: 0.25 },
+  rage: { ncomp: 0.7, slit: 0.25, elev: 0.3, parl: 0.45, comp: 0.2, ndil: 0.7 },
   tired: { close: 0.26, bin: 0.3, part: 0.3 },
 };
 
