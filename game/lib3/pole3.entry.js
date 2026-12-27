@@ -3,6 +3,7 @@ import * as T from 'three';
 import { Press, clamp, lerp, ease } from './press.entry.js';
 import { Crew } from './pole3.live.js';
 import { Arena, kindOf } from './pole3.arena.js';
+import { tkan, tkU, bend, bones as tkB } from './telo.js';
 
 // ---------- шейдеры ----------
 const OUT = '\n#include <colorspace_fragment>\n';
@@ -420,7 +421,10 @@ class Fig {
     const g = new T.BufferGeometry();
     for (const k in m.at) g.setAttribute(k, m.at[k]);
     g.setIndex(m.ix);
-    const mat = S.manMat(m.map),
+    // складки на форме идут за позой: числа берутся из костей этого человека
+    this.tk = m.tk ? tkU(m.tk, (this.k || 0) * 31) : null;
+    if (this.tk) this.tb = tkB(n => S.K.bones.indexOf(n));
+    const mat = S.manMat(m.map, this.tk),
       me = (this.me = new T.SkinnedMesh(g, mat));
     me.bindMode = 'detached';
     me.bind(sk, new T.Matrix4());
@@ -989,6 +993,7 @@ class Fig {
       M[o + 14] += N[i * 3 + 2];
     }
     this.sk.boneTexture.needsUpdate = true;
+    if (this.tk) bend(this.tk, M, this.tb);
   }
   joint(i, o) {
     return o.set(this.wp[i * 3], this.wp[i * 3 + 1], this.wp[i * 3 + 2]);
@@ -1476,7 +1481,7 @@ export class Pole3 extends Press {
   }
   marks() {}
   // ---------- люди ----------
-  manMat(map) {
+  manMat(map, tk) {
     const m = new T.MeshStandardMaterial({ map, alphaTest: 0.4, roughness: 0.74, side: T.DoubleSide });
     // к концу матча лицо блестит от пота: голова лежит в правом верхнем углу листа
     this.swU = this.swU || { value: 0 };
@@ -1486,8 +1491,9 @@ export class Pole3 extends Press {
         .replace('#include <common>', '#include <common>\nuniform float uSw;')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif(vMapUv.x>.667&&vMapUv.y<=.5)normal=normalize(vNormal);')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(vMapUv.x>.667&&vMapUv.y>.5)roughnessFactor=mix(.6,.34,uSw);');
+      if (tk) tkan(q, tk, 1);
     };
-    m.customProgramCacheKey = () => 'man1';
+    m.customProgramCacheKey = () => (tk ? 'man2' : 'man1');
     return m;
   }
   async head(id) {
@@ -1567,7 +1573,7 @@ export class Pole3 extends Press {
         continue;
       }
       const ix = G.index.array,
-        l = ld && ld[k] && ld[k][0] === n ? ld[k] : null;
+        l = ld && ld[k] && ld[k][0] === (G.userData.n0 || n) ? ld[k] : null;
       for (const v of ix) I[0].push(v + b);
       for (const w of [1, 2])
         if (l) for (let i = 0; i < l[w][1]; i++) I[w].push(this.LI[l[w][0] + i] + b);
@@ -1604,6 +1610,8 @@ export class Pole3 extends Press {
       kit = img('body');
       h = img('head');
       hr = img('hair');
+      const tb = ms.find(q => q.userData.tk);
+      if (tb) m.tk = tb.userData.tk.uB.value;
       // лист в Press перевёрнут уже при загрузке
       m.flip = 1;
       M.g.removeFromParent();

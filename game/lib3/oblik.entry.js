@@ -18,6 +18,7 @@ import {
   beardAt,
 } from './golova.js';
 import { hair, strandGeo, strandMat, strandSet, skinStyle } from './pryadi.js';
+import { telo, canon, tkan, tkU, bend, bones } from './telo.js';
 export { SKIN, HAIR };
 const V3 = T.Vector3,
   ss = (a, b, x) => ((x = Math.min(1, Math.max(0, (x - a) / (b - a)))), x * x * (3 - 2 * x)),
@@ -175,57 +176,28 @@ export class Kit {
     }
     return p;
   }
-  // сложение: тело чуть толще или тоньше по нормали, стопы и кисти прежние
-  build(me, b) {
-    if (!me || !b) return;
-    const G = me.geometry.clone(),
-      P = G.attributes.position,
-      N = G.attributes.normal,
-      n = P.count,
-      A = new Float32Array(n * 3),
-      B = me.skeleton.bones,
-      J = G.attributes.skinIndex,
-      W = G.attributes.skinWeight,
-      k = B.map(x =>
-        /UpperArm|Clavicle/.test(x.name)
-          ? 1.15
-          : /Spine[12]?$|Spine1|Spine2/.test(x.name)
-            ? 1.2
-            : /Forearm|Thigh/.test(x.name)
-              ? 0.7
-              : /Calf|Pelvis|Spine/.test(x.name)
-                ? 0.5
-                : 0
-      ),
-      M = me.skeleton.boneInverses[B.findIndex(x => x.name === 'Bip01_Head')].clone().multiply(me.bindMatrix),
-      I = M.clone().invert(),
-      v = new V3(),
-      q = new V3(),
-      R = new T.Matrix3().getNormalMatrix(M),
-      key = new Map(),
-      sum = [];
-    // на швах нормали складываются, иначе ткань разойдётся
-    const id = new Int32Array(n);
-    for (let i = 0; i < n; i++) {
-      v.fromBufferAttribute(P, i);
-      const s = `${Math.round(v.x * 5000)}|${Math.round(v.y * 5000)}|${Math.round(v.z * 5000)}`;
-      let g = key.get(s);
-      if (g === undefined) key.set(s, (g = sum.push(new V3()) - 1));
-      id[i] = g;
-      sum[g].add(q.fromBufferAttribute(N, i));
-    }
-    for (const s of sum) s.applyMatrix3(R).normalize();
-    for (let i = 0; i < n; i++) {
-      let w = 0;
-      for (let z = 0; z < 4; z++) w += k[J.getComponent(i, z)] * W.getComponent(i, z);
-      v.fromBufferAttribute(P, i)
-        .applyMatrix4(M)
-        .addScaledVector(sum[id[i]], w * b * 0.9)
-        .applyMatrix4(I)
-        .toArray(A, i * 3);
-    }
-    G.setAttribute('position', new T.BufferAttribute(A, 3));
-    me.geometry = G;
+  // тело спортсмена нужного сложения. q: 0 матч, 1 сцены, 2 портрет
+  build(me, b, q = 1) {
+    if (!me) return;
+    const k = b + '|' + q,
+      B = (this.bod = this.bod || new Map());
+    let g = B.get(k);
+    if (!g) B.set(k, (g = telo(me, this.G.H, b, q)));
+    this.cloth(me);
+    // у каждого человека своя обёртка: при уходе со сцены её освобождают, а данные остаются
+    me.geometry = g.clone();
+  }
+  // складки на форме идут за позой
+  cloth(me) {
+    if (me.userData.tk) return;
+    const U = (me.userData.tk = tkU(canon(me, this.G.H), Math.round(Math.random() * 96))),
+      id = bones(n => me.skeleton.bones.findIndex(b => b.name === n)),
+      m = me.material;
+    // внутри ворота и рукава видна изнанка, а не фон
+    m.side = T.DoubleSide;
+    m.onBeforeCompile = q => tkan(q, U);
+    m.customProgramCacheKey = () => 'tkan1';
+    me.onBeforeRender = () => bend(U, me.skeleton.boneMatrices, id);
   }
   // шея садится в ворот этого тела: ниже 158 см радиус берётся с прежней головы, она сшита с одеждой
   collar(P, me) {
@@ -751,12 +723,13 @@ export class Kit {
     m.P = S;
     m.ob = ob;
     m.ld = ob.g; // упрощённое тело для дальнего плана и тени
-    K.build(
-      m.ms.find(x => x.material.name === 'body'),
-      ob.bl || 0
-    );
     // матч сшивает человека в одну сетку, тоннель и доска показывают многих сразу
     const low = o.low && typeof S.merge === 'function';
+    K.build(
+      m.ms.find(x => x.material.name === 'body'),
+      ob.bl || 0,
+      low ? 0 : 1
+    );
     await K.fit(S, m, ob, { low, mid: o.low && !low, q: o.hq, sweat: o.sweat });
     if (!o.low) for (const x of m.ms) x.castShadow = x.receiveShadow = true;
     return m;
@@ -924,7 +897,7 @@ export class Studio extends Press {
       bl = ob.bl || 0;
     if (!bg[bl + 3]) {
       b.geometry = bg[0];
-      if (bl) K.build(b, bl);
+      K.build(b, bl, 2);
       bg[bl + 3] = b.geometry;
     }
     b.geometry = bg[bl + 3];
