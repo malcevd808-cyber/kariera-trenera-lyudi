@@ -1,0 +1,52 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[3 с] npm
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+⚡ Done in 105ms
+trx.js из архива совпал с собранным заново
+61M	game
+
+  game/src/trx.js  1.0mb ⚠️
+
+⚡ Done in 106ms
+[6 с] lib3
+-rw-r--r-- 1 runner runner 1061119 Dec 27 15:37 game/src/trx.js
+
+[6 с] web
+инструменты /usr/local/lib/android/sdk/build-tools/37.0.0, платформа /usr/local/lib/android/sdk/platforms/android-36
+подписан /tmp/out/../proba-test.apk 46169 КБ
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+package: name='kariera.trenera.proba' versionCode='1' versionName='проба' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'26'
+targetSdkVersion:'34'
+application-label:'Карьера ПРОБА'
+application-icon-160:'res/mipmap-xhdpi-v4/ic.png'
+application-icon-320:'res/mipmap-xhdpi-v4/ic.png'
+application-icon-480:'res/mipmap-xxhdpi-v4/ic.png'
+application-icon-640:'res/mipmap-xxxhdpi-v4/ic.png'
+application: label='Карьера ПРОБА' icon='res/mipmap-xhdpi-v4/ic.png'
+launchable-activity: name='kariera.trenera.proba.Main'  label='' icon=''
+feature-group: label=''
+  uses-gl-es: '0x30000'
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+total 45100
+drwxr-xr-x  2 runner runner     4096 Dec 27 15:38 .
+drwxrwxrwt 16 root   root       4096 Dec 27 15:38 ..
+-rw-r--r--  1 runner runner     2423 Dec 27 15:38 log.txt
+-rw-r--r--  1 runner runner 46167537 Dec 27 15:38 proba-bez-podpisi.apk
+code 0
