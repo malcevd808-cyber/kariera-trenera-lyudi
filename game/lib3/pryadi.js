@@ -59,7 +59,7 @@ export const HS = {
   7: { k: 'r', tp: 2.3, sd: 0.7, bk: 0.8, a: 0.9, fl: 'u', up: 1, sp: 0.35, fd: 0.8, f0: -0.45, f1: 0.15 },
   8: { k: 'c', tp: 5.5, sd: 1.5, bk: 1.7, a: 0.92, fl: 'q', up: 0.95, sp: 0.6, r: 0.4 },
   9: { k: 'c', tp: 13, sd: 12, bk: 13, a: 0.92, fl: 'm', up: 0.75, sp: 0.5, r: 0.7 },
-  10: { k: 'c', tp: 6.4, sd: 5.4, bk: 5.6, a: 0.95, fl: 'u', up: 1, rad: 1.5, sp: 0.5, r: 0.34 },
+  10: { k: 'c', tp: 9, sd: 7.4, bk: 7.8, a: 0.95, fl: 'u', up: 1, rad: 1.5, sp: 0.5, r: 0.34 },
   11: { k: 'd', tp: 14, sd: 11, bk: 13, a: 0.86, fl: 'm', up: 0.5, sp: 0.35, r: 0.36 },
   12: { k: 'b', tp: 8, sd: 9, bk: 9, a: 0.42, fl: 'b', n: 12, r: 0.5 },
   13: { k: 'r', tp: 21, sd: 19, bk: 20, a: 0.92, fl: 'm', up: 0.34, sp: 0.12, sm: 1 },
@@ -591,10 +591,10 @@ export function hair(K, ob, P, N, q = 1) {
         for (let j = 0; j < m; j++) {
           const a = (j / (m - 1) - 0.5) * 3.7,
             v = norm([Math.sin(a), Math.cos(a) * 0.93, Math.cos(a) * 0.36 - 0.05 * a * a]),
-            R1 = sk.at(v[0], v[1], v[2]) + 0.75 + 0.75 * Math.cos(a / 1.2);
+            R1 = sk.at(v[0], v[1], v[2]) + 1.25 + 0.75 * Math.cos(a / 1.2);
           L.push([v[0] * R1, v[1] * R1, v[2] * R1]);
         }
-        o.tube(L, () => 0.36, 0.16, 0, 7, 1, near ? 6 : 3);
+        o.tube(L, () => 0.42, 0.16, 0, 7, 1, near ? 6 : 3);
       }
       if (S.bun) {
         for (let i = 0; i < 70 * Math.max(0.4, Q); i++) {
@@ -809,7 +809,7 @@ export function hair(K, ob, P, N, q = 1) {
   if (ob.bd && ob.bd !== 1 && ob.bd !== 6) {
     const B = st.B,
       R = rootsOf(K, 'br', P, N, q < 0 ? 500 : 0),
-      l0 = [0, 0, 0.8, 0.9, 0.6, 1.5, 0, 4.2][ob.bd],
+      l0 = [0, 0, 0.8, 0.9, 0.6, 1.5, 0, 5.6][ob.bd],
       cnt = Math.min(
         R.length,
         Math.round([0, 0, 900, 900, 700, 1700, 0, 2200][ob.bd] * Math.min(1, Q * 1.05))

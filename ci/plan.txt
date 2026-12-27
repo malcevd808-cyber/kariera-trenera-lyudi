@@ -1,13 +1,4 @@
 fmt
-lab-proba
-lab-baza
-lab-match
-lab-prich+lic
-lab-prich+bor
 lab-prich+vol
-lab-prich+mim
-lab-lyudi
-lab-melkie
-lab-skor2
-old-skor2
-# 1798379535
+lab-prich+bor
+# 1798379732

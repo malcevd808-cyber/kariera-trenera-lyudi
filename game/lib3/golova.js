@@ -553,5 +553,10 @@ export function skinSet(m, ob, st, gz) {
   U.uFk.value = ob.fk || 0;
   U.uBs.value = (ob.bs ?? 0.4) * (1 - dark * 0.5);
   U.uSeed.value = ((ob.seed || 1) % 977) / 7;
-  U.uEy.value.set(gz ? gz[0] : 0, gz ? gz[1] : 0, ob.fem ? 0 : 0.11, ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012);
+  U.uEy.value.set(
+    gz ? gz[0] : 0,
+    gz ? gz[1] : 0,
+    ob.fem ? 0 : 0.11,
+    ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012
+  );
 }
