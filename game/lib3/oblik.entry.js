@@ -848,7 +848,7 @@ export class Studio extends Press {
       })();
     const { m, me, x, s, M } = await this.rig;
     const st = skinStyle(ob),
-      { g, P, N } = K.geo(ob, me, moodOf(ob));
+      { g, P, N } = K.geo(ob, me, MOOD[ob.em] || moodOf(ob));
     K.attrs(g);
     g.setIndex(big ? K.at.ix : K.at.near);
     const mt = await K.wear(this, M[big ? 1 : 0], ob, st, big),

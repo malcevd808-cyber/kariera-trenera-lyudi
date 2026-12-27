@@ -1,6 +1,8 @@
-lab-nagrada
-old-nagrada
-lab-proba
-lab-lyudi
-lab-match
-# 1798378342
+lab-prich+vol
+old-prich+vol
+lab-prich+bor
+old-prich+bor
+lab-prich+lic
+old-prich+lic
+lab-prich+mim
+# 1798378484
