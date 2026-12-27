@@ -439,6 +439,8 @@ const OB = {
       (TRX.Taktika && S instanceof TRX.Taktika)
     )
       q.low = 1;
+    // над доской люди видны издалека
+    if (TRX.Taktika && S instanceof TRX.Taktika) q.hq = -2;
     const K = await this.kit(),
       m = await K.man(S, o, q),
       at = m.at,
