@@ -1,0 +1,36 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[6 с] npm
+
+  game/src/trx.js  1018.8kb
+
+⚡ Done in 114ms
+[7 с] lib3
+-rw-r--r-- 1 runner runner 1043216 Dec 27 13:53 game/src/trx.js
+
+[7 с] web
+  один кадр головы 312 9933
+  12 портретов 7289
+  drawImage раз 110 мс 34
+  getImageData раз 18 мс 119
+  buData раз 13 мс 19
+  drawBadge раз 12 мс 1
+  disk раз 19 мс 432
+  S.head раз 20 мс 453
+  S.frame раз 23 мс 73
+  toBlob сразу 256 раз 19 мс 5091
+  one раз 19 мс 5626
+  kitSheet раз 11 мс 50
+  buAtlas раз 12 мс 96
+  buBody раз 12 мс 13
+  buDraw раз 12 мс 120
+  toBlob сразу 76 раз 12 мс 648
+  toBlob раз 30 мс 8495
+  большой 0 12487
+  большой 1 6161
+  большой 2 11733
+  большой 3 6742
+ошибок страницы нет
+[75 с] lab код 0
+code 0
