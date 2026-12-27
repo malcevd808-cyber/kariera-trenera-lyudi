@@ -416,7 +416,7 @@ if(vC.z<.5){
  vec3 ir=uIris*(.30+1.05*g.r);ir=mix(ir,uIris*vec3(1.25,1.02,.72),smoothstep(.115,.075,d)*.3);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
  col=mix(col,uIris*.12,smoothstep(.030,.0,abs(d-.196))*.75);
  gAO=smoothstep(.0,.62,gAO);col*=mix(.42,1.,gAO)*mix(.55,1.,smoothstep(-.34,-.12,(vMapUv.y-.86)/.28));
-}else{col=base*${GREY};if(vC.z>2.5)gAO=min(1.,gAO+.25);}
+}else{col=base*${GREY};if(vC.z>2.5){gAO=min(1.,gAO+.5);col*=vec3(1.18,1.14,1.08);}}
 col=toL(clamp(col,0.,1.));diffuseColor.rgb=col;`;
 export function skinMat(o) {
   const m = new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.62 });

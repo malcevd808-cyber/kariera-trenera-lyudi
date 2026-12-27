@@ -591,10 +591,10 @@ export function hair(K, ob, P, N, q = 1) {
         for (let j = 0; j < m; j++) {
           const a = (j / (m - 1) - 0.5) * 3.7,
             v = norm([Math.sin(a), Math.cos(a) * 0.93, Math.cos(a) * 0.36 - 0.05 * a * a]),
-            R1 = sk.at(v[0], v[1], v[2]) + 0.5 + 0.45 * Math.cos(a / 1.2);
+            R1 = sk.at(v[0], v[1], v[2]) + 0.75 + 0.75 * Math.cos(a / 1.2);
           L.push([v[0] * R1, v[1] * R1, v[2] * R1]);
         }
-        o.tube(L, () => 0.3, 0.16, 0, 7, 1, near ? 6 : 3);
+        o.tube(L, () => 0.36, 0.16, 0, 7, 1, near ? 6 : 3);
       }
       if (S.bun) {
         for (let i = 0; i < 70 * Math.max(0.4, Q); i++) {
@@ -978,7 +978,7 @@ function nap(K, ob, S, st, P, N, o, q) {
         sd = ss(0.55, 0.85, th),
         f = lerp(1, lerp(st.fd, 1, ss(st.f0, st.f1, ph)), sd),
         top = ss(0.16, 0.52, ph + 0.08 * Math.cos(th * 2)),
-        L = lerp(lerp(S.sd, S.bk, ss(1.65, 2.25, th)), S.tp, top) * (ob.ln || 1);
+        L = lerp(lerp(S.sd, S.bk, ss(1.65, 2.25, th)), S.tp, top) * (ob.ln || 1) * (S.fl === 'c' ? 0.07 + 0.93 * ss(3.6, 2, Math.abs(P[i * 3])) : 1);
       a = ss(-0.1, 1.3, d) * ea * ss(0.42, 0.95, f);
       l = Math.min(lh, L * (S.k === 's' ? 1 : 0.6)) * (0.35 + 0.65 * ss(0, 1.6, d)) * (0.4 + 0.6 * f);
       if (S.thin) a *= lerp(1, S.thin, ss(0.2, 0.75, ph));

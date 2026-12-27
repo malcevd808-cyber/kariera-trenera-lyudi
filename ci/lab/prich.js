@@ -18,7 +18,7 @@ x.fillStyle = '#2b3140'; x.fillRect(0, 0, bg.width, bg.height); x.font = '14px s
 for (const [i, [n, row, yaw, em]] of A.entries()) {
   (CDB.ob = CDB.ob || {})[pkey(p)] = row;
   const b = obModel(p, obOf(p)); if (em) b.em = em;
-  const m = await S.head(K, b, 1024);
+  let m; try { m = await S.head(K, b, 1024); } catch (e) { lab.log(n, 'нет такого лица'); continue; }
   x.drawImage(S.frame(m, { x: -0.165, t: 1.88, w: 0.33, h: 0.33 }, 500, 500, yaw), (i % C) * Z, ((i / C) | 0) * Z, Z, Z);
   x.fillStyle = '#fff'; x.fillText(String(n), (i % C) * Z + 6, ((i / C) | 0) * Z + 16);
 }
