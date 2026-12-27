@@ -1,0 +1,22 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[3 с] npm
+
+  game/src/trx.js  1016.2kb
+
+⚡ Done in 132ms
+[4 с] lib3
+-rw-r--r-- 1 runner runner 1040541 Dec 27 13:11 game/src/trx.js
+
+[4 с] web
+[9 с] pip
+       НЕТ силуэты в 12 строках через 2771 мс
+       НЕТ все 12 портретов готовы за 20285 мс (без видеокарты)
+       да  головы лежат на устройстве: 22, чтение 3 мс
+       да  контекст WebGL отпущен
+ОШИБКИ портреты
+    силуэты в 12 строках через 2771 мс
+    все 12 портретов готовы за 20285 мс (без видеокарты)
+[61 с] тест oblik+портреты код 1
+code 1
