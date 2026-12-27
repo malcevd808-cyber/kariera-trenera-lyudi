@@ -842,10 +842,10 @@ void RE_Direct_Hair(const in IncidentLight L,const in vec3 P,const in vec3 N,con
  float s1=pow(max(0.,1.-a*a),mix(55.,110.,uWet)),s2=pow(max(0.,1.-b*b),14.);
  float sp=vS.z>2.5?mix(uSp*.7,.22,saturate(vS.z-3.)):vS.z>.5?.3:uSp;R.directSpecular+=L.color*vis*(s1*mix(.035*sp,.16,uWet)+s2*M.diffuseContribution*.38*sp);}
 #undef RE_Direct
-#define RE_Direct RE_Direct_Hair`
+#define RE_Direct RE_Direct_Hair
+// отражения комнаты на волосах не видны, а стоят дорого: остаётся рассеянный свет
+#undef RE_IndirectSpecular`
       )
-      // отражения комнаты на волосах не видны, а стоят дорого: берём только рассеянный свет
-      .replace('#include <lights_fragment_maps>', '#if defined(USE_ENVMAP)\niblIrradiance+=getIBLIrradiance(geometryNormal);\n#endif')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(.45,1.1,gA);reflectedLight.indirectSpecular*=gA*(vS.z>.5&&vS.z<2.9||vS.z>3.4?.15:.5);');
   };
   m.customProgramCacheKey = () => 'pryad2';
