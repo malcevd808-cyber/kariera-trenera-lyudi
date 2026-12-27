@@ -14,6 +14,22 @@ export const rng = s => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
+const NZ = (() => {
+  const r = rng(5),
+    A = new Float32Array(4096).map(() => r() * 2 - 1),
+    g = (i, j, k) => A[((i * 73 + j * 151 + k * 283) & 4095) ^ ((i * 7 + k * 31) & 4095)];
+  return (x, y, z) => {
+    const i = Math.floor(x),
+      j = Math.floor(y),
+      k = Math.floor(z),
+      f = t => t * t * (3 - 2 * t),
+      a = f(x - i),
+      b = f(y - j),
+      c = f(z - k),
+      l = (q, w) => lerp(lerp(g(i, q, w), g(i + 1, q, w), a), lerp(g(i, q + 1, w), g(i + 1, q + 1, w), a), b);
+    return lerp(l(j, k), l(j, k + 1), c);
+  };
+})();
 const C0 = [0, 171, 1.2],
   // полосы листа: густые, средняя, редкая, волоски, волна, завитки
   TL = { d: [0, 1, 2], m: [3], s: [4], f: [5], w: [6], c: [7] };
@@ -29,15 +45,15 @@ export const HS = {
   5: { k: 'r', tp: 7.2, sd: 2.4, bk: 2.6, a: 0.92, fl: 'p', up: 0.62, sp: 0.16 },
   6: { k: 'r', tp: 8.5, sd: 3.4, bk: 3.6, a: 0.92, fl: 'b', up: 0.4, sp: 0.12 },
   7: { k: 'r', tp: 2.3, sd: 0.7, bk: 0.8, a: 0.9, fl: 'u', up: 1, sp: 0.35, fd: 0.55, f0: -0.45, f1: 0.15 },
-  8: { k: 'c', tp: 5.5, sd: 1.5, bk: 1.7, a: 0.92, fl: 'q', up: 0.95, sp: 0.6, r: 0.62 },
-  9: { k: 'c', tp: 13, sd: 12, bk: 13, a: 0.92, fl: 'm', up: 0.75, sp: 0.5, r: 0.8 },
+  8: { k: 'c', tp: 5.5, sd: 1.5, bk: 1.7, a: 0.92, fl: 'q', up: 0.95, sp: 0.6, r: 0.4 },
+  9: { k: 'c', tp: 13, sd: 12, bk: 13, a: 0.92, fl: 'm', up: 0.75, sp: 0.5, r: 0.7 },
   10: { k: 'a', tp: 5.2, sd: 4.2, bk: 4.6, a: 0.95, fl: 'u', up: 1, sp: 0.5 },
   11: { k: 'd', tp: 13, sd: 11, bk: 13, a: 0.8, fl: 'm', up: 0.8, sp: 0.35, r: 0.42 },
   12: { k: 'b', tp: 9, sd: 9, bk: 9, a: 0.35, fl: 'b', n: 9, r: 0.62 },
   13: { k: 'r', tp: 21, sd: 19, bk: 20, a: 0.92, fl: 'm', up: 0.4, sp: 0.14 },
   14: { k: 'r', tp: 11, sd: 9, bk: 8, a: 0.92, fl: 'k', up: 0.12, sp: 0.05, bun: 1 },
   15: { k: 'r', tp: 2.0, sd: 1.1, bk: 1.2, a: 0.72, fl: 'q', up: 0.45, sp: 0.35, thin: 0.55, rc: 2.3 },
-  16: { k: 'c', tp: 5, sd: 0.3, bk: 0.4, a: 0.92, fl: 'q', up: 0.95, sp: 0.55, r: 0.5, fd: 0.06, f0: -0.25, f1: 0.34 },
+  16: { k: 'c', tp: 5, sd: 0.3, bk: 0.4, a: 0.92, fl: 'q', up: 0.95, sp: 0.55, r: 0.36, fd: 0.06, f0: -0.25, f1: 0.34 },
   17: { k: 'r', tp: 8, sd: 1.5, bk: 1.8, a: 0.92, fl: 'w', up: 0.95, sp: 0.14, fd: 0.6, f0: -0.45, f1: 0.1, wv: 0.5 },
   18: { k: 'r', tp: 6.6, sd: 2.2, bk: 2.6, a: 0.92, fl: 'f', up: 0.62, sp: 0.55, wv: 0.3 },
   19: { k: 'r', tp: 4.4, sd: 0.35, bk: 0.6, a: 0.9, fl: 'c', up: 0.95, sp: 0.2, fd: 0.1, f0: -0.25, f1: 0.42 },
@@ -307,10 +323,12 @@ function comb(S, o, side, R) {
     }
   }
   d = norm(d);
-  const s = S.sp || 0;
-  d[0] += (R() - 0.5) * s * 1.6;
-  d[1] += (R() - 0.5) * s;
-  d[2] += (R() - 0.5) * s * 1.6;
+  // разброс: крупные пучки вместе, отдельные ленты совсем чуть-чуть
+  const s = S.sp || 0,
+    v = S.nz || 0;
+  d[0] += NZ(x * 0.62 + v, y * 0.62, z * 0.62) * s * 1.5 + (R() - 0.5) * s * 0.6;
+  d[1] += (R() - 0.5) * s * 0.5;
+  d[2] += NZ(x * 0.62 + v + 40, y * 0.62, z * 0.62) * s * 1.5 + (R() - 0.5) * s * 0.6;
   const q = d[0] * n[0] + d[1] * n[1] + d[2] * n[2];
   return norm([d[0] - n[0] * q, d[1] - n[1] * q, d[2] - n[2] * q]);
 }
@@ -366,7 +384,7 @@ export function hair(K, ob, P, N, q = 1) {
           x[1] *= rr / E;
           x[2] *= rr / E;
         }
-        if (x[1] < -9) {
+        if (x[1] < -9 && l > 7) {
           // шея и плечи
           const g = Math.hypot(x[0], x[2] + 2.4) || 1,
             z = 7.4 + Math.max(0, -13 - x[1]) * 0.9;
@@ -386,45 +404,45 @@ export function hair(K, ob, P, N, q = 1) {
     };
     const near = q >= 0;
     if (S.k === 'r' || S.k === 's') {
-      const LM = S.tp > 12 ? 9 : S.tp > 5 ? 6 : S.tp > 1.5 ? 5 : 3;
-      let n = 0;
-      const cnt = Math.min(R.length, Math.round((S.k === 's' ? 2600 : 1750) * Q * (S.thin ? 0.8 : 1)));
+      const LM = S.tp > 12 ? 9 : S.tp > 5 ? 6 : 5,
+        cnt = Math.min(R.length, Math.round((S.tp > 9 ? 2300 : 5200) * Math.min(1, Q * (q > 1 ? 1 : 1.05)) * (S.thin ? 0.8 : 1)));
       for (let i = 0; i < cnt; i++) {
         const r = R[i],
           d = inside(r, rs());
         if (d < 0) continue;
-        let l = len(r) * (0.78 + 0.4 * rs());
+        const tuft = NZ(r.x * 0.9 + side * 9, r.y * 0.9, r.z * 0.9);
+        let l = len(r) * (0.86 + 0.2 * rs() + 0.22 * tuft);
         const f = lerp(S.fd ?? 1, 1, ss(S.f0 ?? 0, S.f1 ?? 0.1, r.ph)),
           sd = ss(0.55, 0.85, r.th);
         if (sd > 0.5 && f < 0.5 && l < 1) continue;
         if (S.thin && rs() > S.thin + (1 - S.thin) * ss(0.7, 0.2, r.ph)) continue;
         // у самого края волосы короче и реже: мягкая неровная линия
-        const e = ss(0, 1.3, d);
-        l *= 0.45 + 0.55 * e;
+        const e = ss(0, 1.2, d);
+        if (e < 0.5 && rs() > 0.45 + e) continue;
+        l *= 0.5 + 0.5 * e;
         if (S.fl === 'c') l *= 0.35 + 0.65 * ss(4.2, 1.2, Math.abs(r.x));
         if (S.fl === 'w') l *= 0.7 + 0.45 * ss(0.95, 0.4, r.ph) * ss(1.2, 0.5, r.th);
         l = Math.max(0.35, l);
         const lay = i / cnt,
-          big = S.tp > 1.5 && l > 1.4,
-          w = (big ? 1.75 : 0.95) * (0.7 + 0.5 * rs()) * Math.min(1.7, dens) * (e < 0.4 ? 0.62 : 1),
-          m = near || i % 2 ? (l < 1.5 ? 3 : l > 9 ? LM : Math.min(LM, 5)) : 3,
-          z = e < 0.35 ? 4 : lay < 0.62 ? (S.wv && rs() < 0.4 ? 6 : TL.d[(rs() * 3) | 0]) : lay < 0.86 ? 3 : 4,
-          h = 0.12 + (big ? 0.55 : 0.2) * lay,
+          // нарисованные волоски не должны ни сплющиваться, ни растягиваться: лента вчетверо длиннее ширины
+          w = clamp(l * 0.27, 0.3, 1.5) * (0.75 + 0.45 * rs()) * Math.min(2, Math.max(1, dens * 0.95)) * (e < 0.5 ? 0.7 : 1),
+          m = near ? (l < 1.1 ? 2 : l < 2.2 ? 3 : l > 9 ? LM : Math.min(LM, 5)) : l < 2 ? 2 : l > 9 ? 5 : 3,
+          z = e < 0.4 ? 4 : lay < 0.5 ? (S.wv && rs() < 0.4 ? 6 : TL.d[(rs() * 3) | 0]) : rs() < 0.55 ? 3 : 4,
+          h = 0.08 + clamp(l * 0.13, 0.05, 0.75) * lay,
           D = comb(S, r, side, rs);
-        const [L, M] = grow(r, l, m, h, S.tp > 12 ? 1.1 : 0.42, D);
+        const [L, M] = grow(r, l, m, h, S.tp > 12 ? 1.1 : 0.3, D);
         if (S.wv) for (let j = 1; j < L.length; j++) L[j][0] += Math.sin(j * 1.7 + r.z) * S.wv * 0.35;
-        o.strip(L, M, t => w * (1 - 0.35 * t * t), z, 0.8 + 0.4 * rs(), 0, 0, l < 1.2 ? 0.4 : 1, 0.3 + 0.35 * lay, rs() < 0.5);
-        n++;
+        o.strip(L, M, t => w * (1 - 0.3 * t * t), z, (0.86 + 0.18 * rs()) * (1 + 0.16 * tuft), 0, l < 1.2 ? 0.25 : 0, 1, 0.35 + 0.4 * lay, rs() < 0.5);
       }
       // отдельные волоски поверх
       if (q > 0 && S.k === 'r')
-        for (let i = 0; i < 150 * Q; i++) {
+        for (let i = 0; i < 260 * Q; i++) {
           const r = R[(rs() * R.length) | 0];
           if (inside(r, 0.5) < 0.4) continue;
           const l = len(r) * (0.9 + 0.5 * rs());
           if (l < 1.5) continue;
           const [L, M] = grow(r, l, 5, 0.9 + rs() * 0.5, 0.35, comb({ ...S, sp: (S.sp || 0.2) + 0.35 }, r, side, rs));
-          o.strip(L, M, 1.1, 5, 1.05, 0, 0, 1, 0.7);
+          o.strip(L, M, clamp(l * 0.3, 0.5, 1.2), 5, 1.05, 0, 0, 1, 0.7);
         }
       if (S.bun) {
         for (let i = 0; i < 70 * Math.max(0.4, Q); i++) {
@@ -444,7 +462,7 @@ export function hair(K, ob, P, N, q = 1) {
       }
     } else if (S.k === 'c') {
       // завитки: лента идёт спиралью вокруг своей пряди
-      const cnt = Math.min(R.length, Math.round((S.tp > 9 ? 900 : 1150) * Q));
+      const cnt = Math.min(R.length, Math.round((S.tp > 9 ? 1300 : 2600) * Q));
       for (let i = 0; i < cnt; i++) {
         const r = R[i],
           d = inside(r, rs());
@@ -457,7 +475,7 @@ export function hair(K, ob, P, N, q = 1) {
         l *= 0.55 + 0.45 * ss(0, 1.2, d);
         const lay = i / cnt,
           D = comb(S, r, side, rs),
-          turns = clamp(l / (S.r * 4.2), 0.6, 4),
+          turns = clamp(l / (S.r * 4.6), 0.7, 4),
           m = near ? Math.max(5, Math.min(18, Math.round(turns * 5.5))) : Math.max(4, Math.round(turns * 2.5)),
           [L0, M0] = grow(r, l * 0.78, m, 0.25 + 0.5 * lay, S.tp > 9 ? 0.95 : 0.2, D),
           a0 = rs() * 6.28,
@@ -479,7 +497,7 @@ export function hair(K, ob, P, N, q = 1) {
           L.push([p[0] + (s[0] * x + n[0] * (y + 0.6)) * k, p[1] + (s[1] * x + n[1] * (y + 0.6)) * k, p[2] + (s[2] * x + n[2] * (y + 0.6)) * k]);
           M.push(norm([s[0] * x + n[0] * (y + 1), s[1] * x + n[1] * (y + 1), s[2] * x + n[2] * (y + 1)]));
         }
-        o.strip(L, M, t => (1.05 * (1 - 0.45 * t) + 0.12) * Math.min(1.7, dens), rs() < 0.75 ? TL.d[(rs() * 3) | 0] : 3, 0.72 + 0.5 * rs(), 0, 0, 0.92, 0.3 + 0.4 * lay);
+        o.strip(L, M, t => (S.tp > 9 ? 0.95 : 0.5) * (1.1 - 0.5 * t) * Math.min(2, Math.max(1, dens)), rs() < 0.75 ? TL.d[(rs() * 3) | 0] : 3, 0.72 + 0.5 * rs(), 0, 0, 0.92, 0.3 + 0.4 * lay);
       }
     } else if (S.k === 'a') {
       const cnt = Math.min(R.length, Math.round(1500 * Q));
@@ -567,7 +585,7 @@ export function hair(K, ob, P, N, q = 1) {
     const B = st.B,
       R = rootsOf(K, 'br', P, N, q < 0 ? 500 : 0),
       l0 = [0, 0, 0.8, 0.9, 0.6, 1.5, 0, 4.2][ob.bd],
-      cnt = Math.min(R.length, Math.round([0, 0, 2400, 2400, 1700, 1900, 0, 1700][ob.bd] * Math.min(1, Q * 1.15)));
+      cnt = Math.min(R.length, Math.round([0, 0, 2600, 2600, 2600, 2600, 0, 2200][ob.bd] * Math.min(1, Q * 1.05)));
     for (let i = 0; i < cnt; i++) {
       const r = R[i],
         a = beardAt(B, r.th, r.ph);
@@ -582,7 +600,7 @@ export function hair(K, ob, P, N, q = 1) {
       d = norm([d[0] + (rs() - 0.5) * 0.5, d[1] + (rs() - 0.5) * 0.3, d[2] + (rs() - 0.5) * 0.4]);
       const k = d[0] * n[0] + d[1] * n[1] + d[2] * n[2];
       d = norm([d[0] - n[0] * k, d[1] - n[1] * k, d[2] - n[2] * k]);
-      const m = l > 1.2 ? 4 : 3,
+      const m = l > 1.2 ? 4 : l > 0.8 ? 3 : 2,
         L = [],
         M = [];
       for (let j = 0; j < m; j++) {
@@ -591,7 +609,7 @@ export function hair(K, ob, P, N, q = 1) {
         L.push([r.x + d[0] * l * t + n[0] * u, r.y + d[1] * l * t + n[1] * u - (ob.bd === 7 ? t * t * 0.6 : 0), r.z + d[2] * l * t + n[2] * u]);
         M.push(n);
       }
-      o.strip(L, M, (mu ? 0.55 : 0.85) * Math.min(1.8, dens) * (0.7 + 0.5 * rs()), a < 0.75 || i > cnt * 0.6 ? 4 : 3, 0.75 + 0.45 * rs(), 1, 0, l < 1 ? 0.45 : 0.85, 0.5, rs() < 0.5);
+      o.strip(L, M, clamp(l * 0.32, 0.22, 0.9) * Math.min(2, Math.max(1, dens)) * (0.75 + 0.5 * rs()), ob.bd === 4 || a < 0.75 || i > cnt * 0.45 ? 4 : 3, 0.85 + 0.25 * rs(), 1, 0.2, 1, 0.55, rs() < 0.5);
     }
   }
   // ---------- ресницы ----------
@@ -629,14 +647,14 @@ export function strandMat(tex) {
   const m = new T.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0, envMapIntensity: 0.35, side: T.DoubleSide, alphaTest: 0.38 });
   m.alphaToCoverage = true;
   m.name = 'hair';
-  const U = (m.userData.U = { uC0: { value: new T.Vector3() }, uC1: { value: new T.Vector3() }, uB0: { value: new T.Vector3() }, uB1: { value: new T.Vector3() }, uG: { value: 0 }, uWet: { value: 0 } });
+  const U = (m.userData.U = { uC0: { value: new T.Vector3() }, uC1: { value: new T.Vector3() }, uB0: { value: new T.Vector3() }, uB1: { value: new T.Vector3() }, uG: { value: 0 }, uWet: { value: 0 }, uSp: { value: 1 } });
   m.onBeforeCompile = q => {
     Object.assign(q.uniforms, U);
     q.vertexShader = q.vertexShader
       .replace('#include <common>', '#include <common>\n' + VS_)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=aS;vec3 oT=aT;\n#ifdef USE_SKINNING\noT=mat3(skinMatrix)*oT;\n#endif\nvT=normalMatrix*oT;');
     q.fragmentShader = q.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vT,vS;uniform vec3 uC0,uC1,uB0,uB1;uniform float uG,uWet;float gS=0.,gA=1.;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vT,vS;uniform vec3 uC0,uC1,uB0,uB1;uniform float uG,uWet,uSp;float gS=0.,gA=1.;')
       .replace(
         '#include <map_fragment>',
         `vec4 tt=texture2D(map,vMapUv);float vv=fract(vMapUv.y*.999);gS=tt.b-.5;gA=vS.y;
@@ -655,7 +673,7 @@ void RE_Direct_Hair(const in IncidentLight L,const in vec3 P,const in vec3 N,con
  vec3 h=normalize(L.direction+V);float vis=saturate(nl*1.6+.35)*gA;
  float a=dot(normalize(t+N*(.10+gS*.22)),h),b=dot(normalize(t-N*(.16-gS*.25)),h);
  float s1=pow(max(0.,1.-a*a),mix(55.,110.,uWet)),s2=pow(max(0.,1.-b*b),14.);
- R.directSpecular+=L.color*vis*(s1*mix(.050,.16,uWet)+s2*M.diffuseContribution*.42);}
+ R.directSpecular+=L.color*vis*(s1*mix(.035*uSp,.16,uWet)+s2*M.diffuseContribution*.38*uSp);}
 #undef RE_Direct
 #define RE_Direct RE_Direct_Hair`
       )
@@ -672,6 +690,7 @@ export function strandSet(m, ob) {
   v(U.uC1, TIP[ob.hc]);
   v(U.uB0, HAIR[bc], 0.95);
   v(U.uB1, TIP[bc], 0.9);
+  U.uSp.value = { 8: 0.45, 9: 0.6, 10: 0.3, 11: 0.4, 12: 0.5, 16: 0.45, 20: 0.5, 22: 0.4 }[ob.hs] ?? 1;
   U.uG.value = Math.max(ob.gy || 0, ob.hc === 6 ? 0.4 : 0) * 0.8;
 }
 // сетка прядей в кости головы

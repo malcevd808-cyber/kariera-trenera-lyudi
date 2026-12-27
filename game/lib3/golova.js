@@ -13,9 +13,9 @@ export const GREY = 0.62,
 // оттенки кожи 1–10, цвет щеки на обычном свету
 export const SKIN = [0, '#F0C9B0', '#E8B99B', '#DDA886', '#CC9471', '#B87F5C', '#A06A49', '#87563A', '#6C4430', '#553626', '#40281D'];
 // чёрный, тёмный, каштановый, русый, светлый, рыжий, седой, обесцвеченный, тёмно-русый, пепельный
-export const HAIR = ['#15110F', '#271B14', '#40291B', '#5E4229', '#96744A', '#6E3517', '#8E8A85', '#D9C08C', '#4A3626', '#786650'];
-export const TIP = ['#241D19', '#3D2A1E', '#624229', '#8A6640', '#C9A673', '#9C5427', '#B4B0AB', '#EFDDB2', '#6E5338', '#9C8A70'];
-export const EYE = ['#3E2412', '#6A4522', '#6F6A35', '#54748C', '#7C8C93', '#27170D'];
+export const HAIR = ['#15110F', '#271B14', '#40291B', '#574330', '#8C6E4B', '#6A351B', '#8E8A85', '#D9C08C', '#4A3626', '#786650'];
+export const TIP = ['#241D19', '#3D2A1E', '#624229', '#7F6549', '#BFA078', '#97552C', '#B4B0AB', '#EFDDB2', '#6E5338', '#9C8A70'];
+export const EYE = ['#3E2412', '#6A4522', '#6F6A35', '#566A78', '#75807F', '#27170D'];
 // ломаная по точкам [θ, φ] на LN равных шагов
 const line = P => {
   const o = new Float32Array(LN);
@@ -39,27 +39,28 @@ export function hairline(hl = 0, rc = 0, wp = 0, sb = 0) {
   const h = -hl / RAD,
     r = rc / RAD;
   return line([
-    [0, 0.44 + h - wp * 0.05],
-    [0.14, 0.45 + h + wp * 0.015],
-    [0.32, 0.455 + h + r * 0.45],
-    [0.5, 0.42 + h + r * 1.25],
-    [0.64, 0.33 + h * 0.8 + r * 1.35],
-    [0.76, 0.16 + h * 0.4 + r * 0.75],
-    [0.86, -0.02 + r * 0.2],
-    [0.94, -0.16],
-    [1.01, -0.32 - sb * 0.12],
-    [1.09, -0.42 - sb * 0.22],
-    [1.19, -0.4 - sb * 0.2],
-    [1.27, -0.16],
-    [1.36, 0.08],
-    [1.5, 0.17],
-    [1.68, 0.12],
-    [1.84, -0.08],
-    [1.98, -0.42],
+    [0, 0.4 + h - wp * 0.05],
+    [0.14, 0.41 + h + wp * 0.015],
+    [0.3, 0.415 + h + r * 0.4],
+    [0.46, 0.39 + h + r * 1.1],
+    [0.58, 0.32 + h * 0.8 + r * 1.4],
+    [0.67, 0.2 + h * 0.5 + r * 0.95],
+    [0.75, 0.05 + h * 0.2 + r * 0.45],
+    [0.83, -0.1 + r * 0.12],
+    [0.91, -0.24],
+    [0.99, -0.36 - sb * 0.12],
+    [1.09, -0.44 - sb * 0.22],
+    [1.19, -0.42 - sb * 0.2],
+    [1.27, -0.22],
+    [1.36, -0.03],
+    [1.5, 0.05],
+    [1.68, 0.01],
+    [1.84, -0.18],
+    [1.98, -0.46],
     [2.12, -0.7],
     [2.35, -0.86],
-    [2.75, -0.95],
-    [Math.PI, -0.97],
+    [2.75, -0.94],
+    [Math.PI, -0.96],
   ]);
 }
 // борода 1 щетина, 2 усы, 3 эспаньолка, 4 короткая, 5 густая, 6 редкая щетина, 7 длинная: верх, низ, усы
@@ -69,12 +70,12 @@ export function beardline(bd, k = 0) {
   if (!bd) return null;
   const top = full
       ? [
-          [0, -0.835],
-          [0.05, -0.85],
-          [0.12, -0.865],
-          [0.2, -0.85],
-          [0.27, -0.76],
-          [0.33, -0.7 + c],
+          [0, -0.8],
+          [0.05, -0.82],
+          [0.12, -0.845],
+          [0.19, -0.83],
+          [0.255, -0.74],
+          [0.31, -0.67 + c],
           [0.48, -0.68 + c],
           [0.7, -0.6 + c],
           [0.88, -0.47 + c],
@@ -120,7 +121,7 @@ export function beardline(bd, k = 0) {
 // сколько бороды в точке: 0–1
 export function beardAt(B, th, ph, w = 1) {
   if (!B) return 0;
-  const a = ss(-0.25, 0.75, (at(B.top, th) - ph) * RAD) * ss(-0.2, 1.1, (ph - at(B.low, th)) * RAD),
+  const a = ss(-0.12, 0.42, (at(B.top, th) - ph) * RAD) * ss(-0.2, 1.1, (ph - at(B.low, th)) * RAD),
     m = B.mu * ss(0.31, 0.25, th) * ss(-0.72, -0.7, ph + 0.06 * ss(0.12, 0.28, th)) * ss(-0.585, -0.61, ph + th * 0.03) * ss(-0.004, 0.02, th);
   return Math.max(a, m) * w;
 }
@@ -317,14 +318,14 @@ if(vC.z<.5){
  col=uTone*base;
  float red=zz.g*(.12+.55*uBs)+(vn(vMapUv*22.+uSeed)-.5)*.16;col*=mix(vec3(1.),uRed,clamp(red,0.,1.));
  col*=mix(vec3(1.),uLip,zz.r);
- if(uFk>.01){vec2 q=vMapUv*vec2(210.,170.)+uSeed,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.6);col*=1.-smoothstep(.42,.1,d)*step(1.-uFk*.62,fract(r*29.))*smoothstep(.95,.35,th)*smoothstep(-.8,-.5,ph)*smoothstep(.3,-.1,ph)*(.2+.25*fract(r*41.));}
+ if(uFk>.01){float m=smoothstep(.95,.35,th)*smoothstep(-.8,-.45,ph)*smoothstep(.3,-.12,ph);for(int j=0;j<2;j++){vec2 q=vMapUv*(j==0?vec2(250.,200.):vec2(390.,330.))+uSeed+float(j)*7.3,c=floor(q);float r=h1(c),c2=vn(q*.13);float d=length((fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.85)*vec2(1.,.8+.5*fract(r*3.)));col*=1.-smoothstep(.34,.04,d)*step(1.-uFk*(.25+.6*c2),fract(r*29.))*m*(.10+.22*fract(r*41.));}}
  {vec2 q=vMapUv*vec2(26.,24.)+uSeed*3.1,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.7);col*=1.-smoothstep(.075,.04,d*(1.+fract(r*31.)))*step(.955,fract(r*19.))*.55;}
  // брови
  vec2 b=vec2((th-uBr.x)/uBr.y,.5-(ph-uBr.z-(th-.36)*uEy.w)/uBr.w);
  if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r;col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
  // тень корней волос и щетина
  float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.9,ha=smoothstep(-.35,.75,dh)*uHa*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
- float dt=(L.y-ph)*${RAD.toFixed(1)}+(nz-.5)*.7,dl=(ph-L.z)*${RAD.toFixed(1)}+(nz-.5)*.5,ba=smoothstep(-.25,.75,dt)*smoothstep(-.2,1.1,dl);
+ float dt=(L.y-ph)*${RAD.toFixed(1)}+(nz-.5)*.35,dl=(ph-L.z)*${RAD.toFixed(1)}+(nz-.5)*.5,ba=smoothstep(-.14,.5,dt)*smoothstep(-.2,1.1,dl);
  ba=max(ba,uMu*smoothstep(.31,.25,th)*smoothstep(-.72,-.7,ph+.06*smoothstep(.12,.28,th))*smoothstep(-.585,-.61,ph+th*.03))*(1.-zz.r)*uBa;
  float st=.55+.9*nf*nf;
  gHair=max(ha,ba);
@@ -336,7 +337,7 @@ if(vC.z<.5){
  col=mix(vec3(.80,.765,.735),vec3(.72,.53,.47),smoothstep(.20,.46,length(e*vec2(1.,1.15))));
  float v=vn(vec2(a*7.,d*9.+uSeed));col=mix(col,vec3(.74,.36,.32),smoothstep(.62,.9,v)*smoothstep(.24,.44,d)*.45);
  vec3 g=texture2D(tG,e/.41+.5).rgb;float i=smoothstep(.206,.190,d);
- vec3 ir=uIris*(.35+1.35*g.r);ir=mix(ir,uIris*vec3(1.5,1.15,.7),smoothstep(.115,.075,d)*.35);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
+ vec3 ir=uIris*(.30+1.05*g.r);ir=mix(ir,uIris*vec3(1.25,1.02,.72),smoothstep(.115,.075,d)*.3);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
  col=mix(col,uIris*.12,smoothstep(.030,.0,abs(d-.196))*.75);
  gAO=smoothstep(.0,.62,gAO);col*=mix(.42,1.,gAO);
 }else{col=base*${GREY};if(vC.z>2.5)gAO=min(1.,gAO+.25);}
@@ -402,8 +403,8 @@ void RE_Direct_Skin(const in IncidentLight L,const in vec3 P,const in vec3 N,con
  if(gEye>.5){float k=saturate(nl*.8+.2);R.directDiffuse+=k*L.color*BRDF_Lambert(M.diffuseContribution);
   R.directSpecular+=saturate(nl)*L.color*min(BRDF_GGX(L.direction,V,N,M),vec3(9.))*.55;return;}
  vec3 n3=vec3(mix(nl,ng,.72),mix(nl,ng,.38),mix(nl,ng,.22));
- vec3 w=vec3(.30,.11,.06)+gTh*vec3(.34,.07,.04);vec3 k=saturate((n3+w)/(1.+w));k*=k*.35+.65;
- float bk=saturate(-ng*.7+.25)*gTh*gTh;k+=vec3(.55,.10,.05)*bk;
+ vec3 w=vec3(.30,.11,.06)+gTh*vec3(.22,.05,.03);vec3 k=saturate((n3+w)/(1.+w));k*=k*.35+.65;
+ float bk=saturate(-ng*.7+.25)*gTh*gTh;k+=vec3(.34,.07,.035)*bk;
  R.directDiffuse+=k*L.color*BRDF_Lambert(M.diffuseContribution);
  PhysicalMaterial B=M;B.roughness=min(1.,M.roughness*1.55);
  R.directSpecular+=saturate(nl)*L.color*(BRDF_GGX(L.direction,V,N,M)*.55+BRDF_GGX(L.direction,V,N,B)*.6)*mix(1.,.45,gHair);}
@@ -434,8 +435,8 @@ export function skinSet(m, ob, st, gz) {
   // борода и брови одного тона: борода чуть светлее у светлых
   v(U.uBrow, (ob.bd ? bc.map((x, i) => (x + wc[i]) / 2) : wc).map(x => x * 0.85));
   v(U.uIris, hx(EYE[ob.ec ?? 0]));
-  v(U.uRed, dark > 0.5 ? [0.92, 0.66, 0.6] : [1.03, 0.76, 0.7]);
-  v(U.uLip, dark > 0.5 ? [0.86, 0.62, 0.62] : [0.92, 0.72, 0.72]);
+  v(U.uRed, dark > 0.5 ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75]);
+  v(U.uLip, dark > 0.5 ? [0.84, 0.64, 0.64] : [0.93, 0.84, 0.84]);
   const B = st.B,
     H = st.L;
   for (let i = 0; i < LN; i++) U.uL.value[i].set(H ? H[i] : 3, B ? B.top[i] : -3, B ? B.low[i] : 3, 0);

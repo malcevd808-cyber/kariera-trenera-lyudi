@@ -96,7 +96,7 @@ def reg(names, k=1.):
     w = w / w.max(); return np.clip(np.r_[w, np.zeros(len(eyev))][SRCV] * k, 0, 1)
 
 
-ears = np.clip(reg(['ears/l-ear-scale-incr', 'ears/r-ear-scale-incr']) * 1.9 - .62, 0, 1)
+ears = np.clip(reg(['ears/l-ear-scale-incr', 'ears/r-ear-scale-incr']) * 3.2 - 1.75, 0, 1)
 nose = np.clip(reg(['nose/nose-scale-horiz-incr', 'nose/nose-nostrils-width-incr']) * 1.6 - .2, 0, 1)
 lips = np.clip(reg(['mouth/mouth-lowerlip-volume-incr', 'mouth/mouth-upperlip-volume-incr'], 1.8) - .25, 0, 1) / .75
 lids = reg(['eyes/l-eye-height2-incr', 'eyes/r-eye-height2-incr'], 1.2)
