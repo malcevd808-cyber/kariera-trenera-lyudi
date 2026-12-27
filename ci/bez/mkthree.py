@@ -6,7 +6,7 @@ j=s.rfind('1.52',0,i+400); a=s.rfind('var ',0,j)
 print(a,i,repr(s[a:a+160]))
 lib=s[len('(()=>{'):a]
 used=set(re.findall(r'\bT\.([A-Za-z0-9_]+)'," ".join(open(f).read() for f in glob.glob('/home/claude/kariera-trenera-lyudi/game/lib3/*.js'))))-{'a','rgb'}
-const=dict(DoubleSide=2,BackSide=1,FrontSide=0,SRGBColorSpace='srgb',RepeatWrapping=1000,ClampToEdgeWrapping=1001,MirroredRepeatWrapping=1002,AdditiveBlending=2,LinearMipmapLinearFilter=1008,LinearFilter=1006,NearestFilter=1003,PCFSoftShadowMap=2,PCFShadowMap=1,ACESFilmicToneMapping=4,NoToneMapping=0,RGBAFormat=1023,RGBADepthPacking=3201,IncrementStencilOp=34055,FloatType=1015,HalfFloatType=1016,EqualStencilFunc=514,NoColorSpace='',LinearSRGBColorSpace='srgb-linear',UnsignedByteType=1009,StaticDrawUsage=35044,DynamicDrawUsage=35048)
+const=dict(SrcAlphaFactor=204,CustomBlending=5,OneFactor=201,ZeroFactor=200,OneMinusSrcAlphaFactor=205,DoubleSide=2,BackSide=1,FrontSide=0,SRGBColorSpace='srgb',RepeatWrapping=1000,ClampToEdgeWrapping=1001,MirroredRepeatWrapping=1002,AdditiveBlending=2,LinearMipmapLinearFilter=1008,LinearFilter=1006,NearestFilter=1003,PCFSoftShadowMap=2,PCFShadowMap=1,ACESFilmicToneMapping=4,NoToneMapping=0,RGBAFormat=1023,RGBADepthPacking=3201,IncrementStencilOp=34055,FloatType=1015,HalfFloatType=1016,EqualStencilFunc=514,NoColorSpace='',LinearSRGBColorSpace='srgb-linear',UnsignedByteType=1009,StaticDrawUsage=35044,DynamicDrawUsage=35048)
 m={}
 def cls_at(pos):
     # имя класса, внутри которого стоит pos: последнее "NAME=class" / "class NAME" перед pos

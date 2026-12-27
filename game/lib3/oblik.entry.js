@@ -177,13 +177,14 @@ export class Kit {
     return p;
   }
   // тело спортсмена нужного сложения. q: 0 матч, 1 сцены, 2 портрет
-  build(me, b, q = 1, top = 0) {
+  build(me, b, q = 1, top = 0, lo = 0) {
     if (!me) return;
-    const k = [b, q, top].join('|'),
+    const k = [b, q, top, lo].join('|'),
       B = (this.bod = this.bod || new Map());
     let g = B.get(k);
-    if (!g) B.set(k, (g = telo(me, this.G.H, b, q, top)));
+    if (!g) B.set(k, (g = telo(me, this.G.H, b, q, top, lo)));
     this.cloth(me);
+    me.userData.tk.uLo.value = lo;
     // у каждого человека своя обёртка: при уходе со сцены её освобождают, а данные остаются
     me.geometry = g.clone();
   }
@@ -538,7 +539,7 @@ export class Kit {
       ir = rgb(EYE[ob.ec ?? 0]),
       dark = ob.sk > 6,
       red = dark ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75],
-      lip = dark ? [0.86, 0.68, 0.68] : [0.9, 0.78, 0.78],
+      lip = dark ? [0.86, 0.68, 0.68] : [0.9, 0.82, 0.82],
       bt = (ob.seed || 0) % 6,
       bh = (ob.fem ? 0.16 : 0.25) * (1 + (ob.f?.br || 0) * 0.16),
       tl = ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012 - (ob.fem ? 0 : 0.07),
@@ -712,6 +713,7 @@ export class Kit {
   // ставит в сцену S человека с обликом ob. o: { kit: лист формы, low, q }
   async man(S, ob, o = {}) {
     const K = this,
+      kit = await o.kit,
       buf = await K.buf(ob.g, S.bod),
       // Man грузит себя сам, но картинки головы ему не нужны, а модель уже в памяти
       X = Object.create(S, {
@@ -719,7 +721,7 @@ export class Kit {
         kn: { value: S.kn || null },
         gl: { value: { loadAsync: () => (S.gl0 || S.gl).parseAsync(buf.slice(0), '') } },
       }),
-      m = await Press.prototype.add.call(X, ob.g, o.nm ?? 1, o.sm ?? 0, () => o.kit);
+      m = await Press.prototype.add.call(X, ob.g, o.nm ?? 1, o.sm ?? 0, () => kit);
     m.P = S;
     m.ob = ob;
     m.ld = ob.g; // упрощённое тело для дальнего плана и тени
@@ -728,7 +730,10 @@ export class Kit {
     K.build(
       m.ms.find(x => x.material.name === 'body'),
       ob.bl || 0,
-      low ? 0 : 1
+      // дальние люди тоннеля и доски тоже на простой сетке
+      o.hq === -2 ? -1 : low || (o.low && o.sm) ? 0 : 1,
+      0,
+      kit && kit.lo ? 1 : 0
     );
     await K.fit(S, m, ob, { low, mid: o.low && !low, q: o.hq, sweat: o.sweat });
     if (!o.low) for (const x of m.ms) x.castShadow = x.receiveShadow = true;
@@ -896,17 +901,6 @@ export class Studio extends Press {
       R = await this.rig,
       { b, bg, kt } = R,
       bl = ob.bl || 0;
-    // в маленьком портрете видны только плечи, сетка там реже
-    const top = V.w > 0.7 ? 0 : 1,
-      q = V.z > 512 ? 2 : 1,
-      gk = [bl, q, top].join('|');
-    if (!bg[gk]) {
-      b.geometry = bg[0];
-      K.build(b, bl, q, top);
-      bg[gk] = b.geometry;
-    }
-    b.geometry = bg[gk];
-    b.userData.tk.uFo.value = q > 1 ? 1 : 0.7;
     let t = kt.get(kit.key);
     if (!t) {
       kt.set(kit.key, (t = this.cvt(kit.cv())));
@@ -917,6 +911,19 @@ export class Studio extends Press {
         kt.delete(k);
       }
     }
+    // в маленьком портрете видны только плечи, сетка там реже
+    const top = V.w > 0.7 ? 0 : 1,
+      q = V.z > 512 ? 2 : 1,
+      lo = !top && t.image.lo ? 1 : 0,
+      gk = [bl, q, top, lo].join('|');
+    if (!bg[gk]) {
+      b.geometry = bg[0];
+      K.build(b, bl, q, top, lo);
+      bg[gk] = b.geometry;
+    }
+    b.geometry = bg[gk];
+    b.userData.tk.uLo.value = lo;
+    b.userData.tk.uFo.value = q > 1 ? 1 : 0.7;
     b.material.map = t;
     b.visible = true;
     const k = this.key;

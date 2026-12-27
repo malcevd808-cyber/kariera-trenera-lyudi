@@ -289,6 +289,27 @@ function obGear(b, o = {}) {
     ts: b.seed,
   };
 }
+// лист формы для новых людей. Низкие гетры: открытая нога одного тона с коленом
+function obSheet(sk, k, o) {
+  const c = kitSheet(obArm(sk), k, o);
+  if (!o.ge || o.ge.sx !== 2) return c;
+  const x = c.getContext('2d'),
+    q = document.createElement('canvas'),
+    z = c.width / 1024;
+  q.width = 266 * z;
+  q.height = 96 * z;
+  const y = q.getContext('2d');
+  for (const X of [0, 758]) {
+    y.drawImage(c, X * z, 214 * z, q.width, q.height, 0, 0, q.width, q.height);
+    // кусок ноги перевёрнут, чтобы край совпал с кожей под коленом
+    x.save();
+    x.setTransform(1, 0, 0, -1, X * z, 430 * z);
+    x.drawImage(q, 0, 0, q.width, q.height, 0, 0, q.width, 122 * z);
+    x.restore();
+  }
+  c.lo = 1;
+  return c;
+}
 // капитан: у своей команды выбор владельца, у чужих самый сильный
 function obCap(p) {
   if (!p || p.c == null || !G) return 0;
@@ -468,7 +489,7 @@ async function obMan(S, p, o = {}) {
   let sh = o.sheet;
   if (!sh || sh.obs !== b.sk) {
     await kitBase();
-    sh = kitSheet(obArm(b.sk), o.kit || kitOf(p.c != null ? C(p.c) : NOC), {
+    sh = obSheet(b.sk, o.kit || kitOf(p.c != null ? C(p.c) : NOC), {
       no: o.no ?? p.no,
       nm: o.nm ?? sn(p),
       cr: o.cr,
@@ -506,7 +527,7 @@ window.obMan = obMan;
   kitSkin = async function (h, q, o) {
     if (!h || !h.ob) return k(h, q, o);
     await kitBase();
-    const c = kitSheet(obArm(h.ob.sk), q, {
+    const c = obSheet(h.ob.sk, q, {
       ge: obGear(h.ob, { cold: o.cold, cap: o.cap ?? obCap(P(h.ob.pid)) }),
       ...o,
     });
@@ -987,7 +1008,7 @@ const OBH = {
       kit = {
         key: [n, k.c, k.d, k.p, k.sg || k.sh, c.ab, obCrest(c), b.sk, no, nm, ge && JSON.stringify(ge)].join('|'),
         cv: () => {
-          const q = kitSheet(obArm(b.sk), k, { no, nm, z: n, ge: ge || undefined });
+          const q = obSheet(b.sk, k, { no, nm, z: n, ge: ge || undefined });
           if (c.ab) drawBadge(q.getContext('2d'), c, 568, 615, 44);
           return q;
         },

@@ -290,6 +290,8 @@ export class Golovy {
     for (const k of H.as) add(k, rnd() * (k === 'a1' ? 0.3 : 0.55));
     // у основы веки прикрыты сильнее, чем у бодрого человека
     this.spread(o, 'u.wide', (ob.fem ? 0.25 : 1.15) + rnd() * 0.12);
+    // спокойный рот: уголки не опущены
+    if (!ob.fem) this.spread(o, 'u.pull', 0.14 + rnd() * 0.05);
     if (md) for (const k in md) this.spread(o, 'u.' + k, md[k]);
     // свод черепа шире и ниже: у основы он сужается кверху
     const Y = H.org[1];
@@ -419,7 +421,7 @@ if(vC.z<.5){
  float red=zz.g*(.08+.42*uBs)+(vn(vMapUv*22.+uSeed)-.5)*.16;col*=mix(vec3(1.),uRed,clamp(red,0.,1.));
  col*=mix(vec3(1.),uLip,zz.r);
  if(uFk>.01){float m=smoothstep(.95,.35,th)*smoothstep(-.8,-.45,ph)*smoothstep(.3,-.12,ph);for(int j=0;j<2;j++){vec2 q=vMapUv*(j==0?vec2(250.,200.):vec2(390.,330.))+uSeed+float(j)*7.3,c=floor(q);float r=h1(c),c2=vn(q*.13);float d=length((fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.85)*vec2(1.,.8+.5*fract(r*3.)));col*=1.-smoothstep(.34,.04,d)*step(1.-uFk*(.25+.6*c2),fract(r*29.))*m*(.10+.22*fract(r*41.));}}
- {vec2 q=vMapUv*vec2(26.,24.)+uSeed*3.1,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.7);col*=1.-smoothstep(.075,.04,d*(1.+fract(r*31.)))*step(.968,fract(r*19.))*.5*step(ph,L.x-.05);}
+ {vec2 q=vMapUv*vec2(26.,24.)+uSeed*3.1,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.7);col*=1.-smoothstep(.075,.04,d*(1.+fract(r*31.)))*step(.98,fract(r*19.))*.4*step(ph,L.x-.05);}
  // глазница: тень над веком и у переносицы, тонкая линия ресниц держит глаз собранным издалека
  {vec2 es=vec2((th-.30)/.21,(ph+.22)/.105);float ed=length(es*vec2(1.,es.y>0.?.8:1.15)),so=smoothstep(1.9,.75,ed)*(es.y>0.?.52:.30)+smoothstep(.95,.62,length(es*vec2(.92,1.45)))*.34;
  col*=mix(vec3(1.),vec3(.66,.52,.47),clamp(so,0.,.8)*(1.-.35*zz.r));}
@@ -427,13 +429,13 @@ if(vC.z<.5){
  vec2 b=vec2((th-uBr.x)/uBr.y,.5-(ph-uBr.z-(th-.36)*uEy.w)/uBr.w);
  // у мужчин бровь почти прямая: дугу листа распрямляем
  b.y-=uEy.z*(1.-1.6*(b.x-.56)*(b.x-.56)/.31);
- if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=smoothstep(.06,.60,texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r);col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
+ if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=smoothstep(.06,.60,texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r);a*=mix(.25,1.,smoothstep(.0,.26,b.x+(vn(vec2(b.y*13.,uSeed))-.5)*.2))*smoothstep(0.,.05,b.x);col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
  // тень корней волос и щетина
  float sv=texture2D(tV,vMapUv).r,ea=smoothstep(.35,.27,vC.z);
  float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.45+(sv-.5)*.8,ha=smoothstep(-.12,.85,dh)*uHa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
  float dt=(L.y-ph)*${RAD.toFixed(1)}+(nz-.5)*.3+(sv-.5)*.35,dl=(ph-L.z)*${RAD.toFixed(1)}+(nz-.5)*.5,ba=smoothstep(mix(-.35,-.12,smoothstep(.55,.75,uBa)),mix(1.5,.42,smoothstep(.55,.75,uBa)),dt)*smoothstep(-.2,1.1,dl);
  float mq=1.6*pow(th,2.4),me=smoothstep(.21,.30,th)*uJn;
- ba=max(ba,uMu*smoothstep(.37,.31,th)*smoothstep(-.592-mq,-.616-mq,ph)*smoothstep(-.715-me,-.695-me,ph)*(.6+.4*smoothstep(0.,.025,th)))*(1.-smoothstep(.1,.6,zz.r))*uBa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(-.62,-.34,ph)*smoothstep(.72,.9,th));
+ ba=max(ba,uMu*mix(.6,1.,smoothstep(.3,.6,uBa))*smoothstep(.37,.31,th)*smoothstep(-.592-mq,-.616-mq,ph)*smoothstep(-.715-me,-.695-me,ph)*(.6+.4*smoothstep(0.,.025,th)))*(1.-smoothstep(.1,.6,zz.r))*uBa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(-.62,-.34,ph)*smoothstep(.72,.9,th));
  gHair=max(ha,ba);
  // волоски: рисунок роста режется порогом, при редких волосах остаётся ровная тень
  float ch=ha*mix(1.,.62+.38*smoothstep(.96-ha*1.15,1.2-ha*1.15,sv),smoothstep(.55,.85,ha)),sb=mix(mix(.5,vn(vMapUv*vec2(980.,900.)),clamp(1.5-fwidth(vMapUv.y)*900.,0.,1.)),sv,smoothstep(.6,.75,uBa)),cb=ba*mix(1.,.55+.55*smoothstep(1.-ba*1.05,1.35-ba*1.05,sb),smoothstep(.0,.25,ba)*mix(.62,1.,smoothstep(.62,.8,uBa)));
@@ -559,7 +561,7 @@ export function skinSet(m, ob, st, gz) {
   );
   v(U.uIris, hx(EYE[ob.ec ?? 0]));
   v(U.uRed, dark > 0.5 ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75]);
-  v(U.uLip, dark > 0.5 ? [0.86, 0.68, 0.68] : [0.9, 0.78, 0.78]);
+  v(U.uLip, dark > 0.5 ? [0.86, 0.68, 0.68] : [0.9, 0.82, 0.82]);
   const B = st.B,
     H = st.L;
   for (let i = 0; i < LN; i++) U.uL.value[i].set(H ? H[i] : 3, B ? B.top[i] : -3, B ? B.low[i] : 3, 0);
@@ -570,8 +572,8 @@ export function skinSet(m, ob, st, gz) {
   const br = ob.f?.br || 0;
   U.uBt.value = (ob.seed || 0) % 6;
   // место бровей: начало и длина по θ, высота и толщина по φ; w непрозрачность
-  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.066, (ob.fem ? 0.155 : 0.24) * (1 + br * 0.16));
-  U.uFade.value.set(st.fd ?? 1, st.f0 ?? 0, st.f1 ?? 0.1, (ob.fem ? 0.68 : 0.86) + br * 0.22);
+  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.066, (ob.fem ? 0.155 : 0.22) * (1 + br * 0.16));
+  U.uFade.value.set(st.fd ?? 1, st.f0 ?? 0, st.f1 ?? 0.1, (ob.fem ? 0.68 : 0.8) + br * 0.2);
   U.uFk.value = ob.fk || 0;
   U.uBs.value = (ob.bs ?? 0.4) * (1 - dark * 0.5);
   U.uSeed.value = ((ob.seed || 1) % 977) / 7;

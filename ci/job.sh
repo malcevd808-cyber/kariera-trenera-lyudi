@@ -8,7 +8,7 @@ npm ci --no-audit --no-fund 2>&1 | tail -3; t npm
 case $P in
   dump) node ci/dump.mjs $O; exit $? ;;
   fmt) # оформление кода и готовый trx.js
-    npx prettier --write game/lib3/golova.js game/lib3/pryadi.js game/lib3/oblik.entry.js game/lib3/press.entry.js game/src/oblik.js game/src/bust.js game/src/oblik.css; c=$?
+    npx prettier --write game/lib3/golova.js game/lib3/pryadi.js game/lib3/telo.js game/lib3/pole3.entry.js game/lib3/oblik.entry.js game/lib3/press.entry.js game/src/oblik.js game/src/bust.js game/src/oblik.css; c=$?
     npm run lib3 2>&1 | tail -3; mkdir -p $O/f; cp --parents game/lib3/*.js game/src/oblik.js game/src/bust.js game/src/oblik.css game/src/trx.js $O/f; exit $c ;;
   zip*) # zip1-test-oblik: сдаваемый архив поверх чистой исходной копии
     N=${P%%-*}; N=${N#zip}; R=$PWD; mkdir /tmp/clean; git fetch -q --depth 1 origin $(cat ci/bylo.txt)

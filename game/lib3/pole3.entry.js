@@ -423,7 +423,10 @@ class Fig {
     g.setIndex(m.ix);
     // складки на форме идут за позой: числа берутся из костей этого человека
     this.tk = m.tk ? tkU(m.tk, (this.k || 0) * 31) : null;
-    if (this.tk) this.tb = tkB(n => S.K.bones.indexOf(n));
+    if (this.tk) {
+      this.tb = tkB(n => S.K.bones.indexOf(n));
+      this.tk.uLo.value = m.lo;
+    }
     const mat = S.manMat(m.map, this.tk),
       me = (this.me = new T.SkinnedMesh(g, mat));
     me.bindMode = 'detached';
@@ -1616,7 +1619,10 @@ else{diffuseColor.rgb*=1.-.16*uWt;roughnessFactor=mix(roughnessFactor,.52,uWt);}
       h = img('head');
       hr = img('hair');
       const tb = ms.find(q => q.userData.tk);
-      if (tb) m.tk = tb.userData.tk.uB.value;
+      if (tb) {
+        m.tk = tb.userData.tk.uB.value;
+        m.lo = tb.userData.tk.uLo.value;
+      }
       // лист в Press перевёрнут уже при загрузке
       m.flip = 1;
       M.g.removeFromParent();

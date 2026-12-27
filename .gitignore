@@ -2,3 +2,4 @@ node_modules/
 game/dist/
 kadry/
 tests/out/
+__pycache__/

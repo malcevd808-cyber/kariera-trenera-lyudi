@@ -31,8 +31,9 @@ const PARTS = [/^[LR]_(Upper|Fore)/, /^[LR]_(Hand|Finger)/, /^[LR]_(Thigh|Calf)/
       M = new T.Matrix4().multiplyMatrices(me.skeleton.boneInverses[j], me.bindMatrix).invert();
     return new T.Vector3().setFromMatrixPosition(M.premultiply(C));
   };
-// bl сложение -2…3, q густота: 0 матч, 1 сцены, 2 портрет, top: только выше пояса
-export function telo(me, H, bl, q, top) {
+// bl сложение -2…3, q густота: -1 как была, 0 матч, 1 сцены, 2 портрет, top: только выше пояса
+// lo: низкие гетры, резинки под коленом нет
+export function telo(me, H, bl, q, top, lo) {
   const g = me.geometry,
     C = canon(me, H),
     n0 = g.attributes.position.count,
@@ -204,7 +205,7 @@ export function telo(me, H, bl, q, top) {
   } else if (q > 0) {
     split(4);
     split(3);
-  } else split(7.5);
+  } else if (q === 0) split(7.5);
   const n = P.length / 3,
     W = i => w[i];
   // ткань и гетры: точка помнит, на какой детали лежит
@@ -294,9 +295,15 @@ export function telo(me, H, bl, q, top) {
         k = 0.05 * bl * (1 - ss(0.6, 0.95, b[0]));
         k += (0.1 + 0.13 * ss(-0.2, 0.9, bk)) * gs(b[0], 0.27, 0.17) - 0.05 * gs(b[0], 0.78, 0.14);
       }
+      if (lo && !up && b[0] > 0.08 && b[0] < 0.42) {
+        // низкие гетры: отворот под коленом сходит в ровную икру
+        const t = 5.5 + ss(0.06, 0.38, b[0]) * (2.7 * Math.max(0, bk) + Math.abs(s[1]) / r);
+        k += (t / r - 1) * ss(0.08, 0.14, b[0]) * (1 - ss(0.3, 0.42, b[0]));
+      }
       // резинка гетры
-      if (sk[i] === 3) k += 0.045;
-      dx += s[1] * k * wl;
+      if (sk[i] === 3 && !lo) k += 0.045;
+      // у среднего шва половины шорт не расходятся
+      dx += s[1] * k * wl * (up ? ss(0, 4, X) : 1);
       dz += s[3] * k * wl;
       if (!c || a[0] > 0.3) dy += s[2] * k * wl;
     }
@@ -380,11 +387,11 @@ export function telo(me, H, bl, q, top) {
 // ---------- складки ----------
 // Высота складки считается в позе привязки, сила берётся из позы: рука поднята, корпус согнут, бедро впереди.
 const TKV = `varying vec3 vB;uniform mat4 uB;`;
-const TKF = `varying vec3 vB;uniform vec4 uP1,uP2;uniform vec3 uP3;uniform float uTw,uLs,uFo;
+const TKF = `varying vec3 vB;uniform vec4 uP1,uP2;uniform vec3 uP3;uniform float uTw,uLs,uLo,uFo;
 float rg(float a){a=.5+.5*sin(a);return a*a*(3.-2.*a);}
 float ga(float x,float m,float s){x=(x-m)/s;return exp(-x*x);}
 // место на развёртке: 1 футболка, 2 рукав, 3 шорты, 5 гетра, 6 рука
-float pt(vec2 u){u.x=min(u.x,1.-u.x);if(u.x>.355)return u.y>.18?1.:0.;if(u.x>.262&&u.y>.39&&u.y<.698)return 2.;if(u.x>.262)return 0.;if(u.y>.793)return 3.;if(u.y>.694)return 4.;if(u.y>.46)return 5.;return u.y<.29&&u.x>.21?7.:6.;}
+float pt(vec2 u){u.x=min(u.x,1.-u.x);if(u.x>.355)return u.y>.18?1.:0.;if(u.x>.262&&u.y>.39&&u.y<.698)return 2.;if(u.x>.262)return 0.;if(u.y>.793)return 3.;if(u.y>.694)return 4.;if(u.y>.46)return uLo>.5&&u.y>.582?7.:5.;return u.y<.29&&u.x>.21?7.:6.;}
 float hF(vec3 p,float k){
  float s=p.x<0.?-1.:1.,X=abs(p.x),sd=uP3.z,fr=smoothstep(-5.,5.,p.z),
   n=sin(p.x*.27+1.4*sin(p.y*.19+sd)+sd*2.)+.7*sin(p.y*.33+p.z*.21+1.1*sin(p.x*.23+sd*1.7)),h=0.;
@@ -431,6 +438,7 @@ export function tkan(q, U, sheet) {
       `#include <normal_fragment_maps>
 ${on}{vec2 tu=${uv};float tk=pt(tu);
  vec3 bx=dFdx(vB),by=dFdy(vB);float fw=length(bx)+length(by),fa=uFo*(1.-smoothstep(.7,2.2,fw));
+ if(tk>6.5&&uLo>.5&&tu.y>.5)normal=normalize(mix(nonPerturbedNormal,normal,.25));
  if(tk>.5&&tk<6.5&&tk!=4.&&fa>.01){
   float h0=hF(vB,tk),hx=hF(vB+bx,tk)-h0,hy=hF(vB+by,tk)-h0;
   float cl=.0055*fa*(tk>4.5?.7:1.);
@@ -449,6 +457,7 @@ export const tkU = (C, seed) => ({
   uP3: { value: new T.Vector3(0, 0, (seed % 97) * 0.13) },
   uTw: { value: 0 },
   uLs: { value: 0 },
+  uLo: { value: 0 },
   uFo: { value: 1 },
 });
 // поза в числа. M: матрицы костей подряд (сцена × привязка), id: номера костей в этом ряду
