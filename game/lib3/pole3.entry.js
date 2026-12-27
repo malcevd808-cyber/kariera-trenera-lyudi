@@ -301,7 +301,12 @@ const rot = (O, Q, q, x, y, z) => {
   O[1] = y + w * ty + c * tx - a * tz;
   O[2] = z + w * tz + a * ty - b * tx;
 };
-const VARY = { shot: ['shot', 'shot2', 'shot3'], poke: ['poke2', 'poke3'] };
+const VARY = {
+  shot: ['shot', 'shot2', 'shot3'],
+  poke: ['poke2', 'poke3'],
+  fall: ['fall', 'fall2'],
+  head: ['head', 'head2'],
+};
 const TQ = new Float32Array(NB * 4),
   TP = new Float32Array(3),
   R3 = new Float32Array(3),
