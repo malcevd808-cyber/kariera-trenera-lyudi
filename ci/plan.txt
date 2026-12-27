@@ -1,12 +1,3 @@
 lab-skor
-test-scenes+award
-test-scenes+press
-test-scenes+sign
-test-scenes+tunnel
-test-scenes+office
-oldtest-pole3+schet1
-oldtest-pole3+igra
-oldtest-pole3+dop
-oldtest-pole3+zapas
-oldtest-pole3+pamyat
-# 1798377207
+lab-melkie
+# 1798377386

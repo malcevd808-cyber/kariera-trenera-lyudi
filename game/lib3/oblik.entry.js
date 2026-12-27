@@ -96,15 +96,11 @@ export class Kit {
     this.im = new Map();
   }
   async init() {
-    this.G = await new Golovy(this.b.replace('oblik/', 'lyudi/')).init();
+    this.G = await new Golovy(this.b).init();
     return this;
   }
   trim() {
     for (const k of this.im.keys()) if (!k.startsWith('glb')) this.im.delete(k);
-  }
-  // картинки следующей головы заранее
-  img() {
-    return Promise.resolve();
   }
   // bod: начало адреса моделей в костюме, у вечера и подписания тело другое
   buf(g, bod) {
@@ -789,6 +785,8 @@ export class Studio extends Press {
     x.geometry = g;
     x.material = mt;
     s.visible = h.i.length > 0;
+    // на маленьком портрете тень от волос не разглядеть
+    s.castShadow = big;
     if (s.visible) s.geometry = strandGeo(G, h);
     strandSet(s.material, ob);
     return m;

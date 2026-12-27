@@ -425,7 +425,7 @@ const OB = {
     return (this.K =
       this.K ||
       trxLib()
-        .then(() => new TRX.ObKit('img/oblik/', 'img/press/m/').init())
+        .then(() => new TRX.ObKit('img/lyudi/', 'img/press/m/').init())
         .catch(e => ((this.K = null), Promise.reject(e))));
   },
   // модель в сцену Press, Pitch или Pole3
@@ -996,9 +996,6 @@ const OBH = {
       } catch (e) {}
     }
   },
-  ahead(K, b) {
-    Promise.all([K.buf(b.g), K.img(`f_${b.tx}.webp`)]).catch(() => {});
-  },
   // головы строго по одной: у них общая студия и общие материалы волос
   draw(id, b, z) {
     const r = (this.dr || Promise.resolve()).then(() => this.one(id, b, z));
@@ -1009,8 +1006,6 @@ const OBH = {
     const K = await OB.kit(),
       S = await this.studio();
     if (!S) return 0;
-    // картинки для следующих голов грузятся, пока рисуется эта
-    for (const x of this.q.slice(0, 6)) if (x.p) this.ahead(K, obModel(x.p, obOf(x.p)));
     const n = OBR[z === 's' ? 's' : 'm'],
       m = await S.head(K, b, z === 's' ? 512 : 1024);
     if (this.S !== S) return 0;
@@ -1019,7 +1014,7 @@ const OBH = {
         c.width = c.height = n;
         // вдвое мельче сетка кадра: волоски выходят тонкими и гладкими
         const x = c.getContext('2d'),
-          q = SET.sp && SET.sp.hq === 0 ? 1.15 : 1.6;
+          q = z === 's' ? 1.25 : SET.sp && SET.sp.hq === 0 ? 1.15 : 1.5;
         x.imageSmoothingQuality = 'high';
         x.drawImage(S.frame(m, BUH, Math.round(n * q), Math.round(n * q), yaw), 0, 0, n, n);
         return c;

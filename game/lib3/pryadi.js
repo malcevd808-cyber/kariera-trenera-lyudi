@@ -341,7 +341,7 @@ export function hair(K, ob, P, N, q = 1) {
     o = new Out(),
     rs = rng((ob.seed || 7) * 13 + 5),
     side = (ob.seed || 0) % 2 ? 1 : -1,
-    Q = [0.05, 0.2, 0.55, 1, 1.5][q + 2];
+    Q = [0.05, 0.2, 0.26, 1, 1.5][q + 2];
   const dens = Math.sqrt(1 / Q);
   if (S) {
     const R = rootsOf(K, 'sr', P, N, q < 0 ? 900 : 0),
@@ -729,7 +729,7 @@ function nap(K, ob, S, st, P, N, o, q) {
     O = H.org,
     lh = S ? { s: 0.5, r: 0.8, c: 0.55, a: 0.8 }[S.k] || 0 : 0,
     lb = [0, 0, 0.5, 0.45, 0.34, 0.75, 0, 0.9][ob.bd || 0],
-    LY = q > 1 ? 7 : q > 0 ? 5 : 4;
+    LY = q > 1 ? 7 : q > 0 ? 5 : 3;
   if (!lh && !lb) return;
   const W = new Float32Array(n),
     F = new Float32Array(n),
@@ -844,6 +844,8 @@ void RE_Direct_Hair(const in IncidentLight L,const in vec3 P,const in vec3 N,con
 #undef RE_Direct
 #define RE_Direct RE_Direct_Hair`
       )
+      // отражения комнаты на волосах не видны, а стоят дорого: берём только рассеянный свет
+      .replace('#include <lights_fragment_maps>', '#if defined(USE_ENVMAP)\niblIrradiance+=getIBLIrradiance(geometryNormal);\n#endif')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(.45,1.1,gA);reflectedLight.indirectSpecular*=gA*(vS.z>.5&&vS.z<2.9||vS.z>3.4?.15:.5);');
   };
   m.customProgramCacheKey = () => 'pryad2';
