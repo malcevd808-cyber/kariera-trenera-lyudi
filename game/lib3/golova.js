@@ -224,7 +224,7 @@ export class Golovy {
       add = (k, v) => Math.abs(v) > 0.02 && this.spread(o, k + (v > 0 ? 'p' : 'm'), Math.abs(v));
     let s = (ob.seed || 7) >>> 0;
     const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296) * 2 - 1;
-    for (const k of H.sl) add(k, k[0] === 'x' ? rnd() * 0.8 : clamp(f[k] || 0, -1, 1) * (k === 'jw' || k === 'ch' ? 0.72 : 0.9));
+    for (const k of H.sl) add(k, k[0] === 'x' ? rnd() * (k === 'x7' ? 0.45 : 0.8) : clamp(f[k] || 0, -1, 1) * (k === 'jw' ? 0.55 : k === 'ch' ? 0.7 : 0.9));
     for (const k of H.as) add(k, rnd() * 0.7);
     if (md) for (const k in md) this.spread(o, 'u.' + k, md[k]);
     return o;

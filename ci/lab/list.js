@@ -38,7 +38,7 @@ if (on('bor')) {
   await sheet('borody', R, 8, 300, { x: -0.13, t: 1.78, w: 0.26, h: 0.26 }, 0.3);
 }
 if (on('lic')) {
-  const R = K.G.H.faces.filter(g => g !== '*' && !/Fem/.test(g)).map((g, i) => [g, [[2, 3, 4, 7, 9, 3, 2][i % 7], 1, 1, 0, 0, null, { g, f: Array(20).fill(0) }]]);
+  const R = ['Sports_Male_02','Sports_Male_04','Business_Male_03','Business_Male_06','Male_Adult_01','Male_Adult_02','Male_Adult_06','Male_Adult_08','Male_Adult_11','Male_Adult_20','Police_Male_06','Sports_Male_01','Police_Male_07','Male_Adult_16','Business_Male_01','Male_Adult_07','Business_Male_05','Male_Adult_04','Male_Adult_12','Sports_Male_03','Male_Adult_13','Medical_Male_01','Business_Male_02','Male_Adult_09','Male_Adult_10','Business_Male_04'].map((g, i) => [g, [[2, 3, 4, 7, 9, 3, 2][i % 7], 1, 1, 0, 0, null, { g, f: Array(20).fill(0) }]]);
   await sheet('lica', R, 7, 340, H, 0.5);
   await sheet('lica-pryamo', R, 7, 340, H, 0.0);
 }

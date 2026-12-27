@@ -712,7 +712,7 @@ function cap(K, ob, S, st, P, N, o, lod, q = -1) {
         o.n.push(n[0], n[1], n[2]);
         o.t.push(0, 0, 1);
         o.u.push((q < 0 ? 6 : 0) / 8 + (0.08 + 0.84 * clamp(Math.atan2(x, y + 4) / 3 + 0.5, 0, 1)) / 8, 0.22 + 0.4 * clamp((9 - z) / 19, 0, 1));
-        o.c.push(1, 1, 0);
+        o.c.push(1, 1, 0.2);
       }
       M.set(v, r);
       return r;
@@ -824,7 +824,7 @@ export function strandMat(tex, vs) {
         `vec4 tt=texture2D(map,vMapUv);float vv=fract(vMapUv.y*.999);gS=tt.b-.5;gA=vS.y;
 vec3 hc=mix(vS.z>.5?uB0:uC0,vS.z>.5?uB1:uC1,clamp(tt.r*.62+vv*.42-.12,0.,1.))*vS.x*(.55+.75*tt.r);
 if(vS.z>1.5)hc=uB0*.35;
-else{float gg=step(1.-uG,fract(sin(floor(vMapUv.x*260.)*12.9898)*43758.5));hc=mix(hc,vec3(.52,.51,.50),gg*.8);}
+else{float gg=vS.z>.1&&vS.z<.3?uG*.7:step(1.-uG,fract(sin(floor(vMapUv.x*260.)*12.9898)*43758.5));hc=mix(hc,vec3(.52,.51,.50),gg*.8);}
 float al=smoothstep(.02,1.,tt.g);
 if(vS.z>2.5){float s=texture2D(tV,vMapUv).r,k=saturate(vS.z-3.),t=1.-vS.x*mix(1.08,.26,vS.y);gS=(s-.5)*.8;gA=mix(.5,1.,vS.y);
  hc=mix(mix(uC0,uB0,k),mix(uC1,uB1,k),saturate(vS.y*.5+(s-.55)*.9))*(.72+.42*s);

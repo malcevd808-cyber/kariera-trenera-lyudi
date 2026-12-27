@@ -7,6 +7,15 @@ sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null
 npm ci --no-audit --no-fund 2>&1 | tail -3; t npm
 case $P in
   dump) node ci/dump.mjs $O; exit $? ;;
+  fmt) # оформление кода и готовый trx.js
+    npx prettier --write game/lib3/golova.js game/lib3/pryadi.js game/lib3/oblik.entry.js game/lib3/press.entry.js game/src/oblik.js game/src/bust.js game/src/oblik.css; c=$?
+    npm run lib3 2>&1 | tail -3; mkdir -p $O/f; cp --parents game/lib3/*.js game/src/oblik.js game/src/bust.js game/src/oblik.css game/src/trx.js $O/f; exit $c ;;
+  zip*) # zip1-test-oblik: сдаваемый архив поверх чистой исходной копии
+    N=${P%%-*}; N=${N#zip}; R=$PWD; mkdir /tmp/clean; git fetch -q --depth 1 origin $(cat ci/bylo.txt)
+    git archive FETCH_HEAD game tests tools docs package.json package-lock.json USTROYSTVO.md ZADANIE-LYUDI.md kak-seychas | tar -x -C /tmp/clean
+    cd /tmp/clean && unzip -qo $R/sdacha/lyudi-$N.zip && while read -r f; do [ -n "$f" ] && rm -v "$f" >/dev/null; done < UDALIT.txt
+    cp -r $R/ci ci; cp game/src/trx.js /tmp/trx0.js; npm ci --no-audit --no-fund 2>&1 | tail -1; npm run lib3 2>&1 | tail -2
+    cmp game/src/trx.js /tmp/trx0.js && echo 'trx.js из архива совпал с собранным заново'; du -sh game; P=${P#*-} ;;
 esac
 case $P in oldtest-*) S0=$(cat ci/bylo.txt); git fetch -q --depth 1 origin $S0 && rm -rf game && git checkout -q FETCH_HEAD -- game; P=test-${P#oldtest-}; t 'исходная игра' ;; esac
 case $P in old-*) S0=$(cat ci/bylo.txt); git fetch -q --depth 1 origin $S0 && rm -rf game && git checkout -q FETCH_HEAD -- game; P=lab-${P#old-}; t 'исходная игра' ;; esac
