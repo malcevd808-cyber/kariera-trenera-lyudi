@@ -96,16 +96,16 @@ export const HS = {
   18: { k: 'r', tp: 6.6, sd: 2.2, bk: 2.6, a: 0.92, fl: 'f', up: 0.62, sp: 0.55, wv: 0.3 },
   19: {
     k: 'r',
-    tp: 4.4,
+    tp: 5.8,
     sd: 0.35,
-    bk: 0.6,
+    bk: 1.6,
     a: 0.9,
     fl: 'c',
-    up: 0.95,
+    up: 1,
     sp: 0.2,
     fd: 0.1,
-    f0: -0.25,
-    f1: 0.42,
+    f0: -0.1,
+    f1: 0.62,
   },
   20: { k: 'b', tp: 4.5, sd: 5, bk: 5, a: 0.36, fl: 'b', n: 19, r: 0.31 },
   21: { k: 'r', tp: 22, sd: 19, bk: 20, a: 0.92, fl: 'k', up: 0.15, sp: 0.08, band: 1 },
@@ -500,7 +500,7 @@ export function hair(K, ob, P, N, q = 1) {
         const e = ss(0, 1.2, d);
         if (e < 0.5 && rs() > 0.45 + e) continue;
         l *= 0.5 + 0.5 * e;
-        if (S.fl === 'c') l *= 0.35 + 0.65 * ss(4.2, 1.2, Math.abs(r.x));
+        if (S.fl === 'c') l *= 0.12 + 0.88 * ss(3.5, 2, Math.abs(r.x)) * (0.75 + 0.35 * ss(0.4, 0.9, r.ph));
         if (S.fl === 'w') l *= 0.7 + 0.45 * ss(0.95, 0.4, r.ph) * ss(1.2, 0.5, r.th);
         l = Math.max(0.35, l);
         if (S.fl === 'k') l = Math.min(l, Math.hypot(r.x, r.y - 2.6, r.z + 9.6) * 1.12 + 0.6);
@@ -583,6 +583,18 @@ export function hair(K, ob, P, N, q = 1) {
           }
           o.strip(L, M, 1.3, TL.d[i % 3], 0.8 + 0.35 * rs(), 0, 0, 1, 0.4 + 0.6 * k, i % 2);
         }
+      }
+      if (S.band && q > -2) {
+        // тонкий ободок от уха до уха поверх волос
+        const L = [],
+          m = near ? 22 : 12;
+        for (let j = 0; j < m; j++) {
+          const a = (j / (m - 1) - 0.5) * 3.7,
+            v = norm([Math.sin(a), Math.cos(a) * 0.93, Math.cos(a) * 0.36 - 0.05 * a * a]),
+            R1 = sk.at(v[0], v[1], v[2]) + 0.5 + 0.45 * Math.cos(a / 1.2);
+          L.push([v[0] * R1, v[1] * R1, v[2] * R1]);
+        }
+        o.tube(L, () => 0.3, 0.16, 0, 7, 1, near ? 6 : 3);
       }
       if (S.bun) {
         for (let i = 0; i < 70 * Math.max(0.4, Q); i++) {
@@ -916,7 +928,8 @@ function cap(K, ob, S, st, P, N, o, lod, q = -1) {
         a = ss(-0.1, 0.5, d) * ea * ss(0.35, 0.8, f);
       let r = -1;
       if (a > 0.05) {
-        const t = lerp(tk[1], tk[0], ss(0.0, 0.6, ph)) * g * (0.25 + 0.75 * ss(0, 2.2, d)) * a,
+        const cr = S.fl === 'c' ? 0.12 + 1.5 * ss(3.6, 1.2, Math.abs(P[v * 3])) : 1,
+          t = lerp(tk[1], tk[0], ss(0.0, 0.6, ph)) * g * (0.25 + 0.75 * ss(0, 2.2, d)) * a * cr,
           n = [N[v * 3], N[v * 3 + 1], N[v * 3 + 2]],
           x = P[v * 3] + O[0] - C0[0] + n[0] * t,
           y = P[v * 3 + 1] + O[1] - C0[1] + n[1] * t,

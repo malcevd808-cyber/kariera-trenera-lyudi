@@ -1,5 +1,8 @@
+lab-proba
+lab-prich+vol
 lab-prich+mim
-old-prich+lic
 lab-prich+lic
-lab-lyudi
-# 1798378741
+lab-prich+bor
+lab-nagrada
+lab-match
+# 1798378881

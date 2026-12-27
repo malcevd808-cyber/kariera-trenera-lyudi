@@ -37,7 +37,11 @@ F = {k: full(cm(face(k)))[0][SRCV] for k in L}
 ye = kind == 1; e0 = M[ye].mean(0); nk0 = np.clip((M[:, 1] - 150) / 7, 0, 1)[:, None]; nk0 = nk0 * nk0 * (3 - 2 * nk0)
 for k in F: d = e0 - F[k][ye].mean(0); d[0] = 0; F[k] = (F[k] + d) * nk0 + M * (1 - nk0)
 F['*'] = M
-P = np.stack(list(F.values())); H['faces'] = list(F); H['skins'] = {k: L[k][6] for k in L}; H['fs'] = 400
+P = np.stack(list(F.values()))
+# у общей модели темя плоское и углами: поднимаем середину и сужаем верх, как у живого черепа
+hy = P[..., 1] - ORG[1]; ds = np.clip((hy - 7) / 7, 0, 1); ds = ds * ds * (3 - 2 * ds)
+P[..., 1] += .55 * ds * np.exp(-(P[..., 0] / 3.4) ** 2); P[..., 0] *= 1 - .075 * ds
+H['faces'] = list(F); H['skins'] = {k: L[k][6] for k in L}; H['fs'] = 400
 put_('p', ((P - ORG) * 400).round().astype('<i2')); H['org'] = ORG.tolist()
 # ---------- черты и движения: только сдвинутые точки ----------
 def sparse(k, d):

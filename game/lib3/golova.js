@@ -286,6 +286,8 @@ export class Golovy {
           : clamp(f[k] || 0, -1, 1) * (k === 'jw' ? 0.55 : k === 'ch' ? 0.7 : 0.9)
       );
     for (const k of H.as) add(k, rnd() * 0.7);
+    // у основы веки прикрыты сильнее, чем у бодрого человека
+    this.spread(o, 'u.wide', (ob.fem ? 0.25 : 1.15) + rnd() * 0.12);
     if (md) for (const k in md) this.spread(o, 'u.' + k, md[k]);
     return o;
   }
@@ -343,11 +345,11 @@ export class Golovy {
 }
 // ---------- выражения: из них складываются портреты, сцены и радость после гола ----------
 export const MOOD = {
-  calm: { slit: 0.08, bdown: 0.08 },
-  half: { pull: 0.36, slit: 0.22, bdown: 0.1, comp: 0.08 },
+  calm: { bdown: 0.05 },
+  half: { pull: 0.28, slit: 0.1, comp: 0.06 },
   joy: { pull: 0.95, elev: 0.9, open: 0.24, parl: 0.45, slit: 0.5, bout: 0.25, nel: 0.4 },
   rage: { bdown: 1, slit: 0.35, ncomp: 0.8, elev: 0.5, open: 0.26, parl: 0.7, depr: 0.35, ndil: 0.8, plat: 0.4 },
-  tired: { close: 0.24, bin: 0.35, part: 0.35, dep: 0.2 },
+  tired: { close: 0.34, bin: 0.35, part: 0.35, dep: 0.2 },
   sad: { bin: 0.85, dep: 0.65, comp: 0.25, close: 0.14, elev: 0.2 },
 };
 // движения губ и век для сцен: имена прежние
@@ -359,7 +361,7 @@ export const MORPH = {
   P: { comp: 0.75 },
   F: { elev: 0.35, part: 0.2 },
   S: { parl: 0.55, retr: 0.2 },
-  blink: { close: 1.06 },
+  blink: { close: 1.08, wide: -0.95 },
   smile: { pull: 0.85, slit: 0.3, parl: 0.12, nel: 0.15 },
   sad: { dep: 0.6, bin: 0.5 },
   brow: { bdown: 0.9 },
@@ -367,7 +369,7 @@ export const MORPH = {
   // сильные чувства: сцена задаёт mood, глаза и рот доделывает gaze в oblik.entry.js
   joy: { elev: 0.75, open: 0.24, parl: 0.35, slit: 0.25, bout: 0.2, nel: 0.25 },
   rage: { ncomp: 0.7, slit: 0.25, elev: 0.3, parl: 0.45, comp: 0.2, ndil: 0.7 },
-  tired: { close: 0.26, bin: 0.3, part: 0.3 },
+  tired: { close: 0.34, bin: 0.3, part: 0.3 },
 };
 
 // ---------- кожа ----------
@@ -402,7 +404,7 @@ if(vC.z<.5){
  ba=max(ba,uMu*smoothstep(.37,.31,th)*smoothstep(-.592-mq,-.616-mq,ph)*smoothstep(-.715-me,-.695-me,ph)*(.6+.4*smoothstep(0.,.025,th)))*(1.-smoothstep(.1,.6,zz.r))*uBa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(-.62,-.34,ph)*smoothstep(.72,.9,th));
  gHair=max(ha,ba);
  // волоски: рисунок роста режется порогом, при редких волосах остаётся ровная тень
- float ch=ha*mix(1.,.62+.38*smoothstep(.96-ha*1.15,1.2-ha*1.15,sv),smoothstep(.55,.85,ha)),sb=mix(vn(vMapUv*vec2(690.,610.)),sv,smoothstep(.6,.75,uBa)),cb=ba*mix(1.,.55+.55*smoothstep(1.-ba*1.05,1.35-ba*1.05,sb),smoothstep(.0,.25,ba));
+ float ch=ha*mix(1.,.62+.38*smoothstep(.96-ha*1.15,1.2-ha*1.15,sv),smoothstep(.55,.85,ha)),sb=mix(mix(.5,vn(vMapUv*vec2(980.,900.)),clamp(1.5-fwidth(vMapUv.y)*900.,0.,1.)),sv,smoothstep(.6,.75,uBa)),cb=ba*mix(1.,.55+.55*smoothstep(1.-ba*1.05,1.35-ba*1.05,sb),smoothstep(.0,.25,ba)*mix(.62,1.,smoothstep(.62,.8,uBa)));
  col=mix(col,uHair*(.76+.4*sv),clamp(ch*1.04,0.,.97));col=mix(col,uBrow*(.78+.36*sv),clamp(cb,0.,.95));
  gR=mix(gR,.78,gHair*.8);
 }else if(vC.z<1.5){
@@ -413,7 +415,7 @@ if(vC.z<.5){
  vec3 g=texture2D(tG,e/.41+.5).rgb;float i=smoothstep(.206,.190,d);
  vec3 ir=uIris*(.30+1.05*g.r);ir=mix(ir,uIris*vec3(1.25,1.02,.72),smoothstep(.115,.075,d)*.3);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
  col=mix(col,uIris*.12,smoothstep(.030,.0,abs(d-.196))*.75);
- gAO=smoothstep(.0,.62,gAO);col*=mix(.36,1.,gAO)*mix(.5,1.,smoothstep(-.30,-.04,(vMapUv.y-.86)/.28));
+ gAO=smoothstep(.0,.62,gAO);col*=mix(.42,1.,gAO)*mix(.55,1.,smoothstep(-.34,-.12,(vMapUv.y-.86)/.28));
 }else{col=base*${GREY};if(vC.z>2.5)gAO=min(1.,gAO+.25);}
 col=toL(clamp(col,0.,1.));diffuseColor.rgb=col;`;
 export function skinMat(o) {
@@ -480,7 +482,7 @@ void RE_Direct_Skin(const in IncidentLight L,const in vec3 P,const in vec3 N,con
  if(gEye>.5){float k=saturate(nl*.8+.2);R.directDiffuse+=k*L.color*BRDF_Lambert(M.diffuseContribution);
   R.directSpecular+=saturate(nl)*L.color*min(BRDF_GGX(L.direction,V,N,M),vec3(9.))*.55;return;}
  vec3 n3=vec3(mix(nl,ng,.72),mix(nl,ng,.38),mix(nl,ng,.22));
- vec3 w=vec3(.30,.11,.06)+gTh*vec3(.22,.05,.03);vec3 k=saturate((n3+w)/(1.+w));k*=k*.35+.65;
+ vec3 w=vec3(.22,.10,.06)+gTh*vec3(.20,.05,.03);vec3 k=saturate((n3+w)/(1.+w));k*=k*.35+.65;
  float bk=saturate(-ng*.7+.25)*gTh*gTh;k+=vec3(.34,.07,.035)*bk;
  R.directDiffuse+=k*LC*BRDF_Lambert(M.diffuseContribution);
  PhysicalMaterial B=M;B.roughness=min(1.,M.roughness*1.55);
@@ -530,7 +532,7 @@ export function skinSet(m, ob, st, gz) {
   const br = ob.f?.br || 0;
   U.uBt.value = (ob.seed || 0) % 6;
   // место бровей: начало и длина по θ, высота и толщина по φ; w непрозрачность
-  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.085, (ob.fem ? 0.2 : 0.27) * (1 + br * 0.16));
+  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.085, (ob.fem ? 0.15 : 0.185) * (1 + br * 0.16));
   U.uFade.value.set(st.fd ?? 1, st.f0 ?? 0, st.f1 ?? 0.1, (ob.fem ? 0.68 : 0.86) + br * 0.22);
   U.uFk.value = ob.fk || 0;
   U.uBs.value = (ob.bs ?? 0.4) * (1 - dark * 0.5);
