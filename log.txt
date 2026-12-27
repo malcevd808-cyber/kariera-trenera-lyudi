@@ -1,0 +1,29 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[1 с] npm
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+⚡ Done in 156ms
+trx.js из архива совпал с собранным заново
+61M	game
+
+  game/src/trx.js  1018.8kb
+
+⚡ Done in 126ms
+[4 с] lib3
+-rw-r--r-- 1 runner runner 1043215 Dec 27 14:01 game/src/trx.js
+
+[4 с] web
+[7 с] pip
+OK     меню доски, планшет
+    планшет {'tri': 192, 'men': 12, 'M': {'room': 44.9, 'inst': 53.900000000000006, 'man:body': 59, 'man:head': 33.5}}
+    вызовов и треугольников [39, 135213]
+ОШИБКИ полёт к доске, планшет
+    треугольников 297 тыс.
+OK     меню доски, телефон
+    телефон {'tri': 168, 'men': 9, 'M': {'room': 44.099999999999994, 'inst': 53.1, 'man:body': 44, 'man:head': 26.9}}
+    вызовов и треугольников [37, 121353]
+OK     полёт к доске, телефон
+[143 с] тест taktika3 код 1
+code 1
