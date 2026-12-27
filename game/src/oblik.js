@@ -460,11 +460,7 @@ const OB = {
   // модель в сцену Press, Pitch или Pole3
   async put(S, o, q) {
     // в матче и в тоннеле людей много: волосы полосами, а не отдельными волосками
-    if (
-      (TRX.Pole3 && S instanceof TRX.Pole3) ||
-      (TRX.Tunnel && S instanceof TRX.Tunnel) ||
-      OBTK(S)
-    )
+    if ((TRX.Pole3 && S instanceof TRX.Pole3) || (TRX.Tunnel && S instanceof TRX.Tunnel) || OBTK(S))
       q.low = 1;
     // над доской люди видны издалека
     if (OBTK(S)) q.hq = -2;
@@ -1010,7 +1006,9 @@ const OBH = {
       nm = z === 'b' ? o.nm || '' : '',
       ge = z === 's' ? null : obGear(b, { cap: 0 }),
       kit = {
-        key: [n, k.c, k.d, k.p, k.sg || k.sh, c.ab, obCrest(c), b.sk, no, nm, ge && JSON.stringify(ge)].join('|'),
+        key: [n, k.c, k.d, k.p, k.sg || k.sh, c.ab, obCrest(c), b.sk, no, nm, ge && JSON.stringify(ge)].join(
+          '|'
+        ),
         cv: () => {
           const q = obSheet(b.sk, k, { no, nm, z: n, ge: ge || undefined });
           if (c.ab) drawBadge(q.getContext('2d'), c, 568, 615, 44);
@@ -1019,7 +1017,15 @@ const OBH = {
       },
       [w, h] = OBZ3[z],
       q = z === 's' ? 1.25 : SET.sp && SET.sp.hq === 0 ? 1 : 1.3,
-      f = await S.bust(K, b, kit, { ...BUV[z], z: z === 's' ? 512 : 1024 }, Math.round(w * q), Math.round(h * q), z === 'b');
+      f = await S.bust(
+        K,
+        b,
+        kit,
+        { ...BUV[z], z: z === 's' ? 512 : 1024 },
+        Math.round(w * q),
+        Math.round(h * q),
+        z === 'b'
+      );
     if (this.S !== S) return 0;
     const cv = document.createElement('canvas');
     cv.width = w;
@@ -1364,10 +1370,8 @@ async function obBust(p, z, o = {}) {
     f = g && g.load;
   if (f)
     g.load = async function () {
-      if (OBH.use()) 
-        await Promise.all(
-          this.e.top3.map(r => OBH.need(gaP(r), 'm', 9000, C(r.ci), { gk: r.ps === 'GK' }))
-        );
+      if (OBH.use())
+        await Promise.all(this.e.top3.map(r => OBH.need(gaP(r), 'm', 9000, C(r.ci), { gk: r.ps === 'GK' })));
       return f.call(this);
     };
   // карточка покупки готовится, пока идёт сцена подписания: голову рисуем до сцены, потом видеокарта занята

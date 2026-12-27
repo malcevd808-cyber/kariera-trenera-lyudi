@@ -152,7 +152,14 @@ export function telo(me, H, bl, q, top, lo, ft = 0) {
           const h = Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]);
           if (h > e * 0.16) p = c.map((z, i) => z + ((p[i] - z) * e * 0.16) / h);
         }
-        r = add(a, b, p, no.map(z => z / l), W === undefined ? -1 : W, O === undefined ? -1 : O);
+        r = add(
+          a,
+          b,
+          p,
+          no.map(z => z / l),
+          W === undefined ? -1 : W,
+          O === undefined ? -1 : O
+        );
         M.set(k, r);
         if (W === undefined) MW.set(kw, r);
         if (O === undefined) MO.set(ko, r);
@@ -367,10 +374,14 @@ export function telo(me, H, bl, q, top, lo, ft = 0) {
     si = new Uint8Array(n * 4),
     sw = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) {
-    v.fromArray(O, i * 3).applyMatrix4(CI).toArray(O, i * 3);
+    v.fromArray(O, i * 3)
+      .applyMatrix4(CI)
+      .toArray(O, i * 3);
     v.fromArray(Q, o[i] * 3);
     if (!v.lengthSq()) v.set(0, 1, 0);
-    v.applyMatrix3(RI).normalize().toArray(NN, i * 3);
+    v.applyMatrix3(RI)
+      .normalize()
+      .toArray(NN, i * 3);
     for (let z = 0; z < 4; z++) {
       si[i * 4 + z] = S[i * 8 + z * 2];
       sw[i * 4 + z] = S[i * 8 + z * 2 + 1];

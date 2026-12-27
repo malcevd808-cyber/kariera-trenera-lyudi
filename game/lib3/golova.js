@@ -526,10 +526,13 @@ void RE_Direct_Skin(const in IncidentLight L,const in vec3 P,const in vec3 N,con
 #undef RE_Direct
 #define RE_Direct RE_Direct_Skin`
       )
-      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
 gNs=gN;gNc=normal;
 {vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ex=dFdx(gE),ey=dFdy(gE);float dd=ex.x*ey.y-ex.y*ey.x;
-if(gEye>.5&&abs(dd)>1e-12){vec3 A=(px*ey.y-py*ex.y)/dd,B=(py*ex.x-px*ey.x)/dd;float q=smoothstep(.34,.16,length(gE))*1.7;gNc=normalize(normal+(normalize(A)*gE.x+normalize(B)*gE.y)*q);}}`)
+if(gEye>.5&&abs(dd)>1e-12){vec3 A=(px*ey.y-py*ex.y)/dd,B=(py*ex.x-px*ey.x)/dd;float q=smoothstep(.34,.16,length(gE))*1.7;gNc=normalize(normal+(normalize(A)*gE.x+normalize(B)*gE.y)*q);}}`
+      )
       .replace(
         '#include <aomap_fragment>',
         `reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),vec3(.22,.08,.05));reflectedLight.indirectSpecular*=gAO*gAO*(gEye>.5?1.:mix(1.,.4,gHair));reflectedLight.directDiffuse*=mix(vec3(.46,.38,.35),vec3(1.),smoothstep(.05,.78,gAO));reflectedLight.directSpecular*=smoothstep(.05,.55,gAO);

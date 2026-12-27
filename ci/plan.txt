@@ -1,25 +1,2 @@
-fmt
-zip3-apk
-zip3-test-imena
-zip3-test-oblik+tablica+foto+vneshnost+sceny+zapas
-zip3-test-oblik+portrety
-zip3-test-faces
-zip3-test-forma
-zip3-test-styk
-zip3-test-taktika3
-zip3-test-scenes+award
-zip3-test-scenes+press
-zip3-test-scenes+sign
-zip3-test-scenes+tunnel
-zip3-test-scenes+office
-zip3-test-gala
-zip3-test-screens
-zip3-test-clicks
-zip3-test-kabinet
-zip3-test-skorost
-zip3-test-pole3+dop
-zip3-test-pole3+igra
-zip3-test-pole3+pamyat
-zip3-test-pole3+zapas
-zip3-test-pole3+schet1
-# 1798385197
+zip3-apkb
+# 1798385748

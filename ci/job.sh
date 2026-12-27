@@ -25,6 +25,7 @@ npm run web 2>&1 | tail -1; t web
 case $P in
   apk) # неподписанный APK и проба на эмуляторе Android 13
     bash ci/apk/sborka.sh $O || exit 1; t apk; bash ci/apk/emul.sh $O/../proba-test.apk $O; c=$?; t "эмулятор код $c"; exit $c ;;
+  apkb) bash ci/apk/sborka.sh $O; exit $? ;;
   test-*)
     # кубков в присланном архиве нет, проверке gala нужен любой файл с этим именем: только на сервере, в игру не попадает
     for s in '' _m _s; do [ -f game/img/tr/GOLD$s.webp ] || cp "$(ls game/img/tr/*.webp | head -1)" game/img/tr/GOLD$s.webp; done

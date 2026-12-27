@@ -810,10 +810,7 @@ export function hair(K, ob, P, N, q = 1) {
     const B = st.B,
       R = rootsOf(K, 'br', P, N, q < 0 ? 500 : 0),
       l0 = [0, 0, 0.8, 0.9, 0.6, 1.5, 0, 5.6][ob.bd],
-      cnt = Math.min(
-        R.length,
-        Math.round([0, 0, 900, 900, 0, 1700, 0, 2200][ob.bd] * Math.min(1, Q * 1.05))
-      );
+      cnt = Math.min(R.length, Math.round([0, 0, 900, 900, 0, 1700, 0, 2200][ob.bd] * Math.min(1, Q * 1.05)));
     for (let i = 0; i < cnt; i++) {
       const r = R[i],
         a = r.e > 0.3 ? 0 : beardAt(B, r.th, r.ph);
