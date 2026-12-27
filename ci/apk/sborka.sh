@@ -2,7 +2,7 @@
 # bash ci/apk/sborka.sh <папка итога>: из game/dist делает APK. Настоящего ключа тут нет: выходит неподписанный APK,
 # а для пробы на эмуляторе второй, с одноразовым ключом
 set -eu
-O=$1; D=$(cd "$(dirname "$0")" && pwd); BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); PL=$(ls -d "$ANDROID_HOME"/platforms/android-3[0-9]* | sort -V | tail -1); B=$(mktemp -d)
+O=$1; D=$(cd "$(dirname "$0")" && pwd); BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); PL=$(ls -d "$ANDROID_HOME"/platforms/android-3[3-7] | sort -V | tail -1); B=$(mktemp -d)
 echo "инструменты $BT, платформа $PL"
 mkdir -p $B/a $B/c $B/d; cp -r game/dist $B/a/www
 javac -nowarn --release 8 -cp "$PL/android.jar" -d $B/c $(find $D/src -name '*.java') 2>&1 | grep -v '^warning\|^Note' || true
