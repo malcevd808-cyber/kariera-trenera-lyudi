@@ -296,9 +296,9 @@ export class Golovy {
       if (t <= 0) continue;
       const a = ss(0, 0.45, t),
         b = ss(0.45, 1, t);
-      o[i] *= 1 + 0.05 * a + 0.13 * b;
-      o[i + 2] *= 1 + 0.07 * b;
-      if (t > 0.45) o[i + 1] -= (t - 0.45) * 11 * 0.14;
+      o[i] *= 1 + 0.045 * a + 0.05 * b;
+      o[i + 2] *= 1 + 0.02 * b;
+      if (t > 0.45) o[i + 1] -= (t - 0.45) * 11 * 0.1;
     }
     return o;
   }
@@ -565,7 +565,7 @@ export function skinSet(m, ob, st, gz) {
   const br = ob.f?.br || 0;
   U.uBt.value = (ob.seed || 0) % 6;
   // место бровей: начало и длина по θ, высота и толщина по φ; w непрозрачность
-  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.092, (ob.fem ? 0.15 : 0.205) * (1 + br * 0.16));
+  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.066, (ob.fem ? 0.15 : 0.205) * (1 + br * 0.16));
   U.uFade.value.set(st.fd ?? 1, st.f0 ?? 0, st.f1 ?? 0.1, (ob.fem ? 0.68 : 0.86) + br * 0.22);
   U.uFk.value = ob.fk || 0;
   U.uBs.value = (ob.bs ?? 0.4) * (1 - dark * 0.5);

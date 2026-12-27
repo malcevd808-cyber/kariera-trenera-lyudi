@@ -177,12 +177,12 @@ export class Kit {
     return p;
   }
   // тело спортсмена нужного сложения. q: 0 матч, 1 сцены, 2 портрет
-  build(me, b, q = 1) {
+  build(me, b, q = 1, top = 0) {
     if (!me) return;
-    const k = b + '|' + q,
+    const k = [b, q, top].join('|'),
       B = (this.bod = this.bod || new Map());
     let g = B.get(k);
-    if (!g) B.set(k, (g = telo(me, this.G.H, b, q)));
+    if (!g) B.set(k, (g = telo(me, this.G.H, b, q, top)));
     this.cloth(me);
     // у каждого человека своя обёртка: при уходе со сцены её освобождают, а данные остаются
     me.geometry = g.clone();
@@ -576,7 +576,7 @@ export class Kit {
         bx = (t - 0.085) / 0.6,
         by =
           0.5 -
-          (p + (ob.fem ? 0.07 : 0.092) - (t - 0.36) * tl) / bh -
+          (p + (ob.fem ? 0.07 : 0.066) - (t - 0.36) * tl) / bh -
           (ob.fem ? 0 : 0.11) * (1 - 5.16 * (bx - 0.56) * (bx - 0.56)),
         dh = (p - at(st.L, t)) * RAD + (n - 0.5) * 0.5,
         fd = ss(0.55, 0.85, t);
@@ -680,7 +680,7 @@ export class Kit {
         strandSet(s.material, ob);
         s.material.userData.U.uWet.value = o.wet || 0;
         s.name = 'strand';
-        s.renderOrder = -1;
+        s.renderOrder = 1;
         s.frustumCulled = false;
         m.bone.Bip01_Head.add(s);
         (m.st = m.st || []).push(s);
@@ -846,7 +846,7 @@ export class Studio extends Press {
           strandMat(await G.tex(this, 'pr'), await G.tex(this, 'vs'))
         );
         s.name = 'strand';
-        s.renderOrder = -1;
+        s.renderOrder = 1;
         s.frustumCulled = false;
         s.castShadow = s.receiveShadow = true;
         s.customDepthMaterial = new T.MeshDepthMaterial({
@@ -868,7 +868,7 @@ export class Studio extends Press {
         // тело общее: сложение меняет сетку, форма приходит готовым листом
         const b = m.ms.find(x => x.material.name === 'body');
         b.receiveShadow = true;
-        return { m, me, x, s, b, bg: [b.geometry], kt: new Map(), M: [x.material, skinMat({ pores: 1 })] };
+        return { m, me, x, s, b, bg: { 0: b.geometry }, kt: new Map(), M: [x.material, skinMat({ pores: 1 })] };
       })();
     const { m, me, x, s, M, b } = await this.rig;
     b.visible = false;
@@ -895,12 +895,17 @@ export class Studio extends Press {
       R = await this.rig,
       { b, bg, kt } = R,
       bl = ob.bl || 0;
-    if (!bg[bl + 3]) {
+    // в маленьком портрете видны только плечи, сетка там реже
+    const top = V.w > 0.7 ? 0 : 1,
+      q = V.z > 512 ? 2 : 1,
+      gk = [bl, q, top].join('|');
+    if (!bg[gk]) {
       b.geometry = bg[0];
-      K.build(b, bl, 2);
-      bg[bl + 3] = b.geometry;
+      K.build(b, bl, q, top);
+      bg[gk] = b.geometry;
     }
-    b.geometry = bg[bl + 3];
+    b.geometry = bg[gk];
+    b.userData.tk.uFo.value = q > 1 ? 1 : 0.7;
     let t = kt.get(kit.key);
     if (!t) {
       kt.set(kit.key, (t = this.cvt(kit.cv())));

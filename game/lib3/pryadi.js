@@ -1061,10 +1061,10 @@ export function strandMat(tex, vs) {
     uSp: { value: 1 },
     tV: { value: vs },
   });
-  // край волоска прозрачен, но сквозь бороду и причёску не должен просвечивать фон страницы
+  // край волоска прозрачен, но сквозь бороду и причёску не должен просвечивать фон страницы: волосы ложатся после кожи
   m.blending = T.CustomBlending;
-  m.blendSrc = T.OneFactor;
-  m.blendDst = T.ZeroFactor;
+  m.blendSrc = T.SrcAlphaFactor;
+  m.blendDst = T.OneMinusSrcAlphaFactor;
   m.blendSrcAlpha = T.OneFactor;
   m.blendDstAlpha = T.OneMinusSrcAlphaFactor;
   m.onBeforeCompile = q => {

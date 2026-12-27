@@ -30,8 +30,8 @@ const joint = (me, C, n) => {
     M = new T.Matrix4().multiplyMatrices(me.skeleton.boneInverses[j], me.bindMatrix).invert();
   return new T.Vector3().setFromMatrixPosition(M.premultiply(C));
 };
-// bl сложение -2…3, q густота: 0 матч, 1 сцены, 2 портрет
-export function telo(me, H, bl, q) {
+// bl сложение -2…3, q густота: 0 матч, 1 сцены, 2 портрет, top: только выше пояса
+export function telo(me, H, bl, q, top) {
   const g = me.geometry,
     C = canon(me, H),
     n0 = g.attributes.position.count,
@@ -184,6 +184,12 @@ export function telo(me, H, bl, q) {
     }
     I = J;
   };
+  if (top) {
+    const J = [];
+    for (let i = 0; i < I.length; i += 3)
+      if (Math.max(P[I[i] * 3 + 1], P[I[i + 1] * 3 + 1], P[I[i + 2] * 3 + 1]) > 118) J.push(I[i], I[i + 1], I[i + 2]);
+    I = J;
+  }
   if (q > 1) {
     split(3.4);
     split(2.2);
