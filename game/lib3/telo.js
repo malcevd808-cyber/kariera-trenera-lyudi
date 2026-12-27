@@ -32,8 +32,8 @@ const PARTS = [/^[LR]_(Upper|Fore)/, /^[LR]_(Hand|Finger)/, /^[LR]_(Thigh|Calf)/
     return new T.Vector3().setFromMatrixPosition(M.premultiply(C));
   };
 // bl сложение -2…3, q густота: -1 как была, 0 матч, 1 сцены, 2 портрет, top: только выше пояса
-// lo: низкие гетры, резинки под коленом нет
-export function telo(me, H, bl, q, top, lo) {
+// lo: низкие гетры, резинки под коленом нет. ft: форма на размер больше, 0…2
+export function telo(me, H, bl, q, top, lo, ft = 0) {
   const g = me.geometry,
     C = canon(me, H),
     n0 = g.attributes.position.count,
@@ -270,7 +270,7 @@ export function telo(me, H, bl, q, top, lo) {
         k = 0.085 * bl * ss(-0.15, 0.25, a[0]);
         k += 0.1 * gs(a[0], 0.16, 0.2) * ss(-0.35, 0.8, out); // дельта
         k += c ? 0 : 0.07 * gs(a[0], 0.62, 0.22);
-        if (c) k += (0.2 * ss(0.3, 0.72, a[0]) + 0.05) * (r < 8 ? 1 : 8 / r); // рукав свободный
+        if (c) k += ((0.2 + 0.09 * ft) * ss(0.3, 0.72, a[0]) + 0.05) * (r < 8 ? 1 : 8 / r); // рукав свободный
       } else {
         k = 0.055 * bl * (1 - 0.5 * ss(0.5, 1, b[0]));
         k += 0.15 * gs(b[0], 0.2, 0.17) - 0.03 * ss(0.75, 1, b[0]);
@@ -289,7 +289,7 @@ export function telo(me, H, bl, q, top, lo) {
       let k;
       if (up) {
         k = 0.055 * bl * ss(0, 0.2, a[0]);
-        if (c) k += 0.13 * ss(0.25, 0.72, a[0]) + 0.02;
+        if (c) k += (0.13 + 0.09 * ft) * ss(0.25, 0.72, a[0]) + 0.02;
         else k += 0.08 * gs(a[0], 0.6, 0.2) - 0.02 * gs(a[0], 0.95, 0.08);
       } else {
         k = 0.05 * bl * (1 - ss(0.6, 0.95, b[0]));
@@ -320,7 +320,10 @@ export function telo(me, H, bl, q, top, lo) {
         const h = ss(109, 95.5, y);
         kx2 += 0.1 * h + 0.03 * gs(y, 112, 8);
         kz += 0.15 * h + 0.03 * gs(y, 111, 8);
-        dy -= 6.5 * h * wt;
+        const w = ft * ss(141, 113, y);
+        kx2 += 0.055 * w;
+        kz += 0.075 * w;
+        dy -= (6.5 + 1.6 * ft) * h * wt;
       }
       if (c === 3) kz += 0.03;
       dx += x * kx2 * wt;

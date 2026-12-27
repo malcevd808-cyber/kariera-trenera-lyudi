@@ -136,7 +136,7 @@ function stance(m, ob, U, back) {
   // взгляд на уровне камеры, голова чуть набок
   const p = Math.asin(clamp(face().y, -1, 1)),
     X = new V3(E3.z, 0, -E3.x);
-  turn(h, X, p - (-0.05 + 0.03 * r(5)));
+  turn(h, X, p - (-0.05 + 0.03 * r(5) + 0.035 * (ob.os || 0)));
   turn(h, face().clone(), r(6) * 0.075);
   h.getWorldPosition(E1);
   m.g.position.x = -E1.x + sd * 0.012;
@@ -177,12 +177,12 @@ export class Kit {
     return p;
   }
   // тело спортсмена нужного сложения. q: 0 матч, 1 сцены, 2 портрет
-  build(me, b, q = 1, top = 0, lo = 0) {
+  build(me, b, q = 1, top = 0, lo = 0, ft = 0) {
     if (!me) return;
-    const k = [b, q, top, lo].join('|'),
+    const k = [b, q, top, lo, ft].join('|'),
       B = (this.bod = this.bod || new Map());
     let g = B.get(k);
-    if (!g) B.set(k, (g = telo(me, this.G.H, b, q, top, lo)));
+    if (!g) B.set(k, (g = telo(me, this.G.H, b, q, top, lo, ft)));
     this.cloth(me);
     me.userData.tk.uLo.value = lo;
     // у каждого человека своя обёртка: при уходе со сцены её освобождают, а данные остаются
@@ -733,7 +733,8 @@ export class Kit {
       // дальние люди тоннеля и доски тоже на простой сетке
       o.hq === -2 ? -1 : low || (o.low && o.sm) ? 0 : 1,
       0,
-      kit && kit.lo ? 1 : 0
+      kit && kit.lo ? 1 : 0,
+      ob.ft
     );
     await K.fit(S, m, ob, { low, mid: o.low && !low, q: o.hq, sweat: o.sweat });
     if (!o.low) for (const x of m.ms) x.castShadow = x.receiveShadow = true;
@@ -915,10 +916,10 @@ export class Studio extends Press {
     const top = V.w > 0.7 ? 0 : 1,
       q = V.z > 512 ? 2 : 1,
       lo = !top && t.image.lo ? 1 : 0,
-      gk = [bl, q, top, lo].join('|');
+      gk = [bl, q, top, lo, ob.ft || 0].join('|');
     if (!bg[gk]) {
       b.geometry = bg[0];
-      K.build(b, bl, q, top, lo);
+      K.build(b, bl, q, top, lo, ob.ft);
       bg[gk] = b.geometry;
     }
     b.geometry = bg[gk];
