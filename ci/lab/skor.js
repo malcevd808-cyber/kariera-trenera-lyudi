@@ -29,3 +29,10 @@ rig.x.visible = false; T('без головы', F); rig.x.visible = true;
 S.r.shadowMap.enabled = false; rig.x.material.needsUpdate = rig.s.material.needsUpdate = true; T('без теней', F);
 S.r.shadowMap.enabled = true; rig.x.material.needsUpdate = rig.s.material.needsUpdate = true; T('с тенями', F);
 S.key.shadow.autoUpdate = false; T('тень не обновляется', F);
+
+const env = S.s.environment, I = env && S.s.environmentIntensity;
+S.s.environment = null; rig.x.material.needsUpdate = rig.s.material.needsUpdate = true; T('без отражений', F);
+S.s.environment = env; rig.x.material.needsUpdate = rig.s.material.needsUpdate = true; T('обычный', F);
+rig.s.material.alphaToCoverage = false; rig.s.material.needsUpdate = true; T('без сглаживания прядей', F);
+rig.s.material.alphaToCoverage = true; rig.s.material.needsUpdate = true;
+rig.x.visible = false; const D0 = rig.s.geometry.index.count; T('только волосы', F); rig.s.geometry.setDrawRange(0, D0 / 2); T('половина волос', F);

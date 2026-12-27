@@ -870,6 +870,9 @@ export function strandGeo(K, o) {
   g.setAttribute('aT', new T.BufferAttribute(K.bone(new Float32Array(o.t), 1), 3));
   g.setAttribute('aS', new T.BufferAttribute(new Float32Array(o.c), 3));
   g.setAttribute('uv', new T.BufferAttribute(new Float32Array(o.u), 2));
+  // верхние пряди рисуются первыми: закрытое ими видеокарта пропускает
+  for (let a = 0, b = o.i.length - 3; a < b; a += 3, b -= 3)
+    for (let k = 0; k < 3; k++) [o.i[a + k], o.i[b + k]] = [o.i[b + k], o.i[a + k]];
   g.setIndex(n > 65535 ? new T.BufferAttribute(new Uint32Array(o.i), 1) : new T.BufferAttribute(new Uint16Array(o.i), 1));
   return g;
 }

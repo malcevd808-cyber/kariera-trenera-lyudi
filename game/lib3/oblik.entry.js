@@ -608,6 +608,7 @@ export class Kit {
         strandSet(s.material, ob);
         s.material.userData.U.uWet.value = o.wet || 0;
         s.name = 'strand';
+        s.renderOrder = -1;
         s.frustumCulled = false;
         m.bone.Bip01_Head.add(s);
         (m.st = m.st || []).push(s);
@@ -762,6 +763,7 @@ export class Studio extends Press {
         me.parent.add(x);
         const s = new T.Mesh(new T.BufferGeometry(), strandMat(await G.tex(this, 'pr'), await G.tex(this, 'vs')));
         s.name = 'strand';
+        s.renderOrder = -1;
         s.frustumCulled = false;
         s.castShadow = s.receiveShadow = true;
         s.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: s.material.map, alphaTest: 0.4, side: T.DoubleSide });
