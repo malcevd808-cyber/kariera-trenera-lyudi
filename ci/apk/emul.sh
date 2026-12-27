@@ -10,8 +10,8 @@ $SM/sdkmanager emulator platform-tools "$I" </dev/null 2>&1 | grep -v '^\[' | ta
 echo no | $SM/avdmanager create avd -f -n t -k "$I" >/dev/null 2>&1; C=${ANDROID_AVD_HOME:-$HOME/.android/avd}/t.avd/config.ini; [ -f "$C" ] || C=$(find / -path '*t.avd/config.ini' 2>/dev/null | head -1)
 printf 'hw.lcd.width=800\nhw.lcd.height=1280\nhw.lcd.density=160\nhw.ramSize=4096\nhw.gpu.enabled=yes\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n' >> "$C"
 emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 4 -memory 4096 >/tmp/emu.txt 2>&1 &
-timeout 420 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done; echo "Android $(adb shell getprop ro.build.version.release)"
+timeout 420 adb wait-for-device; for i in $(seq 75); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done; echo "Android $(adb shell getprop ro.build.version.release)"
 adb shell settings put global window_animation_scale 0; adb shell settings put secure immersive_mode_confirmations confirmed
-for i in 1 2 3; do adb install -r "$A" && break; sleep 10; done
-node "$D/igra.mjs" "$O"; c=$?
+for i in 1 2 3; do timeout 180 adb install -r "$A" && break; sleep 10; done
+timeout 780 node "$D/igra.mjs" "$O"; c=$?; [ $c = 124 ] && { echo "проба не уложилась в 13 минут"; adb exec-out screencap -p > $O/9-konec.png; }
 adb logcat -d -b crash | tail -30 > $O/crash.txt; adb logcat -d | grep -i 'chromium\|kariera' | tail -150 > $O/logcat.txt; tail -5 /tmp/emu.txt; adb emu kill >/dev/null 2>&1; exit $c

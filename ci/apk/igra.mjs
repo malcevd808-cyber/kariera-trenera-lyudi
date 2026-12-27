@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 const O = process.argv[2], PK = 'kariera.trenera.proba', W = ms => new Promise(r => setTimeout(r, ms)), sh = c => execSync('adb ' + c, { maxBuffer: 1 << 26 });
 let bad = 0;
-const need = (ok, t) => { console.log(ok ? 'есть   ' : 'НЕТ    ', t); if (!ok) bad = 1; };
+const T0 = Date.now(), need = (ok, t) => { console.log(ok ? 'есть   ' : 'НЕТ    ', Math.round((Date.now() - T0) / 1000) + ' с', t); if (!ok) bad = 1; };
 const shot = n => fs.writeFileSync(`${O}/${n}.png`, sh('exec-out screencap -p'));
 async function open() {
   sh(`shell am start -W -n ${PK}/.Main`);
@@ -27,7 +27,7 @@ async function link(u) {
     if (M.has(d.id)) { M.get(d.id)(d); M.delete(d.id); }
     if (d.method === 'Runtime.exceptionThrown') err.push(JSON.stringify(d.params.exceptionDetails).slice(0, 300));
   };
-  const go = (method, params = {}) => new Promise(r => { M.set(++id, r); s.send(JSON.stringify({ id, method, params })); });
+  const go = (method, params = {}) => new Promise((r, j) => { const n = ++id, t = setTimeout(() => j(new Error('нет ответа 90 с: ' + (params.expression || method).slice(0, 80))), 90000); M.set(n, d => { clearTimeout(t); r(d); }); s.send(JSON.stringify({ id, method, params })); });
   await go('Runtime.enable');
   const ev = async x => { const r = await go('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result.result.value; };
   const until = async (x, n = 90) => { for (let i = 0; i < n; i++) { if (await ev(`!!(${x})`)) return true; await W(1000); } return false; };
