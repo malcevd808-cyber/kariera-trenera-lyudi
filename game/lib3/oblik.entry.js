@@ -659,6 +659,8 @@ export class Kit {
         x.morphTargetInfluences = Object.keys(D).map(() => 0);
       }
       const h2 = hair(G, ob, P, N, o.q ?? (o.mid ? -1 : 1));
+      // шапка для дальнего плана нужна только матчу
+      if (h2.cap) h2.i.splice(h2.cap[0], h2.cap[1]);
       if (h2.i.length) {
         const s = new T.Mesh(strandGeo(G, h2), strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs')));
         strandSet(s.material, ob);
