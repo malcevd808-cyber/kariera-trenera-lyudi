@@ -1,0 +1,34 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[1 с] npm
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+⚡ Done in 75ms
+game/src/trx.js /tmp/trx0.js differ: byte 11, line 1
+61M	game
+
+  game/src/trx.js  1.0mb ⚠️
+
+⚡ Done in 74ms
+[3 с] lib3
+-rw-r--r-- 1 runner runner 1061119 Dec 27 15:27 game/src/trx.js
+
+[3 с] web
+[6 с] pip
+       да  выключатель m3: плоский вид
+       да  выключатель p3: плоский вид
+       да  ошибка при рисовании: дальше плоский вид
+       да  ошибка в движении: дальше плоский вид
+       да  видеокарта отключилась: дальше плоский вид
+       да  не загрузился файл движений: плоский вид
+       да  60 мс на кадр: картинка уменьшалась [1, 0.75, 0.5625], через 5.5 с плоский вид
+       да  после переключения матч идёт дальше
+       да  ровно 30 мс на кадр при любом размере: 3D остаётся и картинка чёткая (1280×800)
+       да  слабая видеокарта: картинка уменьшена до 969×606, кадр 25 мс
+       да  obMan вызывается для каждого, при его ошибке берутся обычные головы
+       да  2560×1600: рисуется [1600, 1000]
+       да  телефон 780×360: 3D
+OK     3D-матч: запас
+[161 с] тест pole3+zapas код 0
+code 0
