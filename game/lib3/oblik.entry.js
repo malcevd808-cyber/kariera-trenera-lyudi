@@ -162,7 +162,7 @@ export class Kit {
   async wear(S, m, ob, st, big, gz) {
     const { G } = this,
       k = skinOf(G, ob),
-      [a, n, M, Z, P, B, I] = await Promise.all([
+      [a, n, M, Z, P, B, I, V] = await Promise.all([
         G.tex(S, 'k_' + k),
         big ? G.tex(S, 'r_' + NM[k]) : null,
         G.tex(S, 'm'),
@@ -170,6 +170,7 @@ export class Kit {
         big ? G.tex(S, 'por', 1) : null,
         G.tex(S, 'br'),
         G.tex(S, 'glaz'),
+        G.tex(S, 'vs'),
       ]),
       U = m.userData.U;
     m.map = a;
@@ -182,6 +183,7 @@ export class Kit {
     U.tP.value = P;
     U.tB.value = B;
     U.tG.value = I;
+    U.tV.value = V;
     skinSet(m, ob, st, gz);
     return m;
   }
@@ -346,7 +348,7 @@ export class Kit {
     if (this.ch && this.ch.z === z) return this.ch;
     const { G } = this,
       { A, uv, c } = G,
-      o = { z, t: new Float32Array(z * z), p: new Float32Array(z * z), k: new Uint8Array(z * z).fill(9) },
+      o = { z, t: new Float32Array(z * z), p: new Float32Array(z * z), k: new Uint8Array(z * z).fill(9), e: new Float32Array(z * z) },
       ix = A.ix;
     for (let e = 0; e < ix.length; e += 3) {
       const [a, b, d] = [ix[e], ix[e + 1], ix[e + 2]],
@@ -373,6 +375,7 @@ export class Kit {
           o.t[q] = c[a * 3] * u + c[b * 3] * v + c[d * 3] * w;
           o.p[q] = c[a * 3 + 1] * u + c[b * 3 + 1] * v + c[d * 3 + 1] * w;
           o.k[q] = c[a * 3 + 2];
+          if (!o.k[q]) o.e[q] = c[a * 3 + 2] * u + c[b * 3 + 2] * v + c[d * 3 + 2] * w;
         }
     }
     return (this.ch = o);
@@ -399,7 +402,7 @@ export class Kit {
       ir = rgb(EYE[ob.ec ?? 0]),
       dark = ob.sk > 6,
       red = dark ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75],
-      lip = dark ? [0.84, 0.64, 0.64] : [0.93, 0.84, 0.84],
+      lip = dark ? [0.84, 0.7, 0.7] : [0.88, 0.9, 0.9],
       bt = (ob.seed || 0) % 6,
       bh = 0.27 * (1 + (ob.f?.br || 0) * 0.16),
       tl = (((ob.seed || 0) >> 3) % 9 - 4) * 0.012,
@@ -439,8 +442,9 @@ export class Kit {
         fd = ss(0.55, 0.85, t);
       let w = 0;
       if (bx > 0 && bx < 1 && by > 0 && by < 1) w = B[((((bt + by) * 128) | 0) * 512 + ((bx * 512) | 0)) * 4] / 255;
-      const ha = ss(-0.35, 0.75, dh) * st.a * (1 - fd + fd * (st.fd + (1 - st.fd) * ss(st.f0, st.f1, p))) * (0.72 + 0.4 * n),
-        ba = st.B ? beardAt(st.B, t, p) * (1 - zr) * st.ba * (0.72 + 0.4 * n) : 0;
+      const ea = ss(0.29, 0.2, C.e[i]),
+        ha = ss(-0.35, 0.75, dh) * ea * st.a * (1 - fd + fd * (st.fd + (1 - st.fd) * ss(st.f0, st.f1, p))) * (0.72 + 0.4 * n),
+        ba = st.B ? beardAt(st.B, t, p) * ea * (1 - ss(0.1, 0.6, zr)) * st.ba * (0.72 + 0.4 * n) : 0;
       for (let q = 0; q < 3; q++) {
         let v = ((sk[q] * a[o + q]) / 255 / GREY) * (1 + (red[q] - 1) * zg) * (1 + (lip[q] - 1) * zr);
         v += (bw[q] - v) * Math.min(0.94, w);
@@ -515,7 +519,7 @@ export class Kit {
       }
       const h2 = hair(G, ob, P, N, o.q ?? (o.mid ? 0 : 1));
       if (h2.i.length) {
-        const s = new T.Mesh(strandGeo(G, h2), strandMat(await G.tex(S, 'pr')));
+        const s = new T.Mesh(strandGeo(G, h2), strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs')));
         strandSet(s.material, ob);
         s.material.userData.U.uWet.value = o.wet || 0;
         s.name = 'strand';
@@ -657,14 +661,19 @@ export class Studio extends Press {
         x.frustumCulled = false;
         x.castShadow = x.receiveShadow = true;
         me.parent.add(x);
-        const s = new T.Mesh(new T.BufferGeometry(), strandMat(await G.tex(this, 'pr')));
+        const s = new T.Mesh(new T.BufferGeometry(), strandMat(await G.tex(this, 'pr'), await G.tex(this, 'vs')));
         s.name = 'strand';
         s.frustumCulled = false;
         s.castShadow = s.receiveShadow = true;
         s.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: s.material.map, alphaTest: 0.4, side: T.DoubleSide });
         m.bone.Bip01_Head.add(s);
         // плотность в зелёном канале листа
-        s.customDepthMaterial.onBeforeCompile = q => (q.fragmentShader = q.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a=texture2D(map,vMapUv).g;'));
+        s.customDepthMaterial.onBeforeCompile = q => {
+          q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aS;varying float vk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvk=aS.z;');
+          q.fragmentShader = q.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying float vk;')
+            .replace('#include <map_fragment>', 'if(vk>2.5)discard;diffuseColor.a=texture2D(map,vMapUv).g;');
+        };
         return { m, me, x, s, M: [x.material, skinMat({ pores: 1 })] };
       })();
     const { m, me, x, s, M } = await this.rig;

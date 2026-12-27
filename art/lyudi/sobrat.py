@@ -33,6 +33,9 @@ wt[M[:, 1] > 162] = (1, 0, 0); wt[np.isin(pv, ['eye', 'mouth', 'tong', 'teeth', 
 wt /= wt.sum(1, keepdims=True); put_('w', (wt * 255).round().astype('u1'))
 # ---------- лица ----------
 F = {k: full(cm(face(k)))[0][SRCV] for k in L}
+# рост у лиц разный: глаза ставим на одну высоту, а низ шеи у всех общий, он уходит в ворот
+ye = kind == 1; e0 = M[ye].mean(0); nk0 = np.clip((M[:, 1] - 150) / 7, 0, 1)[:, None]; nk0 = nk0 * nk0 * (3 - 2 * nk0)
+for k in F: d = e0 - F[k][ye].mean(0); d[0] = 0; F[k] = (F[k] + d) * nk0 + M * (1 - nk0)
 F['*'] = M
 P = np.stack(list(F.values())); H['faces'] = list(F); H['skins'] = {k: L[k][6] for k in L}; H['fs'] = 400
 put_('p', ((P - ORG) * 400).round().astype('<i2')); H['org'] = ORG.tolist()
@@ -84,9 +87,13 @@ def roots(k, mask, N, NC):
     X = T3[t, 0] * (1 - a - b_)[:, None] + T3[t, 1] * a[:, None] + T3[t, 2] * b_[:, None]; d = np.full(NC, 1e9); r = [0]
     for _ in range(N - 1): d = np.minimum(d, ((X - X[r[-1]]) ** 2).sum(1)); r.append(int(np.argmax(d)))
     put_(k + '.t', t[r].astype('<u2')); put_(k + '.b', np.stack([a[r], b_[r]], 1).__mul__(255).round().astype('u1')); print(k, 'шаг', round(float(np.sqrt(d.max())), 2), 'см')
-ear = np.clip(np.r_[np.zeros(nv0), np.zeros(len(eyev))], 0, 1)
-for s in 'lr': i, d = target(f'ears/{s}-ear-scale-incr'); ear[i] = np.maximum(ear[i], np.linalg.norm(d, axis=1) / np.linalg.norm(d, axis=1).max())
-inear = ear[SRCV][I].mean(1) > .42
+ear = np.zeros(nv0)
+for s in 'lr':
+    for t in ('wing-incr', 'wing-decr', 'flap-incr', 'flap-decr'): i, d = target(f'ears/{s}-ear-{t}'); q = np.linalg.norm(d, axis=1); ear[i] = np.maximum(ear[i], q / q.max())
+ear = np.r_[ear, np.zeros(len(eyev))][SRCV]; ev = M[ear > .28]
+# близость уха: 1 на раковине, 0 дальше сантиметра. Волосы держатся от него в четырёх миллиметрах
+near = np.clip(1 - np.sqrt(((M[:, None] - ev[None]) ** 2).sum(2)).min(1) / 1., 0, 1) * (kind == 0); put_('e', (near * 255).round().astype('u1'))
+inear = ear[I].mean(1) > .28
 scalp = skin & ~inear & ((cph > -.02) | ((cth > .85) & (cph > -.62)) | ((cth > 1.5) & (cph > -1.12)))
 jaw = skin & ~inear & (cth < 1.75) & (cph < -.18) & (cp[:, 1] > 154.5) & (cph > -1.36)
 roots('sr', scalp, 5200, 26000); roots('br', jaw, 2600, 13000)

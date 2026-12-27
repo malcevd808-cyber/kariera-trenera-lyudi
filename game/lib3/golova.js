@@ -50,17 +50,15 @@ export function hairline(hl = 0, rc = 0, wp = 0, sb = 0) {
     [0.91, -0.24],
     [0.99, -0.36 - sb * 0.12],
     [1.09, -0.44 - sb * 0.22],
-    [1.19, -0.42 - sb * 0.2],
-    [1.27, -0.22],
-    [1.36, -0.03],
-    [1.5, 0.05],
-    [1.68, 0.01],
-    [1.84, -0.18],
-    [1.98, -0.46],
-    [2.12, -0.7],
-    [2.35, -0.86],
-    [2.75, -0.94],
-    [Math.PI, -0.96],
+    [1.2, -0.44 - sb * 0.2],
+    [1.32, -0.4],
+    [1.5, -0.36],
+    [1.72, -0.44],
+    [1.9, -0.62],
+    [2.1, -0.76],
+    [2.35, -0.84],
+    [2.75, -0.885],
+    [Math.PI, -0.9],
   ]);
 }
 // борода 1 щетина, 2 усы, 3 эспаньолка, 4 короткая, 5 густая, 6 редкая щетина, 7 длинная: верх, низ, усы
@@ -70,31 +68,32 @@ export function beardline(bd, k = 0) {
   if (!bd) return null;
   const top = full
       ? [
-          [0, -0.8],
-          [0.05, -0.82],
-          [0.12, -0.845],
-          [0.19, -0.83],
-          [0.255, -0.74],
-          [0.31, -0.67 + c],
-          [0.48, -0.68 + c],
+          [0, -0.765],
+          [0.05, -0.772],
+          [0.12, -0.782],
+          [0.19, -0.79],
+          [0.255, -0.75],
+          [0.31, -0.72 + c],
+          [0.38, -0.7 + c],
+          [0.52, -0.68 + c],
           [0.7, -0.6 + c],
           [0.88, -0.47 + c],
           [1.0, -0.3],
           [1.1, -0.2],
           [1.24, -0.24],
-          [1.3, -0.5],
-          [1.42, -1.1],
+          [1.32, -0.5],
+          [1.44, -1.1],
           [1.6, -1.6],
           [3.2, -1.6],
         ]
       : [
-          [0, -0.835],
-          [0.05, -0.85],
-          [0.12, -0.87],
-          [0.2, -0.86],
-          [0.26, -0.77],
-          [0.3, -0.77],
-          [0.35, -0.95],
+          [0, -0.775],
+          [0.05, -0.785],
+          [0.12, -0.8],
+          [0.2, -0.81],
+          [0.26, -0.76],
+          [0.31, -0.75],
+          [0.35, -0.9],
           [0.4, -1.6],
           [3.2, -1.6],
         ],
@@ -116,13 +115,19 @@ export function beardline(bd, k = 0) {
           [0.36, -0.9],
           [3.2, -0.9],
         ];
-  return { top: bd === 2 ? line([[0, -1.6], [3.2, -1.6]]) : line(top), low: line(low), mu: bd === 2 || bd === 3 || full ? 1 : 0 };
+  return { top: bd === 2 ? line([[0, -1.6], [3.2, -1.6]]) : line(top), low: line(low), mu: 1, jn: bd === 2 ? 0.05 : 0.13 };
 }
+// усы: от носа к углам рта, у бороды сходятся с ней
+const must = (th, ph, jn) => {
+  const q = 1.6 * Math.pow(th, 2.4),
+    e = ss(0.21, 0.3, th);
+  return ss(0.37, 0.31, th) * ss(-0.592 - q, -0.616 - q, ph) * ss(-0.715 - e * jn, -0.695 - e * jn, ph) * (0.6 + 0.4 * ss(0, 0.025, th));
+};
 // сколько бороды в точке: 0–1
 export function beardAt(B, th, ph, w = 1) {
   if (!B) return 0;
   const a = ss(-0.12, 0.42, (at(B.top, th) - ph) * RAD) * ss(-0.2, 1.1, (ph - at(B.low, th)) * RAD),
-    m = B.mu * ss(0.31, 0.25, th) * ss(-0.72, -0.7, ph + 0.06 * ss(0.12, 0.28, th)) * ss(-0.585, -0.61, ph + th * 0.03) * ss(-0.004, 0.02, th);
+    m = B.mu * must(th, ph, B.jn);
   return Math.max(a, m) * w;
 }
 export class Golovy {
@@ -150,7 +155,7 @@ export class Golovy {
     for (let i = 0; i < m; i++) {
       c[i * 3] = A.c[i * 2] / 8000;
       c[i * 3 + 1] = A.c[i * 2 + 1] / 8000;
-      c[i * 3 + 2] = A.k[i];
+      c[i * 3 + 2] = A.k[i] || (A.e[i] / 255) * 0.45; // часть лица, у кожи дробь: близость уха
       uv[i * 2] = A.uv[i * 2] / 65535;
       uv[i * 2 + 1] = A.uv[i * 2 + 1] / 65535;
       const t = A.w[i * 3] + A.w[i * 3 + 1] + A.w[i * 3 + 2];
@@ -301,7 +306,7 @@ export const MORPH = {
 
 // ---------- кожа ----------
 const HEAD_FS = `
-uniform sampler2D tM,tZ,tP,tB,tG;uniform vec3 uTone,uHair,uBrow,uIris,uRed,uLip;uniform vec4 uL[${LN}];uniform vec4 uBr,uFade,uEy;uniform float uHa,uBa,uMu,uFk,uBs,uSeed,uSw,uBt;
+uniform sampler2D tM,tZ,tP,tB,tG,tV;uniform vec3 uTone,uHair,uBrow,uIris,uRed,uLip;uniform vec4 uL[${LN}];uniform vec4 uBr,uFade,uEy;uniform float uHa,uBa,uMu,uFk,uBs,uSeed,uSw,uBt,uJn;
 varying vec3 vC;
 float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
@@ -324,12 +329,15 @@ if(vC.z<.5){
  vec2 b=vec2((th-uBr.x)/uBr.y,.5-(ph-uBr.z-(th-.36)*uEy.w)/uBr.w);
  if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r;col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
  // тень корней волос и щетина
- float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.9,ha=smoothstep(-.35,.75,dh)*uHa*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
- float dt=(L.y-ph)*${RAD.toFixed(1)}+(nz-.5)*.35,dl=(ph-L.z)*${RAD.toFixed(1)}+(nz-.5)*.5,ba=smoothstep(-.14,.5,dt)*smoothstep(-.2,1.1,dl);
- ba=max(ba,uMu*smoothstep(.31,.25,th)*smoothstep(-.72,-.7,ph+.06*smoothstep(.12,.28,th))*smoothstep(-.585,-.61,ph+th*.03))*(1.-zz.r)*uBa;
- float st=.55+.9*nf*nf;
+ float sv=texture2D(tV,vMapUv).r,ea=smoothstep(.29,.20,vC.z);
+ float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.8+(sv-.5)*.9,ha=smoothstep(-.35,.8,dh)*uHa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
+ float dt=(L.y-ph)*${RAD.toFixed(1)}+(nz-.5)*.3+(sv-.5)*.35,dl=(ph-L.z)*${RAD.toFixed(1)}+(nz-.5)*.5,ba=smoothstep(-.12,.42,dt)*smoothstep(-.2,1.1,dl);
+ float mq=1.6*pow(th,2.4),me=smoothstep(.21,.30,th)*uJn;
+ ba=max(ba,uMu*smoothstep(.37,.31,th)*smoothstep(-.592-mq,-.616-mq,ph)*smoothstep(-.715-me,-.695-me,ph)*(.6+.4*smoothstep(0.,.025,th)))*(1.-smoothstep(.1,.6,zz.r))*uBa*ea;
  gHair=max(ha,ba);
- col=mix(col,uHair*(.75+.4*nf),clamp(ha*st,0.,.96));col=mix(col,uBrow*(.8+.4*nf),clamp(ba*st,0.,.93));
+ // волоски: рисунок роста режется порогом, при редких волосах остаётся ровная тень
+ float ch=mix(ha,smoothstep(.96-ha*1.15,1.2-ha*1.15,sv)*min(1.,.45+.62*ha),smoothstep(.32,.6,ha)),cb=mix(ba,smoothstep(.96-ba*1.1,1.2-ba*1.1,sv)*min(1.,.42+.62*ba),smoothstep(.0,.25,ba));
+ col=mix(col,uHair*(.72+.5*sv),clamp(ch,0.,.97));col=mix(col,uBrow*(.74+.46*sv),clamp(cb,0.,.95));
  gR=mix(gR,.78,gHair*.8);
 }else if(vC.z<1.5){
  // глаз: белок, радужка, зрачок, тень века
@@ -351,6 +359,7 @@ export function skinMat(o) {
     tP: { value: null },
     tB: { value: null },
     tG: { value: null },
+    tV: { value: null },
     uTone: { value: new T.Vector3() },
     uHair: { value: new T.Vector3() },
     uBrow: { value: new T.Vector3() },
@@ -364,6 +373,7 @@ export function skinMat(o) {
     uHa: { value: 0 },
     uBa: { value: 0 },
     uMu: { value: 0 },
+    uJn: { value: 0.13 },
     uFk: { value: 0 },
     uBs: { value: 0 },
     uSeed: { value: 0 },
@@ -436,13 +446,14 @@ export function skinSet(m, ob, st, gz) {
   v(U.uBrow, (ob.bd ? bc.map((x, i) => (x + wc[i]) / 2) : wc).map(x => x * 0.85));
   v(U.uIris, hx(EYE[ob.ec ?? 0]));
   v(U.uRed, dark > 0.5 ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75]);
-  v(U.uLip, dark > 0.5 ? [0.84, 0.64, 0.64] : [0.93, 0.84, 0.84]);
+  v(U.uLip, dark > 0.5 ? [0.84, 0.7, 0.7] : [0.88, 0.9, 0.9]);
   const B = st.B,
     H = st.L;
   for (let i = 0; i < LN; i++) U.uL.value[i].set(H ? H[i] : 3, B ? B.top[i] : -3, B ? B.low[i] : 3, 0);
   U.uHa.value = H ? st.a : 0;
   U.uBa.value = B ? st.ba : 0;
   U.uMu.value = B ? B.mu : 0;
+  U.uJn.value = B ? B.jn : 0.13;
   const br = ob.f?.br || 0;
   U.uBt.value = (ob.seed || 0) % 6;
   // место бровей: начало и длина по θ, высота и толщина по φ; w непрозрачность

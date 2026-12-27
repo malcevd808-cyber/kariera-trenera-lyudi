@@ -257,7 +257,7 @@ export function rootsOf(K, k, P, N, max) {
       B = b[i * 2] / 255,
       C = b[i * 2 + 1] / 255,
       w = [1 - B - C, B, C],
-      o = { x: O[0] - C0[0], y: O[1] - C0[1], z: O[2] - C0[2], nx: 0, ny: 0, nz: 0, th: 0, ph: 0 };
+      o = { x: O[0] - C0[0], y: O[1] - C0[1], z: O[2] - C0[2], nx: 0, ny: 0, nz: 0, th: 0, ph: 0, e: 0 };
     for (let q = 0; q < 3; q++) {
       const v = ix[j + q],
         a = w[q];
@@ -269,6 +269,7 @@ export function rootsOf(K, k, P, N, max) {
       o.nz += N[v * 3 + 2] * a;
       o.th += c[v * 3] * a;
       o.ph += c[v * 3 + 1] * a;
+      o.e += c[v * 3 + 2] * a;
     }
     r[i] = o;
   }
@@ -353,6 +354,7 @@ export function hair(K, ob, P, N, q = 1) {
       return l * gl;
     };
     const inside = (r, j) => {
+      if (r.e > 0.25) return -1; // ухо и полсантиметра вокруг
       const d = (r.ph - at(st.L, r.th)) * RAD;
       return d + (j - 0.5) * 0.7;
     };
@@ -414,7 +416,8 @@ export function hair(K, ob, P, N, q = 1) {
         let l = len(r) * (0.86 + 0.2 * rs() + 0.22 * tuft);
         const f = lerp(S.fd ?? 1, 1, ss(S.f0 ?? 0, S.f1 ?? 0.1, r.ph)),
           sd = ss(0.55, 0.85, r.th);
-        if (sd > 0.5 && f < 0.5 && l < 1) continue;
+        // короче сантиметра растёт ворс (nap), ленты там только мешают
+        if (l < 1.05 || (sd > 0.5 && f < 0.5 && l < 1.4)) continue;
         if (S.thin && rs() > S.thin + (1 - S.thin) * ss(0.7, 0.2, r.ph)) continue;
         // у самого края волосы короче и реже: мягкая неровная линия
         const e = ss(0, 1.2, d);
@@ -580,15 +583,16 @@ export function hair(K, ob, P, N, q = 1) {
       void rowW;
     }
   }
+  if (q >= 0) nap(K, ob, S, st, P, N, o, q);
   // ---------- борода ----------
   if (ob.bd && ob.bd !== 1 && ob.bd !== 6) {
     const B = st.B,
       R = rootsOf(K, 'br', P, N, q < 0 ? 500 : 0),
       l0 = [0, 0, 0.8, 0.9, 0.6, 1.5, 0, 4.2][ob.bd],
-      cnt = Math.min(R.length, Math.round([0, 0, 2600, 2600, 2600, 2600, 0, 2200][ob.bd] * Math.min(1, Q * 1.05)));
+      cnt = Math.min(R.length, Math.round([0, 0, 900, 900, 700, 1700, 0, 2200][ob.bd] * Math.min(1, Q * 1.05)));
     for (let i = 0; i < cnt; i++) {
       const r = R[i],
-        a = beardAt(B, r.th, r.ph);
+        a = r.e > 0.25 ? 0 : beardAt(B, r.th, r.ph);
       if (a < 0.2 + 0.5 * rs()) continue;
       const mu = r.ph > -0.73 && r.th < 0.3,
         ch = ss(0.75, 0.1, r.th),
@@ -634,6 +638,91 @@ export function hair(K, ob, P, N, q = 1) {
   }
   return o;
 }
+// куда растёт короткий волос: та же формула, что в art/lyudi/vors.py, поэтому нити рисунка идут вдоль ворса
+function flow(x, y, z, th, ph) {
+  const top = ss(0.15, 0.75, ph),
+    s = Math.sign(x),
+    a = norm([x * 0.12, -0.55 - 0.5 * (1 - top), (z + 2.2) * 0.088 + 1.2 * top]),
+    b = norm([s * 0.1, -1, 0.3]),
+    m = norm([s * 0.95, -0.6, 0]),
+    wb = ss(-0.12, -0.4, ph) * ss(1.45, 1.2, th),
+    wm = ss(0.36, 0.28, th) * ss(-0.76, -0.7, ph) * ss(-0.5, -0.56, ph) * ss(0, 0.03, th);
+  return [0, 1, 2].map(i => lerp(lerp(a[i], b[i], wb), m[i], wm));
+}
+// ворс: кожа под волосами повторяется слоями, в каждом следующем слое остаются только длинные волоски
+function nap(K, ob, S, st, P, N, o, q) {
+  const { A, H, c, uv, n } = K,
+    O = H.org,
+    lh = S ? { s: 0.5, r: 0.8, c: 0.55, a: 0.8 }[S.k] || 0 : 0,
+    lb = [0, 0.1, 0.5, 0.5, 0.42, 0.75, 0, 0.9][ob.bd || 0],
+    LY = q > 1 ? 7 : q > 0 ? 5 : 4;
+  if (!lh && !lb) return;
+  const W = new Float32Array(n),
+    F = new Float32Array(n),
+    E = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const k = c[i * 3 + 2];
+    if (k > 0.5) continue;
+    const ea = ss(0.29, 0.2, k),
+      th = c[i * 3],
+      ph = c[i * 3 + 1];
+    let a = 0,
+      l = 0;
+    if (lh && ea) {
+      const d = (ph - at(st.L, th)) * RAD,
+        sd = ss(0.55, 0.85, th),
+        f = lerp(1, lerp(st.fd, 1, ss(st.f0, st.f1, ph)), sd),
+        top = ss(0.16, 0.52, ph + 0.08 * Math.cos(th * 2)),
+        L = lerp(lerp(S.sd, S.bk, ss(1.65, 2.25, th)), S.tp, top) * (ob.ln || 1);
+      a = ss(-0.1, 1.3, d) * ea * f;
+      l = Math.min(lh, L * (S.k === 's' ? 1 : 0.6)) * (0.35 + 0.65 * ss(0, 1.6, d)) * (0.4 + 0.6 * f);
+      if (S.thin) a *= lerp(1, S.thin, ss(0.2, 0.75, ph));
+    }
+    const b = lb ? beardAt(st.B, th, ph) * ea : 0;
+    W[i] = Math.max(a, b);
+    if (W[i] < 0.02) continue;
+    F[i] = b / (a + b);
+    E[i] = lerp(l, lb * (0.4 + 0.6 * b), F[i]);
+  }
+  const ix = A.ix,
+    M = new Int32Array(n).fill(-1),
+    V = [],
+    T3 = [];
+  for (let t = 0; t < ix.length; t += 3) {
+    const a = ix[t],
+      b = ix[t + 1],
+      d = ix[t + 2];
+    if (W[a] + W[b] + W[d] < 0.06 || c[a * 3 + 2] > 0.5 || c[b * 3 + 2] > 0.5 || c[d * 3 + 2] > 0.5) continue;
+    for (const v of [a, b, d]) {
+      if (M[v] < 0) M[v] = V.push(v) - 1;
+      T3.push(M[v]);
+    }
+  }
+  for (let y = 1; y <= LY; y++) {
+    const h = y / LY,
+      base = o.p.length / 3;
+    for (const v of V) {
+      const x = P[v * 3] + O[0] - C0[0],
+        yy = P[v * 3 + 1] + O[1] - C0[1],
+        z = P[v * 3 + 2] + O[2] - C0[2],
+        nx = N[v * 3],
+        ny = N[v * 3 + 1],
+        nz = N[v * 3 + 2],
+        f = flow(x, yy, z, c[v * 3], c[v * 3 + 1]),
+        k = f[0] * nx + f[1] * ny + f[2] * nz,
+        d = norm([f[0] - nx * k, f[1] - ny * k, f[2] - nz * k]),
+        l = E[v],
+        u = l * h * 0.5,
+        g = l * h * h * 0.8;
+      o.p.push(x + nx * u + d[0] * g, yy + ny * u + d[1] * g, z + nz * u + d[2] * g);
+      o.n.push(nx, ny, nz);
+      o.t.push(d[0] + nx * 0.35, d[1] + ny * 0.35, d[2] + nz * 0.35);
+      o.u.push(uv[v * 2], uv[v * 2 + 1]);
+      o.c.push(W[v], h, 3 + F[v]);
+    }
+    for (const i of T3) o.i.push(base + i);
+  }
+}
 function lash(o, x, y, z, u, e = 0) {
   o.p.push(x, y, z);
   o.n.push(0, 0.2, 1);
@@ -643,25 +732,29 @@ function lash(o, x, y, z, u, e = 0) {
 }
 // ---------- материал ----------
 const VS_ = `attribute vec3 aT;attribute vec3 aS;varying vec3 vT,vS;`;
-export function strandMat(tex) {
+export function strandMat(tex, vs) {
   const m = new T.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0, envMapIntensity: 0.35, side: T.DoubleSide, alphaTest: 0.38 });
   m.alphaToCoverage = true;
   m.name = 'hair';
-  const U = (m.userData.U = { uC0: { value: new T.Vector3() }, uC1: { value: new T.Vector3() }, uB0: { value: new T.Vector3() }, uB1: { value: new T.Vector3() }, uG: { value: 0 }, uWet: { value: 0 }, uSp: { value: 1 } });
+  const U = (m.userData.U = { uC0: { value: new T.Vector3() }, uC1: { value: new T.Vector3() }, uB0: { value: new T.Vector3() }, uB1: { value: new T.Vector3() }, uG: { value: 0 }, uWet: { value: 0 }, uSp: { value: 1 }, tV: { value: vs } });
   m.onBeforeCompile = q => {
     Object.assign(q.uniforms, U);
     q.vertexShader = q.vertexShader
       .replace('#include <common>', '#include <common>\n' + VS_)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=aS;vec3 oT=aT;\n#ifdef USE_SKINNING\noT=mat3(skinMatrix)*oT;\n#endif\nvT=normalMatrix*oT;');
     q.fragmentShader = q.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vT,vS;uniform vec3 uC0,uC1,uB0,uB1;uniform float uG,uWet,uSp;float gS=0.,gA=1.;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vT,vS;uniform vec3 uC0,uC1,uB0,uB1;uniform float uG,uWet,uSp;uniform sampler2D tV;float gS=0.,gA=1.;')
       .replace(
         '#include <map_fragment>',
         `vec4 tt=texture2D(map,vMapUv);float vv=fract(vMapUv.y*.999);gS=tt.b-.5;gA=vS.y;
 vec3 hc=mix(vS.z>.5?uB0:uC0,vS.z>.5?uB1:uC1,clamp(tt.r*.62+vv*.42-.12,0.,1.))*vS.x*(.55+.75*tt.r);
 if(vS.z>1.5)hc=uB0*.35;
 else{float gg=step(1.-uG,fract(sin(floor(vMapUv.x*260.)*12.9898)*43758.5));hc=mix(hc,vec3(.52,.51,.50),gg*.8);}
-hc*=mix(1.,.55,uWet);diffuseColor=vec4(hc,smoothstep(.02,1.,tt.g));`
+float al=smoothstep(.02,1.,tt.g);
+if(vS.z>2.5){float s=texture2D(tV,vMapUv).r,k=saturate(vS.z-3.),t=1.-vS.x*mix(1.08,.26,vS.y);gS=(s-.5)*.8;gA=mix(.5,1.,vS.y);
+ hc=mix(mix(uC0,uB0,k),mix(uC1,uB1,k),saturate(vS.y*.5+(s-.55)*.9))*(.62+.6*s);
+ hc=mix(hc,vec3(.52,.51,.50),step(1.-uG,fract(sin(floor(s*61.)*12.9898)*43758.5))*.7);al=smoothstep(t-.07,t+.07,s);}
+hc*=mix(1.,.55,uWet);diffuseColor=vec4(hc,al);`
       )
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
       .replace(
@@ -679,7 +772,7 @@ void RE_Direct_Hair(const in IncidentLight L,const in vec3 P,const in vec3 N,con
       )
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(.35,1.,gA);reflectedLight.indirectSpecular*=gA*.6;');
   };
-  m.customProgramCacheKey = () => 'pryad';
+  m.customProgramCacheKey = () => 'pryad2';
   return m;
 }
 export function strandSet(m, ob) {
