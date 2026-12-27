@@ -1,6 +1,3 @@
 lab-skor2
 old-skor2
-lab-melkie
-lab-lyudi
-test-scenes+press
-# 1798377621
+# 1798377763
