@@ -184,6 +184,8 @@ export function beardAt(B, th, ph, w = 1) {
     : 1;
   return Math.max(a, m) * w * f;
 }
+// средние черты: глаза крупнее, нос уже, уши прижаты
+const EVEN = { es: 0.45, nw: -0.3, er: -0.45 };
 export class Golovy {
   constructor(base) {
     this.b = base;
@@ -283,9 +285,9 @@ export class Golovy {
         k,
         k[0] === 'x'
           ? rnd() * (k === 'x7' ? 0.45 : 0.8)
-          : clamp(f[k] || 0, -1, 1) * (k === 'jw' ? 0.55 : k === 'ch' ? 0.7 : 0.9)
+          : clamp((f[k] || 0) + (EVEN[k] || 0), -1, 1) * (k === 'jw' ? 0.55 : k === 'ch' ? 0.7 : 0.9)
       );
-    for (const k of H.as) add(k, rnd() * 0.7);
+    for (const k of H.as) add(k, rnd() * (k === 'a1' ? 0.3 : 0.55));
     // у основы веки прикрыты сильнее, чем у бодрого человека
     this.spread(o, 'u.wide', (ob.fem ? 0.25 : 1.15) + rnd() * 0.12);
     if (md) for (const k in md) this.spread(o, 'u.' + k, md[k]);
@@ -418,11 +420,14 @@ if(vC.z<.5){
  col*=mix(vec3(1.),uLip,zz.r);
  if(uFk>.01){float m=smoothstep(.95,.35,th)*smoothstep(-.8,-.45,ph)*smoothstep(.3,-.12,ph);for(int j=0;j<2;j++){vec2 q=vMapUv*(j==0?vec2(250.,200.):vec2(390.,330.))+uSeed+float(j)*7.3,c=floor(q);float r=h1(c),c2=vn(q*.13);float d=length((fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.85)*vec2(1.,.8+.5*fract(r*3.)));col*=1.-smoothstep(.34,.04,d)*step(1.-uFk*(.25+.6*c2),fract(r*29.))*m*(.10+.22*fract(r*41.));}}
  {vec2 q=vMapUv*vec2(26.,24.)+uSeed*3.1,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.7);col*=1.-smoothstep(.075,.04,d*(1.+fract(r*31.)))*step(.968,fract(r*19.))*.5*step(ph,L.x-.05);}
+ // глазница: тень над веком и у переносицы, тонкая линия ресниц держит глаз собранным издалека
+ {vec2 es=vec2((th-.30)/.21,(ph+.22)/.105);float ed=length(es*vec2(1.,es.y>0.?.8:1.15)),so=smoothstep(1.9,.75,ed)*(es.y>0.?.52:.30)+smoothstep(.95,.62,length(es*vec2(.92,1.45)))*.34;
+ col*=mix(vec3(1.),vec3(.66,.52,.47),clamp(so,0.,.8)*(1.-.35*zz.r));}
  // брови
  vec2 b=vec2((th-uBr.x)/uBr.y,.5-(ph-uBr.z-(th-.36)*uEy.w)/uBr.w);
  // у мужчин бровь почти прямая: дугу листа распрямляем
  b.y-=uEy.z*(1.-1.6*(b.x-.56)*(b.x-.56)/.31);
- if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=smoothstep(.10,.80,texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r);col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
+ if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=smoothstep(.06,.60,texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r);col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
  // тень корней волос и щетина
  float sv=texture2D(tV,vMapUv).r,ea=smoothstep(.35,.27,vC.z);
  float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.45+(sv-.5)*.8,ha=smoothstep(-.12,.85,dh)*uHa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
@@ -511,11 +516,11 @@ void RE_Direct_Skin(const in IncidentLight L,const in vec3 P,const in vec3 N,con
   R.directSpecular+=saturate(nl)*L.color*min(BRDF_GGX(L.direction,V,N,M),vec3(9.))*.4;
   gCat+=smoothstep(.9925,.9975,dot(gNc,normalize(L.direction+V)))*dot(L.color,vec3(.30));return;}
  vec3 n3=vec3(mix(nl,ng,.72),mix(nl,ng,.38),mix(nl,ng,.22));
- vec3 w=vec3(.22,.10,.06)+gTh*vec3(.20,.05,.03);vec3 k=saturate((n3+w)/(1.+w));k*=k*.35+.65;
+ vec3 w=vec3(.16,.065,.035)+gTh*vec3(.20,.05,.03);vec3 k=saturate((n3+w)/(1.+w));k*=k*.35+.65;
  float bk=saturate(-ng*.7+.25)*gTh*gTh;k+=vec3(.34,.07,.035)*bk;
  R.directDiffuse+=k*LC*BRDF_Lambert(M.diffuseContribution);
  PhysicalMaterial B=M;B.roughness=min(1.,M.roughness*1.55);
- R.directSpecular+=saturate(nl)*L.color*(min(BRDF_GGX(L.direction,V,N,M),vec3(1.6))*.56+BRDF_GGX(L.direction,V,N,B)*.42)*mix(1.,.45,gHair);}
+ R.directSpecular+=saturate(nl)*L.color*(min(BRDF_GGX(L.direction,V,N,M),vec3(1.2))*.56+BRDF_GGX(L.direction,V,N,B)*.42)*mix(1.,.45,gHair);}
 #undef RE_Direct
 #define RE_Direct RE_Direct_Skin`
       )
@@ -554,7 +559,7 @@ export function skinSet(m, ob, st, gz) {
   );
   v(U.uIris, hx(EYE[ob.ec ?? 0]));
   v(U.uRed, dark > 0.5 ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75]);
-  v(U.uLip, dark > 0.5 ? [0.84, 0.7, 0.7] : [0.88, 0.9, 0.9]);
+  v(U.uLip, dark > 0.5 ? [0.86, 0.68, 0.68] : [0.9, 0.78, 0.78]);
   const B = st.B,
     H = st.L;
   for (let i = 0; i < LN; i++) U.uL.value[i].set(H ? H[i] : 3, B ? B.top[i] : -3, B ? B.low[i] : 3, 0);
@@ -565,7 +570,7 @@ export function skinSet(m, ob, st, gz) {
   const br = ob.f?.br || 0;
   U.uBt.value = (ob.seed || 0) % 6;
   // место бровей: начало и длина по θ, высота и толщина по φ; w непрозрачность
-  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.066, (ob.fem ? 0.15 : 0.205) * (1 + br * 0.16));
+  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.066, (ob.fem ? 0.155 : 0.24) * (1 + br * 0.16));
   U.uFade.value.set(st.fd ?? 1, st.f0 ?? 0, st.f1 ?? 0.1, (ob.fem ? 0.68 : 0.86) + br * 0.22);
   U.uFk.value = ob.fk || 0;
   U.uBs.value = (ob.bs ?? 0.4) * (1 - dark * 0.5);
@@ -574,6 +579,6 @@ export function skinSet(m, ob, st, gz) {
     gz ? gz[0] : 0,
     gz ? gz[1] : 0,
     ob.fem ? 0 : 0.11,
-    ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012
+    ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012 - (ob.fem ? 0 : 0.07)
   );
 }

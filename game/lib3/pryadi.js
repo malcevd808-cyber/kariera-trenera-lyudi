@@ -115,7 +115,7 @@ export const HS = {
 export function skinStyle(ob) {
   const S = HS[ob.hs],
     B = beardline(ob.bd, (((ob.seed || 0) >> 5) % 5) - 2),
-    st = { B, L: null, ba: [0, 0.54, 0.55, 0.62, 0.84, 0.9, 0.4, 0.92][ob.bd || 0] };
+    st = { B, L: null, ba: [0, 0.54, 0.55, 0.62, 0.63, 0.9, 0.4, 0.92][ob.bd || 0] };
   const rc = Math.max(S && S.rc ? S.rc : 0, ob.rc || 0);
   st.L = hairline(
     ob.hl || 0,
@@ -812,7 +812,7 @@ export function hair(K, ob, P, N, q = 1) {
       l0 = [0, 0, 0.8, 0.9, 0.6, 1.5, 0, 5.6][ob.bd],
       cnt = Math.min(
         R.length,
-        Math.round([0, 0, 900, 900, 700, 1700, 0, 2200][ob.bd] * Math.min(1, Q * 1.05))
+        Math.round([0, 0, 900, 900, 0, 1700, 0, 2200][ob.bd] * Math.min(1, Q * 1.05))
       );
     for (let i = 0; i < cnt; i++) {
       const r = R[i],
@@ -959,7 +959,7 @@ function nap(K, ob, S, st, P, N, o, q) {
   const { A, H, c, uv, n } = K,
     O = H.org,
     lh = S ? { s: 0.5, r: 0.8, c: 0.55, a: 0.8 }[S.k] || 0 : 0,
-    lb = [0, 0, 0.5, 0.45, 0.34, 0.75, 0, 0.9][ob.bd || 0],
+    lb = [0, 0, 0.5, 0.45, 0.14, 0.75, 0, 0.9][ob.bd || 0],
     LY = q > 1 ? 7 : q > 0 ? 5 : 2;
   if (!lh && !lb) return;
   const W = new Float32Array(n),
@@ -986,7 +986,8 @@ function nap(K, ob, S, st, P, N, o, q) {
       l = Math.min(lh, L * (S.k === 's' ? 1 : 0.6)) * (0.35 + 0.65 * ss(0, 1.6, d)) * (0.4 + 0.6 * f);
       if (S.thin) a *= lerp(1, S.thin, ss(0.2, 0.75, ph));
     }
-    const b = lb ? beardAt(st.B, th, ph) * ea : 0;
+    // 4: борода трёх дней, волоски короткие и сквозь них видна кожа
+    const b = lb ? beardAt(st.B, th, ph) * ea * (ob.bd === 4 ? 0.64 : 1) : 0;
     W[i] = Math.max(a, b);
     if (W[i] < 0.02) continue;
     F[i] = b / (a + b);

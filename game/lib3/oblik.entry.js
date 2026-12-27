@@ -538,10 +538,10 @@ export class Kit {
       ir = rgb(EYE[ob.ec ?? 0]),
       dark = ob.sk > 6,
       red = dark ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75],
-      lip = dark ? [0.84, 0.7, 0.7] : [0.88, 0.9, 0.9],
+      lip = dark ? [0.86, 0.68, 0.68] : [0.9, 0.78, 0.78],
       bt = (ob.seed || 0) % 6,
-      bh = (ob.fem ? 0.16 : 0.225) * (1 + (ob.f?.br || 0) * 0.16),
-      tl = ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012,
+      bh = (ob.fem ? 0.16 : 0.25) * (1 + (ob.f?.br || 0) * 0.16),
+      tl = ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012 - (ob.fem ? 0 : 0.07),
       bs = (ob.bs ?? 0.4) * (dark ? 0.5 : 1);
     let s = ob.seed || 1;
     for (let i = 0; i < z * z; i++) {
@@ -776,7 +776,7 @@ export class Studio extends Press {
     L(this.kf, '#DCE7FF', 0.5, -4, 2.2, 3.2);
     const b = this.s.children.filter(x => x.isDirectionalLight && x !== this.key && x !== this.kf)[0];
     L(b, '#DCE8FF', 2.2, -3.4, 3.2, -4.2);
-    this.s.environmentIntensity = 0.52;
+    this.s.environmentIntensity = 0.44;
     // тень от носа, бровей, волос и подбородка
     const k = this.key;
     this.r.shadowMap.enabled = true;
@@ -868,7 +868,8 @@ export class Studio extends Press {
         // тело общее: сложение меняет сетку, форма приходит готовым листом
         const b = m.ms.find(x => x.material.name === 'body');
         b.receiveShadow = true;
-        return { m, me, x, s, b, bg: { 0: b.geometry }, kt: new Map(), M: [x.material, skinMat({ pores: 1 })] };
+        const M = [x.material, skinMat({ pores: 1 })];
+        return { m, me, x, s, b, bg: { 0: b.geometry }, kt: new Map(), M };
       })();
     const { m, me, x, s, M, b } = await this.rig;
     b.visible = false;

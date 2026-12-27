@@ -25,11 +25,12 @@ export function canon(me, H) {
     .multiply(me.skeleton.boneInverses[j])
     .multiply(me.bindMatrix);
 }
-const joint = (me, C, n) => {
-  const j = me.skeleton.bones.findIndex(b => b.name === 'Bip01_' + n),
-    M = new T.Matrix4().multiplyMatrices(me.skeleton.boneInverses[j], me.bindMatrix).invert();
-  return new T.Vector3().setFromMatrixPosition(M.premultiply(C));
-};
+const PARTS = [/^[LR]_(Upper|Fore)/, /^[LR]_(Hand|Finger)/, /^[LR]_(Thigh|Calf)/, /^[LR]_(Foot|Toe)/],
+  joint = (me, C, n) => {
+    const j = me.skeleton.bones.findIndex(b => b.name === 'Bip01_' + n),
+      M = new T.Matrix4().multiplyMatrices(me.skeleton.boneInverses[j], me.bindMatrix).invert();
+    return new T.Vector3().setFromMatrixPosition(M.premultiply(C));
+  };
 // bl сложение -2…3, q густота: 0 матч, 1 сцены, 2 портрет, top: только выше пояса
 export function telo(me, H, bl, q, top) {
   const g = me.geometry,
@@ -173,7 +174,12 @@ export function telo(me, H, bl, q, top) {
         J.push(a, p, r, p, b, q, r, q, c, p, q, r);
       } else {
         // поворачиваем треугольник, чтобы случай был один
-        const [A, D, F] = k === 1 ? (x ? [a, b, c] : y ? [b, c, a] : [c, a, b]) : !z ? [a, b, c] : !x ? [b, c, a] : [c, a, b],
+        const r = k === 1 ? (x ? 0 : y ? 1 : 2) : !z ? 0 : !x ? 1 : 2,
+          [A, D, F] = [
+            [a, b, c],
+            [b, c, a],
+            [c, a, b],
+          ][r],
           p = mid(A, D);
         if (k === 1) J.push(A, p, F, p, D, F);
         else {
@@ -187,7 +193,8 @@ export function telo(me, H, bl, q, top) {
   if (top) {
     const J = [];
     for (let i = 0; i < I.length; i += 3)
-      if (Math.max(P[I[i] * 3 + 1], P[I[i + 1] * 3 + 1], P[I[i + 2] * 3 + 1]) > 118) J.push(I[i], I[i + 1], I[i + 2]);
+      if (Math.max(P[I[i] * 3 + 1], P[I[i + 1] * 3 + 1], P[I[i + 2] * 3 + 1]) > 118)
+        J.push(I[i], I[i + 1], I[i + 2]);
     I = J;
   }
   if (q > 1) {
@@ -204,7 +211,10 @@ export function telo(me, H, bl, q, top) {
   const cl = new Uint8Array(n),
     sk = new Uint8Array(n);
   for (let i = 0; i < I.length; i += 3) {
-    const z = part((U[I[i] * 2] + U[I[i + 1] * 2] + U[I[i + 2] * 2]) / 3, (U[I[i] * 2 + 1] + U[I[i + 1] * 2 + 1] + U[I[i + 2] * 2 + 1]) / 3);
+    const z = part(
+      (U[I[i] * 2] + U[I[i + 1] * 2] + U[I[i + 2] * 2]) / 3,
+      (U[I[i] * 2 + 1] + U[I[i + 1] * 2 + 1] + U[I[i + 2] * 2 + 1]) / 3
+    );
     for (let k = 0; k < 3; k++) {
       if (z >= 1 && z <= 3) cl[W(I[i + k])] = z;
       if (z === 5) sk[W(I[i + k])] |= 1;
@@ -213,10 +223,12 @@ export function telo(me, H, bl, q, top) {
   }
   const J3 = {};
   for (const a of ['L', 'R'])
-    for (const b of ['UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot']) J3[a + b] = joint(me, C, a + '_' + b);
+    for (const b of ['UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot'])
+      J3[a + b] = joint(me, C, a + '_' + b);
   const kind = B.map(b => {
     const z = b.name.replace(/^Bip01_/, '');
-    return /^[LR]_(Upper|Fore)/.test(z) ? 1 : /^[LR]_(Hand|Finger)/.test(z) ? 2 : /^[LR]_(Thigh|Calf)/.test(z) ? 3 : /^[LR]_(Foot|Toe)/.test(z) ? 4 : 0;
+    // 1 рука, 2 кисть, 3 нога, 4 стопа, 0 корпус
+    return 1 + PARTS.findIndex(r => r.test(z));
   });
   const D = new Float32Array(n * 3),
     seg = (a, b, x, y, z) => {
@@ -258,7 +270,10 @@ export function telo(me, H, bl, q, top) {
         k += 0.1 * gs(a[0], 0.16, 0.2) * ss(-0.35, 0.8, out); // дельта
         k += c ? 0 : 0.07 * gs(a[0], 0.62, 0.22);
         if (c) k += (0.2 * ss(0.3, 0.72, a[0]) + 0.05) * (r < 8 ? 1 : 8 / r); // рукав свободный
-      } else k = 0.055 * bl * (1 - 0.5 * ss(0.5, 1, b[0])) + 0.15 * gs(b[0], 0.2, 0.17) - 0.03 * ss(0.75, 1, b[0]);
+      } else {
+        k = 0.055 * bl * (1 - 0.5 * ss(0.5, 1, b[0]));
+        k += 0.15 * gs(b[0], 0.2, 0.17) - 0.03 * ss(0.75, 1, b[0]);
+      }
       dx += s[1] * k * wa;
       dy += s[2] * k * wa;
       dz += s[3] * k * wa;
@@ -304,7 +319,8 @@ export function telo(me, H, bl, q, top) {
       dx += x * kx2 * wt;
       dz += zz * kz * wt * (1 - neck * ss(143, 150, y));
       // трапеция и ворот выше: шея сидит в плечах, а не торчит
-      dy += (2.3 * gs(X, 8.5, 5.2) * ss(139, 146.5, y) + 1.2 * neck * ss(146, 150, y)) * Math.min(1, wt + 0.3);
+      dy += 2.3 * gs(X, 8.5, 5.2) * ss(139, 146.5, y) * Math.min(1, wt + 0.3);
+      dy += 1.2 * neck * ss(146, 150, y) * Math.min(1, wt + 0.3);
     }
     D[i * 3] = dx;
     D[i * 3 + 1] = dy;
@@ -362,7 +378,7 @@ export function telo(me, H, bl, q, top) {
 }
 
 // ---------- складки ----------
-// Высота складки считается в позе привязки, сила берётся из позы: рука поднята, корпус согнут или повёрнут, бедро впереди.
+// Высота складки считается в позе привязки, сила берётся из позы: рука поднята, корпус согнут, бедро впереди.
 const TKV = `varying vec3 vB;uniform mat4 uB;`;
 const TKF = `varying vec3 vB;uniform vec4 uP1,uP2;uniform vec3 uP3;uniform float uTw,uLs,uFo;
 float rg(float a){a=.5+.5*sin(a);return a*a*(3.-2.*a);}
@@ -443,7 +459,9 @@ const X1 = new T.Matrix4(),
   R2 = new T.Quaternion(),
   EU = new T.Euler(),
   V1 = new T.Vector3(),
-  BN = ['Pelvis', 'Spine2', 'L_UpperArm', 'R_UpperArm', 'L_Forearm', 'R_Forearm', 'L_Thigh', 'R_Thigh', 'L_Calf', 'R_Calf'];
+  BN = ['Pelvis', 'Spine2'].concat(
+    ...['UpperArm', 'Forearm', 'Thigh', 'Calf'].map(n => ['L_' + n, 'R_' + n])
+  );
 export const bones = f => BN.map(n => f('Bip01_' + n));
 export function bend(U, M, id) {
   if (id.some(x => x < 0)) return;
