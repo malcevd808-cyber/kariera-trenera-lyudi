@@ -1,0 +1,58 @@
+// Играет в APK на эмуляторе: старт карьеры, портреты, 3D-матч, кнопка «Назад», сохранение после закрытия
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+const O = process.argv[2], PK = 'kariera.trenera.proba', W = ms => new Promise(r => setTimeout(r, ms)), sh = c => execSync('adb ' + c, { maxBuffer: 1 << 26 });
+let bad = 0;
+const need = (ok, t) => { console.log(ok ? 'есть   ' : 'НЕТ    ', t); if (!ok) bad = 1; };
+const shot = n => fs.writeFileSync(`${O}/${n}.png`, sh('exec-out screencap -p'));
+async function open() {
+  sh(`shell am start -W -n ${PK}/.Main`);
+  for (let i = 0; i < 60; i++) {
+    await W(2000);
+    try {
+      const pid = sh(`shell pidof ${PK}`).toString().trim();
+      sh(`forward tcp:9222 localabstract:webview_devtools_remote_${pid}`);
+      const L = await (await fetch('http://127.0.0.1:9222/json')).json(), p = L.find(x => x.type === 'page');
+      if (p) return await link(p.webSocketDebuggerUrl);
+    } catch (e) {}
+  }
+  throw new Error('окно игры не открылось');
+}
+async function link(u) {
+  const s = new WebSocket(u), M = new Map(), err = [];
+  let id = 0;
+  await new Promise((r, j) => { s.onopen = r; s.onerror = () => j(new Error('ws')); });
+  s.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (M.has(d.id)) { M.get(d.id)(d); M.delete(d.id); }
+    if (d.method === 'Runtime.exceptionThrown') err.push(JSON.stringify(d.params.exceptionDetails).slice(0, 300));
+  };
+  const go = (method, params = {}) => new Promise(r => { M.set(++id, r); s.send(JSON.stringify({ id, method, params })); });
+  await go('Runtime.enable');
+  const ev = async x => { const r = await go('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result.result.value; };
+  const until = async (x, n = 90) => { for (let i = 0; i < n; i++) { if (await ev(`!!(${x})`)) return true; await W(1000); } return false; };
+  return { ev, until, err, close: () => s.close() };
+}
+let g = await open();
+need(await g.until("document.querySelector('.mm')", 120), 'игра открылась');
+await W(3000); shot('1-menyu');
+console.log('браузер', await g.ev('navigator.userAgent'), 'окно', await g.ev('innerWidth+"x"+innerHeight+" x"+devicePixelRatio'), 'память', await g.ev('navigator.deviceMemory'));
+await g.ev("SET.snd=0;SET.hn=0;SET.look='Male_Adult_08';NC.club=DB.clubs.findIndex(x=>x[0]==='Manchester United');NC.nm='Тест';void ACT.startC()");
+need(await g.until("document.querySelector('.cen,.u-cen')", 120), 'карьера началась');
+await W(12000); shot('2-centr');
+await g.ev("void go('squad')"); await W(25000); shot('3-sostav');
+await g.ev("(()=>{const p=uc().sq.map(P).sort((a,b)=>b.o-a.o)[2];go('pl',{id:p.id})})()").catch(e => console.log('карточка', e.message)); await W(20000); shot('4-igrok');
+need(await g.ev("Object.keys(BUI).length>5"), 'портреты нарисованы ' + (await g.ev('Object.keys(BUI).length')));
+await g.ev("(async()=>{home();while(!userFx())endDay();SET.intro=0;SET.m3=SET.p3=1;SET.cam='tv';SET.spd=1;POLE3.err=POLE3.slow=POLE3.q=0;MV.done=MV.ov=0;MV.start(userFx())})()");
+const m3 = await g.until('POLE3.S&&POLE3.S.r&&POLE3.S.r.info.render.frame>30', 240);
+need(m3, '3D-матч идёт ' + (await g.ev("POLE3.err||POLE3.why||''")));
+await W(20000); shot('5-match'); await W(20000); shot('6-match');
+if (m3) console.log('кадр', await g.ev('POLE3.S?JSON.stringify([POLE3.S.r.info.render.calls,POLE3.S.r.info.render.triangles,POLE3.S.figs.length]):"плоский вид"'));
+await g.ev('MV.done=1;home();void saveGame()').catch(e => console.log(e.message)); await W(4000);
+sh('shell input keyevent 4'); await W(2500); shot('7-nazad');
+need(await g.ev("!!document.querySelector('#app')"), 'кнопка «Назад» не роняет игру');
+need(!g.err.length, 'ошибок скриптов нет ' + g.err.slice(0, 4).join('\n')); g.close();
+sh(`shell am force-stop ${PK}`); await W(2000);
+g = await open(); need(await g.until("document.querySelector('.mm')", 120), 'после закрытия игра открылась снова');
+await W(3000); need(await g.ev("!!document.querySelector('[data-a^=\"load:\"]')"), 'карьера сохранилась'); shot('8-snova'); g.close();
+process.exit(bad);

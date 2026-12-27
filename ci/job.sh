@@ -23,11 +23,13 @@ npm run lib3 2>&1 | tail -4 || exit 1; t lib3
 ls -la game/src/trx.js
 npm run web 2>&1 | tail -1; t web
 case $P in
+  apk) # неподписанный APK и проба на эмуляторе Android 13
+    bash ci/apk/sborka.sh $O || exit 1; t apk; bash ci/apk/emul.sh $O/../proba-test.apk $O; c=$?; t "эмулятор код $c"; exit $c ;;
   test-*)
     # кубков в присланном архиве нет, проверке gala нужен любой файл с этим именем: только на сервере, в игру не попадает
     for s in '' _m _s; do [ -f game/img/tr/GOLD$s.webp ] || cp "$(ls game/img/tr/*.webp | head -1)" game/img/tr/GOLD$s.webp; done
     pip install --quiet --break-system-packages playwright==1.* Pillow 2>&1 | tail -2; t pip
-    X=${P#test-}; A=$(echo "$X" | grep -o '+.*' | tr '+' ' ' | sed 's/schet1/счёт1/;s/schet/счёт/;s/igra/игра/;s/dop/доп/;s/zapas/запас/;s/pamyat/память/;s/portrety/портреты/;s/vneshnost/внешность/;s/sceny/сцены/')
+    X=${P#test-}; A=$(echo "$X" | grep -o '+.*' | tr '+' ' ' | sed 's/schet1/счёт1/;s/schet/счёт/;s/igra/игра/;s/dop/доп/;s/zapas/запас/;s/pamyat/память/;s/portrety/портреты/;s/tablica/таблица/;s/foto/фото/;s/vneshnost/внешность/;s/sceny/сцены/')
     WWW=$PWD/game/dist PYTHONPATH=$PWD/ci/pw timeout 3300 python3 tests/${X%%+*}.py $A
     c=$?; t "тест $X код $c"; mkdir -p $O/out; cp -r tests/out/. $O/out/ 2>/dev/null; exit $c ;;
   kadry-*)
