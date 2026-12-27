@@ -629,7 +629,7 @@ export class Kit {
     m.P = S;
     m.ob = ob;
     const low = typeof S.merge === 'function';
-    return K.fit(S, m, ob, { low, mid: !low && !nm, chest: ob.fem });
+    return K.fit(S, m, ob, { low, mid: !low && !nm, q: low || nm ? undefined : 0, chest: ob.fem });
   }
   // ставит в сцену S человека с обликом ob. o: { kit: лист формы, low, q }
   async man(S, ob, o = {}) {
@@ -777,7 +777,7 @@ export class Studio extends Press {
     const st = skinStyle(ob),
       { g, P, N } = K.geo(ob, me, moodOf(ob));
     K.attrs(g);
-    g.setIndex(K.at.ix);
+    g.setIndex(big ? K.at.ix : K.at.near);
     const mt = await K.wear(this, M[big ? 1 : 0], ob, st, big),
       h = hair(G, ob, P, N, big ? 2 : 0);
     x.geometry.dispose();
@@ -785,8 +785,8 @@ export class Studio extends Press {
     x.geometry = g;
     x.material = mt;
     s.visible = h.i.length > 0;
-    // на маленьком портрете тень от волос не разглядеть
-    s.castShadow = big;
+    // маленький портрет: без карты теней, затенение уже лежит в рисунке кожи
+    this.key.castShadow = x.receiveShadow = s.receiveShadow = big;
     if (s.visible) s.geometry = strandGeo(G, h);
     strandSet(s.material, ob);
     return m;

@@ -341,10 +341,10 @@ export function hair(K, ob, P, N, q = 1) {
     o = new Out(),
     rs = rng((ob.seed || 7) * 13 + 5),
     side = (ob.seed || 0) % 2 ? 1 : -1,
-    Q = [0.05, 0.2, 0.26, 1, 1.5][q + 2];
+    Q = [0.05, 0.2, 0.13, 1, 1.5][q + 2];
   const dens = Math.sqrt(1 / Q);
   if (S) {
-    const R = rootsOf(K, 'sr', P, N, q < 0 ? 900 : 0),
+    const R = rootsOf(K, 'sr', P, N, q < 0 ? 900 : q ? 0 : 1600),
       sk = new Skull(R),
       gl = (ob.ln || 1) * (0.94 + 0.12 * rs());
     // длина в точке
@@ -401,7 +401,7 @@ export function hair(K, ob, P, N, q = 1) {
           e = Math.hypot(x[0], x[1], x[2]) || 1,
           k = (f[0] * x[0] + f[1] * x[1] + f[2] * x[2]) / e / e;
         d = norm([lerp(d[0], f[0] - x[0] * k, 0.5), lerp(d[1], f[1] - x[1] * k, 0.5), lerp(d[2], f[2] - x[2] * k, 0.5)]);
-        if (l > 7 && p[1] < 2) d = norm([d[0], lerp(d[1], -1.2, 0.55), d[2]]);
+        if (l > 7 && p[1] < 2 && S.fl !== 'k') d = norm([d[0], lerp(d[1], -1.2, 0.55), d[2]]);
         p = x;
       }
       return [L, M];
@@ -554,7 +554,7 @@ export function hair(K, ob, P, N, q = 1) {
         for (let j = 0; j < 6; j++) o.c[o.c.length - 2 - j * 3] = 0.3 + 0.7 * lay;
       }
     } else if (S.k === 'd' || S.k === 't') {
-      const cnt = Math.min(R.length, S.k === 'd' ? (near ? 150 : q === -1 ? 60 : 30) : near ? 330 : q === -1 ? 90 : 0);
+      const cnt = Math.min(R.length, S.k === 'd' ? (q > 0 ? 150 : near ? 90 : q === -1 ? 60 : 30) : q > 0 ? 330 : near ? 170 : q === -1 ? 90 : 0);
       for (let i = 0; i < cnt; i++) {
         const r = R[i];
         if (inside(r, 0.5) < 0.25) continue;
@@ -564,7 +564,7 @@ export function hair(K, ob, P, N, q = 1) {
           k = S.r * (S.k === 't' && !near ? 1.5 : 1) * (S.k === 'd' && !near ? 1.35 : 1),
           f = rs() * 6;
         for (let j = 1; j < L.length; j++) L[j][0] += Math.sin(f + j) * 0.12;
-        o.tube(L, t => k * (1 + 0.16 * Math.sin(t * l * 5 + f)) * (t > 0.93 ? 0.45 : 1), 0.8 + 0.35 * rs(), 0, 7, Math.max(1, l / 3), near ? 6 : 3);
+        o.tube(L, t => k * (1 + 0.16 * Math.sin(t * l * 5 + f)) * (t > 0.93 ? 0.45 : 1), 0.8 + 0.35 * rs(), 0, 7, Math.max(1, l / 3), q > 0 ? 6 : near ? 4 : 3);
       }
     } else if (S.k === 'b') {
       // косички вдоль головы: ряды спереди назад, дальше свободные концы
@@ -600,10 +600,11 @@ export function hair(K, ob, P, N, q = 1) {
           L.push([e[0] * lerp(1, g, Math.min(1, j / 2)), y, (e[2] + 2.4) * lerp(1, g, Math.min(1, j / 2)) - 2.4]);
         }
         const len_ = L.length;
-        o.tube(L, t => S.r * (0.82 + 0.3 * Math.abs(Math.sin(t * len_ * (S.n > 10 ? 1.5 : 1.15)))) * (t < 0.04 ? 0.6 : t > 0.97 ? 0.4 : 1), 0.85 + 0.25 * rs(), 0, 0, len_ * 0.3, near ? 6 : 3);
+        o.tube(L, t => S.r * (0.82 + 0.3 * Math.abs(Math.sin(t * len_ * (S.n > 10 ? 1.5 : 1.15)))) * (t < 0.04 ? 0.6 : t > 0.97 ? 0.4 : 1), 0.85 + 0.25 * rs(), 0, 0, len_ * 0.3, q > 0 ? 6 : near ? 4 : 3);
       }
     }
   }
+  if (!q && S && S.k !== 'b') cap(K, ob, S, st, P, N, o, 1, 0);
   if (q >= 0) nap(K, ob, S, st, P, N, o, q);
   else if (S && S.k !== 'b') {
     // вдали и для тени волосы: гладкая шапка той же формы и цвета
@@ -729,7 +730,7 @@ function nap(K, ob, S, st, P, N, o, q) {
     O = H.org,
     lh = S ? { s: 0.5, r: 0.8, c: 0.55, a: 0.8 }[S.k] || 0 : 0,
     lb = [0, 0, 0.5, 0.45, 0.34, 0.75, 0, 0.9][ob.bd || 0],
-    LY = q > 1 ? 7 : q > 0 ? 5 : 3;
+    LY = q > 1 ? 7 : q > 0 ? 5 : 2;
   if (!lh && !lb) return;
   const W = new Float32Array(n),
     F = new Float32Array(n),

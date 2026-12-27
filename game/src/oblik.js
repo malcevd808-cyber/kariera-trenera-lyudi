@@ -1009,19 +1009,20 @@ const OBH = {
     const n = OBR[z === 's' ? 's' : 'm'],
       m = await S.head(K, b, z === 's' ? 512 : 1024);
     if (this.S !== S) return 0;
-    const shot = yaw => {
+    const shot = (yaw, u = 1) => {
         const c = document.createElement('canvas');
         c.width = c.height = n;
         // вдвое мельче сетка кадра: волоски выходят тонкими и гладкими
-        const x = c.getContext('2d'),
-          q = z === 's' ? 1.25 : SET.sp && SET.sp.hq === 0 ? 1.15 : 1.5;
+        // маленький сразу уходит в упаковку, поэтому холст у него в обычной памяти
+        const x = c.getContext('2d', { willReadFrequently: z === 's' }),
+          q = z === 's' ? 1.25 : SET.sp && SET.sp.hq === 0 ? 1.15 : u ? 1.5 : 1;
         x.imageSmoothingQuality = 'high';
         x.drawImage(S.frame(m, BUH, Math.round(n * q), Math.round(n * q), yaw), 0, 0, n, n);
         return c;
       },
       // the head is turned a little, as on a team photo
       i = shot(0.14),
-      k = z === 's' ? null : shot(Math.PI);
+      k = z === 's' ? null : shot(Math.PI, 0);
     this.put(id, i, k, obArm(b.sk));
     const B = c => c && new Promise(r => c.toBlob(r, 'image/webp', 0.9));
     Promise.all([B(i), B(k)])
