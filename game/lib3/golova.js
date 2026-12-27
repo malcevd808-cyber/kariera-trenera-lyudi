@@ -10,13 +10,13 @@ const clamp = (x, a, b) => (x < a ? a : x > b ? b : x),
 export const GREY = 0.62,
   LN = 64,
   RAD = 8.6;
-// оттенки кожи 1–10, цвет щеки на обычном свету
+// оттенки кожи 1–10. Светлые темнее образцов на странице «Внешность»: на ярком свету стадиона кожа выгорает
 export const SKIN = [
   0,
-  '#F0C9B0',
-  '#E8B99B',
-  '#DDA886',
-  '#CC9471',
+  '#E2AC88',
+  '#DAA07B',
+  '#D0946D',
+  '#C3865F',
   '#B87F5C',
   '#A06A49',
   '#87563A',
@@ -476,12 +476,13 @@ normal=normalize(tbn*mapN);}
 vec3 gNs;
 void RE_Direct_Skin(const in IncidentLight L,const in vec3 P,const in vec3 N,const in vec3 V,const in vec3 C,const in PhysicalMaterial M,inout ReflectedLight R){
  float nl=dot(N,L.direction),ng=dot(gNs,L.direction);
+ vec3 LC=mix(L.color,vec3(dot(L.color,vec3(.3333))),.45);
  if(gEye>.5){float k=saturate(nl*.8+.2);R.directDiffuse+=k*L.color*BRDF_Lambert(M.diffuseContribution);
   R.directSpecular+=saturate(nl)*L.color*min(BRDF_GGX(L.direction,V,N,M),vec3(9.))*.55;return;}
  vec3 n3=vec3(mix(nl,ng,.72),mix(nl,ng,.38),mix(nl,ng,.22));
  vec3 w=vec3(.30,.11,.06)+gTh*vec3(.22,.05,.03);vec3 k=saturate((n3+w)/(1.+w));k*=k*.35+.65;
  float bk=saturate(-ng*.7+.25)*gTh*gTh;k+=vec3(.34,.07,.035)*bk;
- R.directDiffuse+=k*L.color*BRDF_Lambert(M.diffuseContribution);
+ R.directDiffuse+=k*LC*BRDF_Lambert(M.diffuseContribution);
  PhysicalMaterial B=M;B.roughness=min(1.,M.roughness*1.55);
  R.directSpecular+=saturate(nl)*L.color*(BRDF_GGX(L.direction,V,N,M)*.46+BRDF_GGX(L.direction,V,N,B)*.42)*mix(1.,.45,gHair);}
 #undef RE_Direct
@@ -503,11 +504,7 @@ export function skinSet(m, ob, st, gz) {
     sk = ob.sk,
     dark = clamp((sk - 5) / 3, 0, 1),
     v = (u, a) => u.value.set(a[0], a[1], a[2]);
-  v(
-    U.uTone,
-    // светлая кожа на ярком свету выгорает: чуть темнее и теплее
-    hx(SKIN[sk]).map((x, i) => x * lerp(1, [0.96, 0.89, 0.83][i], clamp((6 - sk) / 3, 0, 1)))
-  );
+  v(U.uTone, hx(SKIN[sk]));
   const hc = hx(HAIR[ob.hc]),
     bc = hx(HAIR[ob.bc ?? ob.hc]),
     wc = hx(HAIR[ob.wc ?? ob.hc]);

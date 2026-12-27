@@ -97,7 +97,8 @@ save(n,c,q=.9){return this.go({n:n+(/png$/.test(n)?'':'.jpg'),d:typeof c==='stri
   // ручные часы те же, что в tests/pole3.py
   const clk = (fs.readFileSync('tests/pole3.py', 'utf8').match(/CLK = """([\s\S]*?)"""/) || [])[1];
   if (clk) await ev(`lab.clk=${clk}`);
-  await ev(`(async()=>{const LAB_ARG=${JSON.stringify(ARG)};${src}\n})()`);
+  const clk0 = (fs.readFileSync('tests/lib.py', 'utf8').match(/CLOCK = """([\s\S]*?)"""/) || [])[1] || '';
+  await ev(`(async()=>{const LAB_ARG=${JSON.stringify(ARG)},LAB_CLOCK=${JSON.stringify(clk0)};${src}\n})()`);
 } catch (e) {
   console.log('ОШИБКА', e.message.slice(0, 1500));
   fail = 1;

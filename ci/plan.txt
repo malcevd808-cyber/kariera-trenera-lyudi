@@ -1,8 +1,6 @@
-lab-melkie
+lab-nagrada
+old-nagrada
 lab-proba
-lab-baza
+lab-lyudi
 lab-match
-lab-list+vol
-lab-list+bor
-lab-list+lic
-# 1798378113
+# 1798378342
