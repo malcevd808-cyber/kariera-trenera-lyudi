@@ -1,0 +1,139 @@
+/* Страница «Внешность»: слева модель, справа пять строк */
+.ob .u-bd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 1.2rem;
+}
+.ob-m {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.ob-m canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ob-w {
+  position: absolute;
+  inset: 45% 1rem auto;
+  text-align: center;
+}
+.ob .ob-z {
+  position: absolute;
+  left: 0;
+  bottom: 0.3rem;
+  white-space: nowrap;
+}
+.ob-c {
+  min-width: 0;
+  padding-right: 0.3rem;
+}
+.ob-h {
+  max-width: 16rem;
+}
+.ob-r {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.3rem;
+  border-bottom: 1px solid var(--ln);
+}
+.ob-d {
+  display: grid;
+  grid-template-columns: repeat(calc(var(--n) / 2), 1fr);
+}
+.ob-d button {
+  display: grid;
+  place-items: center;
+  height: 2.6rem;
+  min-width: 0;
+}
+.ob-d i {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.ob-d .on i {
+  box-shadow:
+    0 0 0 2px #0e1116,
+    0 0 0 4px #fff;
+}
+.ob-s {
+  display: grid;
+  grid-template-columns: 2.9rem minmax(0, 1fr) 2.9rem;
+  align-items: center;
+}
+.ob-s button {
+  min-height: 2.75rem;
+}
+.ob-s svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ob-s button:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+.ob-v {
+  font-weight: 700;
+  text-align: center;
+}
+.ob-b {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0.6rem;
+}
+.ob-b button:disabled {
+  opacity: 0.4;
+}
+.ob-n {
+  font-size: 0.8em;
+}
+.tb .ob-r {
+  grid-template-columns: 6rem minmax(0, 1fr);
+  min-height: 3.6rem;
+}
+.tb .ob-d {
+  grid-template-columns: repeat(var(--n), 1fr);
+}
+.tb .ob-d i {
+  width: 1.45rem;
+  height: 1.45rem;
+}
+.ob-t {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: 0.4rem;
+}
+.ob-t button {
+  text-align: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  background: rgba(20, 24, 30, 0.94);
+  border-bottom: 3px solid transparent;
+}
+.ob-t .on {
+  background: #2a313b;
+  border-color: #fff;
+}
+.ob-q {
+  width: 100%;
+  height: 2.6rem;
+  margin: 0;
+  accent-color: #fff;
+  touch-action: pan-y;
+}

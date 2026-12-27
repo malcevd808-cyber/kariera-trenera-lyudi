@@ -1,0 +1,562 @@
+/* телефон тренера */
+.te-pg .u-bd {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.9rem;
+}
+.tb .te-pg .u-bd {
+  grid-template-columns: 12.5rem minmax(0, 1fr) 15.5rem;
+  gap: 1.5rem;
+}
+.te-c button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem;
+  margin-bottom: 0.4rem;
+  border-radius: 0.8rem;
+  text-align: left;
+  background: rgba(8, 11, 18, 0.35);
+}
+.te-c .on {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 0.08rem rgba(255, 255, 255, 0.55);
+}
+.te-c span,
+.te-p header span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.te-c small {
+  color: var(--m);
+}
+.te-c img,
+.te-p header img {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  background: #2a3140;
+}
+.u-bd1 {
+  min-width: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: 0.7rem;
+  background: #e8ff3c;
+  color: #111;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.8em;
+  text-align: center;
+}
+.te-p {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  background: #0d1118;
+  box-shadow:
+    0 0 0 0.28rem #1c212b,
+    0 0 0 0.36rem #3a4252,
+    0 1.4rem 3rem rgba(0, 0, 0, 0.5);
+}
+.te-p header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.9rem;
+  background: #171c26;
+}
+.te-p header small {
+  color: #7fe0a4;
+}
+.te-m {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.te-m > :first-child {
+  margin-top: auto;
+}
+.te-m p {
+  margin: 0;
+  max-width: 82%;
+  align-self: flex-start;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: #232a38;
+  line-height: 1.35;
+}
+.te-m .me {
+  align-self: flex-end;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: #1f6feb;
+}
+.te-m time {
+  align-self: center;
+  font-size: 0.75em;
+  color: #8a93a5;
+}
+.te-y {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 92%;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.9rem;
+  background: #f2f5fa;
+  color: #10141c;
+  text-align: left;
+}
+.te-y span {
+  display: grid;
+  min-width: 0;
+}
+.te-y small {
+  color: #5a6474;
+}
+.te-y em {
+  font-style: normal;
+  font-weight: 700;
+  color: #1558c7;
+  white-space: nowrap;
+}
+.te-p footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem 0.7rem;
+  background: #171c26;
+}
+.te-q {
+  width: 100%;
+  font-size: 0.92em;
+}
+.te-w s {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.25rem;
+  border-radius: 50%;
+  background: #9aa5b8;
+  animation: tlw 1s infinite;
+}
+.te-w s:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.te-w s:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.te-p footer .te-w {
+  opacity: 0;
+  min-height: 2.6rem;
+}
+@keyframes tlw {
+  30% {
+    transform: translateY(-0.25rem);
+  }
+  60% {
+    transform: none;
+  }
+}
+.te-e {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.te-e h3 {
+  margin: 0 0 0.5rem;
+}
+.te-e .sc {
+  flex: 1;
+  min-height: 0;
+}
+.te-e section {
+  margin-bottom: 0.8rem;
+}
+.te-e section > b {
+  color: var(--m);
+  font-size: 0.85em;
+}
+.te-e button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--ln);
+  text-align: left;
+}
+.te-e button span {
+  display: grid;
+}
+.te-e small {
+  color: var(--m);
+}
+.te-e i {
+  font-style: normal;
+  white-space: nowrap;
+}
+.te-e .on i {
+  color: #7fe0a4;
+}
+.te-e .wt i {
+  color: #ffe27a;
+}
+.u-ut {
+  position: relative;
+}
+.u-ut .u-bd1 {
+  position: absolute;
+  right: -0.2rem;
+  top: -0.3rem;
+}
+
+/* отчёт скаута о молодом игроке */
+.yv .u-bd {
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  gap: 1rem;
+}
+.tb .yv .u-bd {
+  grid-template-columns: 19rem minmax(0, 1fr);
+  gap: 1.8rem;
+}
+.yv-l,
+.yv-r {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.yv-l .sc {
+  flex: 1;
+  min-height: 0;
+}
+.yv-l p {
+  margin: 0.3rem 0;
+  line-height: 1.35;
+}
+.yv-i {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.yv-i > div {
+  display: grid;
+  min-width: 0;
+}
+.yv-i > :first-child {
+  width: 3.6rem;
+  height: 3.6rem;
+  flex: none;
+}
+.yv-n {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+.yv-n span {
+  display: grid;
+  font-size: 0.78em;
+  color: var(--m);
+}
+.yv-n b {
+  font-size: 1.7em;
+  color: #fff;
+}
+.yv-a {
+  margin-top: 0.5rem;
+}
+.yv-a div {
+  display: grid;
+  grid-template-columns: 5.6rem 1fr 2.4rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  font-size: 0.9em;
+}
+.yv-a i {
+  height: 0.35rem;
+  border-radius: 0.2rem;
+  background: rgba(255, 255, 255, 0.16);
+}
+.yv-a u {
+  display: block;
+  height: 100%;
+  border-radius: 0.2rem;
+  background: #7fb2ff;
+}
+.yv-a b {
+  text-align: right;
+}
+.yv-g {
+  display: flex;
+  gap: 0.4rem;
+}
+.yv-g button,
+.yv-g p {
+  flex: 1;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 2.9rem;
+  padding: 0.2rem;
+  border-radius: 0.6rem;
+  background: rgba(8, 11, 18, 0.35);
+}
+.yv-g p {
+  background: none;
+}
+.yv-g small {
+  color: var(--m);
+  font-size: 0.72em;
+}
+.yv-g .on {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 0 0.08rem rgba(255, 255, 255, 0.6);
+}
+.yv-g .hi {
+  color: #7fe0a4;
+}
+.yv-g .lo {
+  color: #ff9a8f;
+}
+.yv-t {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin: 0.4rem 0 0.3rem;
+}
+.yv-t em {
+  font-style: normal;
+  margin-left: 0.3rem;
+}
+.yv-t small {
+  color: var(--m);
+  white-space: nowrap;
+}
+#yvc {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: 0.8rem;
+  background: #1d5529;
+}
+.yv-e {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.yv-e button {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.9rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.6rem;
+  background: rgba(8, 11, 18, 0.35);
+  text-align: left;
+  font-size: 0.8em;
+  line-height: 1.2;
+}
+.yv-e .on {
+  background: rgba(255, 243, 107, 0.92);
+  color: #15171c;
+}
+.yv-b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+.yv-b svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* прогулка по базе */
+.bz {
+  touch-action: none;
+  user-select: none;
+}
+.bz .u-hd {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  padding: 1.1rem 1.2rem;
+}
+.bz-c > div {
+  max-width: 24rem;
+}
+.bz .tk-ld {
+  z-index: 5;
+}
+.bz-l,
+.bz-c {
+  position: absolute;
+  z-index: 3;
+}
+.bz-l {
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bz-l span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.6rem;
+  background: rgba(10, 14, 22, 0.78);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+}
+.bz-l .no {
+  background: rgba(24, 86, 140, 0.85);
+}
+.bz-l .ok {
+  background: rgba(22, 98, 60, 0.85);
+}
+.bz-j {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.bz-j.on {
+  opacity: 1;
+}
+.bz-j:before {
+  content: '';
+  position: absolute;
+  left: -62px;
+  top: -62px;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+.bz-j i {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+}
+.bz-c {
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: 0 auto;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 92%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 1rem;
+  background: rgba(10, 14, 22, 0.86);
+  transform: translateY(140%);
+  opacity: 0;
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
+}
+.bz-c.on {
+  transform: none;
+  opacity: 1;
+}
+.bz-c p {
+  margin: 0.1rem 0 0;
+  font-size: 0.88em;
+  color: #c4ccda;
+}
+.bz-c .u-bt {
+  white-space: nowrap;
+}
+
+/* музей */
+.mz .kb-pan.flat {
+  background-image: url(img/klub/muzey.webp);
+}
+.mdz .kb-pan.flat {
+  background-image: url(img/klub/med.webp);
+}
+.mz-c .tro,
+.mz-c .cpic {
+  position: absolute;
+  inset: auto auto -0.4rem calc(var(--z) / -2);
+  width: var(--z);
+  height: var(--z);
+}
+.mz-k {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+}
+.mz-k > p {
+  margin: 0.2rem 0 0.5rem;
+}
+.mz-k .sc {
+  min-height: 0;
+  flex: 1;
+}
+.mz-r,
+.mz-p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.9rem;
+  border-bottom: 1px solid var(--ln);
+  text-align: left;
+}
+.mz-p {
+  justify-content: flex-start;
+}
+.mz-p i {
+  width: 1.2rem;
+  font-style: normal;
+}
+.mz-r span,
+.mz-p span {
+  display: grid;
+  min-width: 0;
+}
+.mz-k small {
+  color: var(--m);
+}
+
+.mdz .kb-pin span.no {
+  padding: 0 0.95rem;
+}

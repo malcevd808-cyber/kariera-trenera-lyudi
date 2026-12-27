@@ -1,0 +1,15 @@
+{
+  "name": "kariera-trenera",
+  "version": "4.3.0",
+  "private": true,
+  "description": "Карьера тренера: игра для Android на чистом JavaScript",
+  "scripts": {
+    "lib3": "bash game/lib3/build.sh",
+    "web": "bash game/build.sh",
+    "apk": "bash android/build_apk.sh",
+    "test": "python3 tests/run.py",
+    "format": "prettier --write \"game/src/{core,world,career,match,view,gfx,comp,store,ui1,ui2,ui3,ui4,ui5,data,mytro,grow3,feat,skip,chal,pressq,press,intro,music,cer,bust,kubki,gala,nui,nui2,nui3,nui4,nui5,nui6,media,deal,feed,days,tunnel,season,money,final,kab,klub,leto,sborn,sluchai,molod,telefon,baza,muzey,taktika3,pole3,pole3.speed}.js\" \"game/src/{style,gala,klub,taktika3,sborn,telefon}.css\" \"game/lib3/*.js\""
+  },
+  "prettier": { "printWidth": 110, "singleQuote": true, "arrowParens": "avoid", "trailingComma": "es5" },
+  "devDependencies": { "esbuild": "0.28.2", "prettier": "3.10.3", "three": "0.188.0" }
+}

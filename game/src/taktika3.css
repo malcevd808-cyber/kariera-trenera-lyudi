@@ -1,0 +1,271 @@
+/* тактика у доски: классы начинаются с tk- */
+.tk-g {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 19.5rem;
+  gap: 0.4rem 1rem;
+}
+.tb .tk-g {
+  grid-template-columns: minmax(0, 1fr) 20.5rem;
+  gap: 0.9rem 1.4rem;
+}
+.tk-pl {
+  grid-column: 1 / 3;
+  display: flex;
+  gap: 0.4rem;
+}
+.tk-pl > * {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border-radius: 0.35rem;
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.tb .tk-pl > * {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+.tk-pl .on {
+  background: #fff;
+  color: #0e1116;
+}
+.tk-f {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.tk-f canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tk-p {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+.tb .tk-p {
+  width: 4.8rem;
+}
+.tk-p img {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  background: rgba(8, 11, 24, 0.85);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0.35rem 0.6rem rgba(0, 0, 0, 0.55);
+}
+.tb .tk-p img {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+html:not(.tb) .tk-p:not(.on) b {
+  display: none;
+}
+/* на телефоне лицо меньше, а нажимать можно вокруг него */
+html:not(.tb) .tk-p {
+  min-width: 2.9rem;
+  width: auto;
+  min-height: 2.9rem;
+  justify-content: center;
+}
+.tk-p b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 0.1rem;
+  padding: 0 0.3rem;
+  border-radius: 0.2rem;
+  background: rgba(5, 10, 12, 0.82);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.62rem;
+  line-height: 1.5;
+}
+.tb .tk-p b {
+  font-size: 0.68rem;
+}
+.tk-p.on img {
+  box-shadow: 0 0 0 3px #ffd84a;
+}
+.tk-p.on b {
+  background: #ffd84a;
+  color: #0e1116;
+}
+.u-tkb .tk-r {
+  grid-area: 2 / 2 / 4 / 3;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.tk-tb {
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+}
+.tk-tb button {
+  flex: 1;
+  min-height: 2.75rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.85rem;
+}
+.tb .tk-tb button {
+  font-size: 1rem;
+}
+.tk-tb .on {
+  color: #fff;
+  font-weight: 700;
+  box-shadow: inset 0 -3px #fff;
+}
+.tk-r .u-ins {
+  flex: 1;
+  min-height: 0;
+}
+.tk-r .u-sg {
+  width: 100%;
+}
+.tk-r .u-sg button {
+  flex: 1;
+  min-height: 2.75rem;
+  padding: 0 0.2rem;
+}
+.tk-x {
+  padding: 0.35rem 0.8rem;
+  border-radius: 0.4rem;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.tb .tk-x {
+  font-size: 0.95rem;
+  padding: 0.7rem 1.1rem;
+}
+.tk-x p {
+  display: none;
+}
+.tb .tk-x p {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.tk-x div {
+  display: flex;
+  gap: 1.4rem;
+}
+.tk-x span {
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.72rem;
+}
+.tb .tk-x span {
+  font-size: 0.82rem;
+}
+.tk-x span b {
+  margin-left: 0.4rem;
+  color: #fff;
+  font-size: 0.85rem;
+}
+.tb .tk-x span b {
+  font-size: 1rem;
+}
+.tk-x .up {
+  color: #7be3a4;
+}
+.tk-x .dn {
+  color: #ff9c86;
+}
+.tk-h {
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.tk-h b,
+.tk-h span {
+  display: block;
+}
+.tk-h span {
+  color: rgba(255, 255, 255, 0.72);
+}
+.tk-n {
+  flex: none;
+  font-size: 0.85rem;
+}
+.tk-sg {
+  flex-wrap: wrap;
+}
+/* страница проступает на доске */
+@keyframes tk-in {
+  from {
+    opacity: 0;
+  }
+}
+.tk-in .u-hd,
+.tk-in .u-ft,
+.tk-in .tk-pl,
+.tk-in .tk-r,
+.tk-in .tk-p {
+  animation: tk-in 0.45s ease-out;
+}
+/* полёт */
+.tkf {
+  background: #0b0c10;
+}
+.tk-ld {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: #0b0c10;
+  color: #fff;
+  font-size: 1.4rem;
+  transition: opacity 0.45s;
+}
+.tk-ld.off {
+  opacity: 0;
+  pointer-events: none;
+}
+.tk-ld i {
+  width: 11rem;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.18);
+}
+.tk-ld u {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.3s;
+}
+.tkf .sg-s {
+  z-index: 5;
+  transition: opacity 0.3s;
+}
+.tkf .sg-s.off {
+  opacity: 0;
+}
+.tk-h small {
+  color: rgba(255, 255, 255, 0.6);
+}

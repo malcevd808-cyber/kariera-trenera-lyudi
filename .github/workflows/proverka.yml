@@ -1,0 +1,26 @@
+# Сборка, кадры и проверки. Запускается только когда меняется ci/job.sh, чтобы не тратить бесплатные минуты.
+# Итог кладётся одной записью в ветку out.
+name: proverka
+on:
+  push:
+    branches: [main]
+    paths: ['ci/job.sh']
+permissions:
+  contents: write
+concurrency:
+  group: proverka
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: job
+        run: mkdir -p /tmp/out && (bash ci/job.sh 2>&1 | tee /tmp/out/log.txt; echo "code ${PIPESTATUS[0]}" >> /tmp/out/log.txt)
+      - name: out
+        if: always()
+        run: |
+          cd /tmp/out && git init -q -b out . && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "итог ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out

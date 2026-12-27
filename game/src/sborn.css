@@ -1,0 +1,271 @@
+/* сборные: классы nt- */
+.u-nt .u-bd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.u-nt .sc {
+  flex: 1;
+  min-height: 0;
+}
+.nt-f {
+  font-style: normal;
+  font-size: 1.15em;
+  line-height: 1;
+}
+.nt-a {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 1.6rem;
+}
+.nt-l,
+.nt-q {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.u-nt h2 {
+  font-size: 0.95rem;
+  margin: 0;
+}
+.nt-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1.05rem;
+}
+.nt-h .m {
+  font-size: 0.8rem;
+}
+.nt-r {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--ln);
+}
+.nt-r.off {
+  opacity: 0.65;
+}
+.nt-p {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.9rem;
+  text-align: left;
+}
+.nt-p .fc {
+  width: 2.35rem;
+  height: 2.5rem;
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  object-fit: cover;
+  object-position: 50% 0;
+  align-self: end;
+}
+.nt-p small {
+  color: var(--m);
+}
+.nt-r .u-bt {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  font-size: 0.8rem;
+}
+.tb .nt-r .u-bt {
+  min-height: 1.9rem;
+}
+.nt-s {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+.nt-s b {
+  font-size: 1.15rem;
+  margin-left: 0.5rem;
+}
+.nt-s small {
+  color: var(--m);
+  min-width: 3rem;
+}
+.nt-x {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr 2.6rem 1fr;
+  align-items: center;
+  gap: 0 0.5rem;
+  padding: 0.42rem 0;
+  border-bottom: 1px solid var(--ln);
+}
+.nt-x > small {
+  color: var(--m);
+}
+.nt-x > span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.nt-x > b {
+  text-align: center;
+}
+.nt-x > b + span {
+  flex-direction: row;
+}
+.nt-x em {
+  grid-column: 2 / 5;
+  font-style: normal;
+  font-size: 0.8em;
+  color: var(--m);
+}
+.nt-x em i {
+  font-style: normal;
+  margin-right: 0.5rem;
+  white-space: nowrap;
+}
+.nt-x em .our {
+  color: #ffe27a;
+  font-weight: 700;
+}
+.nt-g2 {
+  columns: 2;
+  column-gap: 2rem;
+}
+.nt-g2 section {
+  margin-bottom: 0.9rem;
+}
+.nt-g2 .nt-x,
+.nt-g2 h2,
+.nt-g2 .nt-w {
+  break-inside: avoid;
+}
+.nt-g3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 1rem 1.6rem;
+  align-content: start;
+}
+.nt-w {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr 1.6rem 2.8rem 2rem;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  min-height: 2.1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--ln);
+}
+.nt-w.h {
+  min-height: 1.3rem;
+  color: var(--m);
+  font-size: 0.75em;
+}
+.nt-w i {
+  font-style: normal;
+  color: var(--m);
+  text-align: center;
+}
+.nt-w .nt-f {
+  color: inherit;
+}
+.nt-w b {
+  text-align: right;
+}
+.nt-w span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.nt-w.up > i:first-child {
+  color: #7be3a4;
+  font-weight: 700;
+}
+.nt-w.r {
+  grid-template-columns: 2rem 1fr 2.4rem 3rem;
+  min-height: 2.75rem;
+}
+.tb .nt-w.r {
+  min-height: 2rem;
+}
+.nt-c {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.nt-win {
+  font-size: 1.05rem;
+}
+.nt-b {
+  display: flex;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+.nt-b section {
+  flex: 1;
+  min-width: 9.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 0.5rem;
+}
+.nt-b h2 {
+  flex: none;
+}
+.nt-k {
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.4rem;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: 0.85em;
+}
+.nt-k small {
+  color: var(--m);
+}
+.nt-k span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--m);
+}
+.nt-k span b {
+  margin-left: auto;
+}
+.nt-k .w {
+  color: #fff;
+  font-weight: 700;
+}
+.u-tc .u-tv svg {
+  width: 1.7rem;
+  height: 1.7rem;
+  display: block;
+}
+
+.nt-pl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1rem 2rem;
+  align-content: start;
+}
+.nt-pl p {
+  margin: 0.3rem 0;
+}
+/* телефон: в узкой колонке «Их матчи» день стоит над командами */
+html:not(.tb) .nt-q .nt-x {
+  grid-template-columns: 1fr 2.2rem 1fr;
+}
+html:not(.tb) .nt-q .nt-x > small {
+  grid-column: 1 / 4;
+  font-size: 0.72em;
+}
+html:not(.tb) .nt-q .nt-x em {
+  grid-column: 1 / 4;
+}

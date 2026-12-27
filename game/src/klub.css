@@ -1,0 +1,1044 @@
+/* ---------- клуб. Свои классы начинаются с kb- ---------- */
+.kb-pl {
+  margin-top: 0.6rem;
+}
+.tb .kb-pl {
+  margin-top: 0.8rem;
+}
+.kb-pip {
+  display: inline-flex;
+  gap: 0.18rem;
+  flex: none;
+}
+.kb-pip i {
+  width: 0.62rem;
+  height: 0.28rem;
+  border-radius: 0.1rem;
+  background: rgba(255, 255, 255, 0.24);
+}
+.kb-pip .on {
+  background: #ffd36b;
+}
+.kb-bb {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 16, 0.62), rgba(5, 9, 16, 0.1) 45%),
+    url(img/klub/pole.webp) 62% 50% / cover;
+}
+.kb-bb .u-bf button {
+  grid-template-columns: 1.3rem minmax(0, 1fr) auto;
+}
+html:not(.tb) .kb-bb .u-bf button:nth-of-type(n) {
+  display: grid;
+  min-height: 2.05rem;
+}
+html:not(.tb) .kb-bb .u-bh span {
+  display: none;
+}
+.u-trn .u-bg {
+  background:
+    linear-gradient(90deg, var(--c) 12%, transparent 70%),
+    linear-gradient(0deg, var(--c), transparent 40%),
+    linear-gradient(var(--a), var(--a)),
+    url(img/klub/pole.webp) 60% 40% / cover;
+  background-blend-mode: normal, normal, multiply, normal;
+}
+.u-trn .u-bg svg,
+.u-trn .u-bg:before,
+.u-trn .u-bg:after {
+  opacity: 0.25;
+}
+/* стадион */
+.kb-sg {
+  width: 100%;
+}
+.kb-sg button {
+  flex: 1;
+}
+.kb-sg button:disabled {
+  opacity: 0.45;
+}
+.kb-sg .on:disabled {
+  opacity: 0.8;
+}
+.kb-hint {
+  padding: 0.4rem 0 0.1rem;
+  font-size: 0.92em;
+}
+.kl-w {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.35rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--ln);
+  line-height: 1.3;
+}
+.kl-w:disabled {
+  opacity: 0.5;
+}
+button.kl-w:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+.kl-w small {
+  display: block;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.86em;
+}
+.kl-w > .wd {
+  flex: none;
+  white-space: nowrap;
+}
+.kb-st .u-or h3 {
+  margin-bottom: 0.35rem;
+}
+/* база */
+.kb-pan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b1016;
+  touch-action: none;
+}
+.kb-pan canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.kb-pan.ok:not(.flat) canvas {
+  opacity: 1;
+}
+.kb-pan.flat {
+  background: #0b1016 url(img/klub/baza.webp) repeat-x;
+  background-size: auto 170%;
+}
+.kb-pan:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(5, 9, 16, 0.82), transparent 24%, transparent 66%, rgba(5, 9, 16, 0.8));
+}
+.kb-ba {
+  touch-action: none;
+}
+.kb-ba .u-bd {
+  pointer-events: none;
+}
+.kb-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 1;
+  visibility: hidden;
+}
+.kb-pin span {
+  position: absolute;
+  left: 0;
+  bottom: 0.7rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 0.95rem 0 0.35rem;
+  border-radius: 1.4rem;
+  background: rgba(6, 10, 18, 0.78);
+  box-shadow: inset 0 0 0 0.065rem rgba(255, 255, 255, 0.4);
+  color: #fff;
+  white-space: nowrap;
+}
+.tb .kb-pin span {
+  min-height: 2.2rem;
+}
+.kb-pin span:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.62rem;
+  width: 0.1rem;
+  height: 0.62rem;
+  background: rgba(255, 255, 255, 0.8);
+}
+.kb-pin b {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  font: 900 0.86rem/1 'Flex Wide';
+}
+.tb .kb-pin b {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.kb-pin.on span {
+  background: #fff;
+  color: #0e1116;
+}
+.kb-pin.on b {
+  background: #0e1116;
+  color: #fff;
+}
+.kb-pin i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #ffd36b;
+}
+.kb-card {
+  position: absolute;
+  right: 0;
+  bottom: 0.3rem;
+  width: 18rem;
+  padding: 0.75rem 0.95rem 0.8rem;
+  border-radius: 0.65rem;
+  background: rgba(6, 10, 18, 0.86);
+  pointer-events: auto;
+  line-height: 1.35;
+}
+.tb .kb-card {
+  width: 19.5rem;
+  padding: 1.05rem 1.25rem 1.1rem;
+}
+.kb-card p {
+  margin-top: 0.2rem;
+}
+.kb-ct {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.kb-card .u-pr {
+  margin-top: 0.5rem;
+}
+.kb-card .u-bt:disabled {
+  opacity: 0.5;
+}
+/* штаб */
+.kb-f {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1c222c;
+  box-shadow: 0 0 0 0.065rem rgba(255, 255, 255, 0.34);
+}
+.kb-f img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.kb-f svg {
+  width: 56%;
+  height: 56%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kb-f.big {
+  width: 4.4rem;
+  height: 4.4rem;
+}
+.tb .kb-f.big {
+  width: 6.4rem;
+  height: 6.4rem;
+}
+.kb-sf .u-bd {
+  display: flex;
+  gap: 1.2rem;
+}
+.tb .kb-sf .u-bd {
+  gap: 2.4rem;
+}
+.kb-sl {
+  flex: 1;
+  min-width: 0;
+}
+.kb-sr {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.4rem;
+  text-align: left;
+  line-height: 1.25;
+}
+.tb .kb-sr {
+  min-height: 3.75rem;
+}
+.kb-sr.on {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.13));
+  box-shadow: inset 0 0 0 0.065rem rgba(255, 255, 255, 0.34);
+}
+.kb-sr > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.kb-sr b,
+.kb-sr small {
+  display: block;
+}
+.kb-sr small {
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.88em;
+}
+.kb-sd {
+  width: 19rem;
+  flex: none;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.tb .kb-sd {
+  width: 21rem;
+  padding-top: 0.5rem;
+}
+.kb-sh {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+.tb .kb-sh {
+  margin-bottom: 1.1rem;
+}
+.kb-sh .wd {
+  display: block;
+}
+.kb-sd .u-f3 {
+  margin-top: 0.6rem;
+}
+.tb .kb-sd .u-f3 {
+  margin-top: 1.1rem;
+}
+.kb-bs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.tb .kb-bs {
+  margin-top: 1.1rem;
+}
+.kb-bs .u-bt {
+  flex: 1 0 auto;
+}
+.kb-lv {
+  display: block;
+  font-size: 0.82em;
+  color: rgba(255, 255, 255, 0.64);
+}
+/* кабинет президента */
+.kb-cab {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10, 5, 2, 0.35), rgba(10, 5, 2, 0.05) 42%, rgba(10, 5, 2, 0.62)),
+    linear-gradient(rgba(10, 5, 2, 0.72), transparent 24%, transparent 55%, rgba(10, 5, 2, 0.8)),
+    url(img/klub/kabinet.webp) 40% 40% / cover;
+}
+.kb-pr .u-bd {
+  bottom: 1rem;
+}
+.kb-say {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 24rem;
+  max-width: 50%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8rem;
+}
+.kb-say > div {
+  padding: 0.7rem 0.95rem 0.8rem;
+  border-radius: 0.8rem 0.8rem 0.8rem 0.15rem;
+  background: rgba(8, 6, 4, 0.84);
+  line-height: 1.35;
+}
+.kb-say small {
+  color: rgba(255, 255, 255, 0.64);
+}
+.tb .kb-say p {
+  font-size: 1.12em;
+}
+.kb-ask {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 19rem;
+  padding: 0.75rem 1rem 0.9rem;
+  border-radius: 0.65rem;
+  background: rgba(8, 6, 4, 0.84);
+  line-height: 1.35;
+}
+.tb .kb-ask {
+  width: 21.5rem;
+  padding: 1.1rem 1.3rem 1.25rem;
+}
+.kb-ask .wd {
+  display: block;
+  margin: 0.15rem 0;
+}
+.kb-ln2 {
+  margin-top: 0.4rem;
+}
+.kb-ln2 div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.24rem 0;
+  border-bottom: 1px solid var(--ln);
+}
+.tb .kb-ln2 div {
+  padding: 0.42rem 0;
+}
+.kb-ln2 span {
+  color: rgba(255, 255, 255, 0.76);
+}
+.kb-tip {
+  margin: 0 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  line-height: 1.35;
+}
+.kb-tip b,
+.kb-tip small {
+  display: block;
+}
+.kb-tip small {
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.9em;
+}
+html:not(.tb) .kb-bs .u-bt {
+  padding: 0 0.8rem;
+}
+
+/* ---------- предсезонка и итоги ---------- */
+.kb-ps .kb-sr {
+  min-height: 3.6rem;
+}
+.tb .kb-ps .kb-sr {
+  min-height: 4.4rem;
+}
+.kb-ps .kb-sr small {
+  white-space: normal;
+}
+.kb-ps button.kb-sr small {
+  white-space: nowrap;
+}
+.kl-pt {
+  display: block;
+  line-height: 1.2;
+}
+.kb-mr {
+  display: grid;
+  grid-template-columns: 3.6rem 1.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 1.95rem;
+  border-bottom: 1px solid var(--ln);
+}
+.tb .kb-mr {
+  min-height: 2.7rem;
+}
+.kb-mr .bdg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.tb .kb-mr .bdg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.kb-sl .kb-mr {
+  grid-template-columns: 1.2rem 1.8rem minmax(0, 1fr) 2rem 1.6rem;
+  min-height: 2.6rem;
+  text-align: left;
+}
+.kb-sl .kb-mr.me {
+  color: #ffd36b;
+}
+.kb-m4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 1.2rem;
+  margin-top: 0.5rem;
+  line-height: 1.25;
+}
+.tb .kb-m4 {
+  gap: 1rem 1.6rem;
+  margin-top: 1.2rem;
+}
+.kb-m4 > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.kb-m4 b {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  font-size: 0.94em;
+}
+.kb-ps .kb-bs .u-bt:disabled {
+  opacity: 0.7;
+}
+/* шаги итогов */
+.kb-sm {
+  color: #fff;
+}
+.kb-cf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kb-top {
+  position: absolute;
+  z-index: 3;
+  left: 1.2rem;
+  right: 1.2rem;
+  top: 0.55rem;
+}
+.tb .kb-top {
+  left: 2.2rem;
+  right: 2.2rem;
+  top: 1rem;
+}
+.kb-seg {
+  display: flex;
+  gap: 0.3rem;
+}
+.kb-seg i {
+  flex: 1;
+  height: 0.2rem;
+  border-radius: 0.1rem;
+  background: rgba(255, 255, 255, 0.28);
+}
+.kb-seg .on {
+  background: #fff;
+}
+.kb-th {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.35rem;
+}
+.tb .kb-th {
+  margin-top: 0.7rem;
+}
+.kb-th .bdg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.kb-th .u-bt {
+  margin-left: auto;
+}
+.kb-ft {
+  position: absolute;
+  z-index: 3;
+  left: 1.2rem;
+  right: 1.2rem;
+  bottom: 0.6rem;
+  display: flex;
+  justify-content: space-between;
+}
+.tb .kb-ft {
+  left: 2.2rem;
+  right: 2.2rem;
+  bottom: 1.3rem;
+}
+.kb-v {
+  position: absolute;
+  left: 1.4rem;
+  right: 1.4rem;
+  top: 3.9rem;
+  bottom: 3.9rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.tb .kb-v {
+  left: 4rem;
+  right: 4rem;
+  top: 5.6rem;
+  bottom: 5.2rem;
+  gap: 4rem;
+}
+.kb-l,
+.kb-rx {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+.kb-l > .wd {
+  display: block;
+  line-height: 1.1;
+}
+.kb-l .u-f3 {
+  margin-top: 0.8rem;
+  max-width: 24rem;
+}
+.tb .kb-l .u-f3 {
+  margin-top: 1.8rem;
+}
+.kb-hu {
+  font-size: 4.4rem;
+}
+.kb-hu small {
+  margin-left: 0.1rem;
+  font-size: 1.1rem;
+}
+.tb .kb-hu {
+  font-size: 8.4rem;
+}
+.tb .kb-hu small {
+  font-size: 1.7rem;
+}
+.kb-tr {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+.kb-tr > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.kb-tr .bdg,
+.kb-tr .tro {
+  position: static;
+  width: 10rem;
+  height: 10rem;
+}
+.tb .kb-tr .bdg,
+.tb .kb-tr .tro {
+  width: 19rem;
+  height: 19rem;
+}
+.kb-tr.n2 .tro {
+  width: 8rem;
+  height: 9rem;
+}
+.kb-tr.n3 .tro {
+  width: 6rem;
+  height: 7rem;
+}
+.tb .kb-tr.n2 .tro {
+  width: 13rem;
+  height: 15rem;
+}
+.tb .kb-tr.n3 .tro {
+  width: 9rem;
+  height: 11rem;
+}
+.kb-sm .u-hr {
+  left: auto;
+  right: 3.4rem;
+  top: auto;
+  bottom: -3.9rem;
+  width: 18.5rem;
+  height: 18.5rem;
+}
+.tb .kb-sm .u-hr {
+  right: -5.5rem;
+  bottom: -5.2rem;
+  width: 34rem;
+  height: 34rem;
+}
+.k-be .kb-l,
+.k-br .kb-l {
+  flex: none;
+  width: 60%;
+}
+.kb-n3 {
+  display: flex;
+  gap: 1.8rem;
+  margin: 0.9rem 0 0.7rem;
+}
+.tb .kb-n3 {
+  gap: 2rem;
+  margin: 2rem 0 1.6rem;
+}
+.kb-n3 .wd {
+  display: block;
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+.tb .kb-n3 .wd {
+  font-size: 2.3rem;
+}
+.kb-n3 span {
+  color: rgba(255, 255, 255, 0.76);
+}
+.kb-2 {
+  margin-top: 0.3rem;
+}
+.kb-2 b {
+  display: inline-block;
+  width: 1.1rem;
+}
+.kb-up {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 0.6rem 0 0.7rem;
+  font-size: 2rem;
+}
+.tb .kb-up {
+  gap: 1.8rem;
+  margin: 1.6rem 0;
+  font-size: 3.6rem;
+}
+.kb-up span {
+  opacity: 0.6;
+}
+.kb-up b {
+  font-size: 1.7em;
+  line-height: 1;
+}
+.kb-up i {
+  width: 2.2rem;
+  height: 0.2rem;
+  background: currentColor;
+  position: relative;
+}
+.kb-up i:after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: solid currentColor;
+  border-width: 0.2rem 0.2rem 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+.kb-d2 {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 1rem;
+  align-items: stretch;
+  justify-content: center;
+}
+.tb .kb-d2 {
+  gap: 2rem;
+}
+.kb-dl,
+.kb-rc > div {
+  flex: 1;
+  min-width: 0;
+  max-width: 30rem;
+  padding: 0.75rem 1.1rem 0.85rem;
+  border-radius: 0.65rem;
+  background: rgba(5, 9, 16, 0.5);
+}
+.tb .kb-dl,
+.tb .kb-rc > div {
+  padding: 1.5rem 1.8rem 1.6rem;
+}
+.kb-dp {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0.35rem 0 0.5rem;
+  line-height: 1.3;
+}
+.kb-dp > div {
+  min-width: 0;
+}
+.kb-dp .wd {
+  display: block;
+}
+.kb-dp > .fc,
+.kb-dp > .bdg {
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.tb .kb-dp > .fc,
+.tb .kb-dp > .bdg {
+  width: 6.5rem;
+  height: 6.5rem;
+}
+.tb .kb-dp {
+  margin: 1rem 0 1.2rem;
+}
+.kb-w2 {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.tb .kb-w2 {
+  margin-top: 1.2rem;
+  font-size: 2.4rem;
+}
+.kb-rw {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.28rem 0;
+  border-bottom: 1px solid var(--ln);
+  line-height: 1.25;
+}
+.tb .kb-rw {
+  padding: 0.8rem 0;
+}
+.kb-rw span b,
+.kb-rw small {
+  display: block;
+}
+.kb-rw small:not(.up) {
+  color: rgba(255, 255, 255, 0.7);
+}
+.kb-rw small {
+  font-size: 0.86em;
+}
+.kb-rw .wd {
+  font-size: 1.15rem;
+}
+.tb .kb-rw .wd {
+  font-size: 1.7rem;
+}
+.k-tm .kb-v {
+  top: 3.6rem;
+  bottom: 0.4rem;
+  align-items: stretch;
+  gap: 1rem;
+}
+.tb .k-tm .kb-v {
+  top: 5.2rem;
+  bottom: 1rem;
+}
+.kb-pi {
+  flex: none;
+  width: 60%;
+  margin-left: 5.2rem;
+  display: flex;
+}
+.kb-pi .u-pp {
+  pointer-events: none;
+}
+.kb-pi .me .u-pn {
+  color: #ffd36b;
+}
+.kb-tt {
+  align-self: center;
+  line-height: 1.35;
+}
+.kb-tt .wd {
+  display: block;
+  margin: 0.2rem 0 0.5rem;
+  line-height: 1.15;
+}
+.kb-g {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.28rem 0;
+  line-height: 1.3;
+}
+.tb .kb-g {
+  padding: 0.55rem 0;
+  font-size: 1.1em;
+}
+.kb-g svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+  fill: none;
+  stroke: #7be07b;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kb-g.no svg {
+  stroke: #ff8a7a;
+}
+.kb-gl .kb-hu {
+  font-size: 3rem;
+}
+.tb .kb-gl .kb-hu {
+  font-size: 6rem;
+}
+.kb-bd {
+  padding: 1rem 1.2rem;
+  border-radius: 0.65rem;
+  background: rgba(5, 9, 16, 0.5);
+  line-height: 1.4;
+}
+.tb .kb-bd {
+  padding: 2rem;
+}
+.kb-bd .kb-f {
+  float: left;
+  margin: 0 1rem 0.5rem 0;
+}
+.kb-bd small {
+  color: rgba(255, 255, 255, 0.7);
+}
+.tb .kb-bd p {
+  font-size: 1.2em;
+}
+.kb-bd .u-br,
+.kb-bd > :last-child {
+  clear: both;
+}
+.kb-nx {
+  padding: 0.6rem 1.1rem;
+  border-radius: 0.65rem;
+  background: rgba(5, 9, 16, 0.5);
+}
+.tb .kb-nx {
+  padding: 2rem;
+}
+.kb-nx p {
+  padding: 0.24rem 0;
+  border-bottom: 1px solid var(--ln);
+}
+.tb .kb-nx p {
+  padding: 0.7rem 0;
+}
+.kb-nx p:last-child {
+  border: 0;
+}
+.kb-v > * {
+  animation: kbin 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.kb-v > :nth-child(2) {
+  animation-delay: 0.09s;
+}
+.kb-v > .u-hr {
+  animation-name: kbfd;
+}
+.bk .kb-v > * {
+  animation-duration: 0.01s;
+  animation-delay: 0s;
+}
+@keyframes kbin {
+  from {
+    opacity: 0;
+    transform: translateX(1.6rem);
+  }
+}
+@keyframes kbfd {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-v > * {
+    animation: none;
+  }
+}
+html:not(.tb) .kb-ps .kb-pip i {
+  width: 0.46rem;
+}
+html:not(.tb) .kb-ps .kb-bs {
+  margin-top: 0.5rem;
+}
+
+/* база: слева здания, справа всё, что можно попросить */
+.kb-one .u-b,
+.kb-one {
+  --kg: 1rem;
+}
+.kb-li {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.kb-li button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.15rem 0.6rem;
+  min-height: 3.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.07);
+  text-align: left;
+}
+.tb .kb-li button {
+  min-height: 5.2rem;
+}
+.kb-li button.on {
+  background: #fff;
+  color: #0e1116;
+}
+.kb-li small {
+  grid-column: 1/-1;
+  opacity: 0.72;
+}
+.kb-de {
+  position: absolute;
+  inset: 0 0 0 calc(34% + var(--kg));
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.6rem;
+  background: rgba(6, 10, 18, 0.55);
+}
+.kb-de h3 {
+  margin: 0.8rem 0 0.1rem;
+  opacity: 0.7;
+}
+.kb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.3rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--ln);
+}
+.kb-row > span {
+  display: grid;
+  min-width: 0;
+}
+.kb-row small {
+  color: var(--m);
+}
+.kb-row em {
+  font-style: normal;
+  color: var(--m);
+  text-align: right;
+}
+.kb-row em.ok {
+  color: var(--g, #57d08a);
+}
+.kb-row .u-bt {
+  flex: none;
+  width: 11.5rem;
+  justify-content: center;
+  text-align: center;
+}
