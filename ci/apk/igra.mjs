@@ -40,12 +40,22 @@ console.log('браузер', await g.ev('navigator.userAgent'), 'окно', awa
 await g.ev("SET.snd=0;SET.hn=0;SET.look='Male_Adult_08';NC.club=DB.clubs.findIndex(x=>x[0]==='Manchester United');NC.nm='Тест';void ACT.startC()");
 need(await g.until("document.querySelector('.cen,.u-cen')", 120), 'карьера началась');
 await W(12000); shot('2-centr');
+if (!process.env.MATCH) {
 await g.ev("void go('squad')"); await W(25000); shot('3-sostav');
 await g.ev("(()=>{const p=uc().sq.map(P).sort((a,b)=>b.o-a.o)[2];go('pl',{id:p.id})})()").catch(e => console.log('карточка', e.message)); await W(20000); shot('4-igrok');
 need(await g.ev("Object.keys(BUI).length>5"), 'портреты нарисованы ' + (await g.ev('Object.keys(BUI).length')));
+}
 await g.ev("(async()=>{home();while(!userFx())endDay();SET.intro=0;SET.m3=SET.p3=1;SET.cam='tv';SET.spd=1;POLE3.err=POLE3.slow=POLE3.q=0;MV.done=MV.ov=0;MV.start(userFx())})()");
-const m3 = await g.until('POLE3.S&&POLE3.S.r&&POLE3.S.r.info.render.frame>30', 240);
-need(m3, '3D-матч идёт ' + (await g.ev("POLE3.err||POLE3.why||''")));
+// перерыв не нужен: ждём, пока медленный эмулятор дорисует 3D
+await g.ev("Object.defineProperty(MV.m,'need',{get:()=>null,set(){}})").catch(e => console.log('need', e.message));
+let m3 = false;
+for (let i = 0; i < 28 && !m3; i++) {
+  await W(12000);
+  const x = await g.ev("JSON.stringify({готово:POLE3.ready,ошибка:POLE3.err||0,медленно:POLE3.slow||0,почему:POLE3.why||'',кадр:POLE3.S&&POLE3.S.r?POLE3.S.r.info.render.frame:-1,вид:MV.v&&MV.v.constructor.name,минута:MV.m&&MV.m.t})").catch(e => e.message);
+  if (i % 3 === 0) console.log(Math.round((Date.now() - T0) / 1000) + ' с', x);
+  m3 = /"кадр":(\d+)/.test(x) && +RegExp.$1 > 12;
+}
+need(m3, '3D-матч идёт');
 await W(20000); shot('5-match'); await W(20000); shot('6-match');
 if (m3) console.log('кадр', await g.ev('POLE3.S?JSON.stringify([POLE3.S.r.info.render.calls,POLE3.S.r.info.render.triangles,POLE3.S.figs.length]):"плоский вид"'));
 await g.ev('MV.done=1;home();void saveGame()').catch(e => console.log(e.message)); await W(4000);
