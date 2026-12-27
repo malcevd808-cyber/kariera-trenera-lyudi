@@ -1,7 +1,25 @@
 #!/bin/bash
-# Первый запуск: ничего не ставится, только то, что уже есть на сервере GitHub
+# bash ci/job.sh <часть>: test-<имя>, lab-<сцена>, dump, kadry-<вид>
 set -u
-google-chrome --version; node -v; python3 -V; nproc
-npm run web
-KLUB="Manchester United" timeout 400 node tools/kadry.mjs sostav
-mkdir -p /tmp/out/sostav && cp kadry/*.jpg /tmp/out/sostav/
+P=$1; O=/tmp/out; mkdir -p $O
+S=$(date +%s); t() { echo "[$(( $(date +%s) - S )) с] $*"; }
+sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null
+npm ci --no-audit --no-fund 2>&1 | tail -3; t npm
+case $P in
+  dump) node ci/dump.mjs $O; exit $? ;;
+esac
+npm run lib3 2>&1 | tail -4 || exit 1; t lib3
+ls -la game/src/trx.js
+npm run web 2>&1 | tail -1; t web
+case $P in
+  test-*)
+    pip install --quiet --break-system-packages playwright==1.* Pillow 2>&1 | tail -2; t pip
+    X=${P#test-}
+    WWW=$PWD/game/dist timeout 1200 python3 tests/${X%%+*}.py $(echo "$X" | grep -o '+.*' | tr '+' ' ')
+    c=$?; t "тест $X код $c"; mkdir -p $O/out; cp -r tests/out/. $O/out/ 2>/dev/null; exit $c ;;
+  kadry-*)
+    KLUB="${KLUB:-Manchester United}" timeout 600 node tools/kadry.mjs ${P#kadry-}; c=$?
+    mkdir -p $O/kadry; cp kadry/*.jpg $O/kadry/; exit $c ;;
+  lab-*)
+    timeout 900 node ci/lab.mjs ci/lab/${P#lab-}.js $O; c=$?; t "lab код $c"; exit $c ;;
+esac

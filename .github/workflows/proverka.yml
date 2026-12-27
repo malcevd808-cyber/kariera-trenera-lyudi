@@ -1,26 +1,46 @@
-# Сборка, кадры и проверки. Запускается только когда меняется ci/job.sh, чтобы не тратить бесплатные минуты.
-# Итог кладётся одной записью в ветку out.
+# Сборка, кадры и проверки. Запускается только когда меняется ci/plan.txt, чтобы не тратить бесплатные минуты.
+# Каждая строка плана: отдельная часть, bash ci/job.sh <часть>. Итог части: ветка out-<часть>.
 name: proverka
 on:
   push:
-    branches: [main]
-    paths: ['ci/job.sh']
+    branches: [main, work]
+    paths: ['ci/plan.txt']
 permissions:
   contents: write
-concurrency:
-  group: proverka
-  cancel-in-progress: true
 jobs:
-  run:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
     steps:
       - uses: actions/checkout@v4
+      - id: p
+        run: echo "parts=$(grep -v '^#' ci/plan.txt | grep . | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJson(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/pip
+          key: deps-${{ hashFiles('package-lock.json') }}
       - name: job
-        run: mkdir -p /tmp/out && (bash ci/job.sh 2>&1 | tee /tmp/out/log.txt; echo "code ${PIPESTATUS[0]}" >> /tmp/out/log.txt)
+        env:
+          PART: ${{ matrix.part }}
+        run: mkdir -p /tmp/out && (bash ci/job.sh "$PART" 2>&1 | tee /tmp/out/log.txt; echo "code ${PIPESTATUS[0]}" >> /tmp/out/log.txt)
       - name: out
         if: always()
+        env:
+          PART: ${{ matrix.part }}
         run: |
-          cd /tmp/out && git init -q -b out . && git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -q -m "итог ${GITHUB_SHA}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out
+          cd /tmp/out && git init -q -b "out-$PART" . && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "итог $PART ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "out-$PART"
