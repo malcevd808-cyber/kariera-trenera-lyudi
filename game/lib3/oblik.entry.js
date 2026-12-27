@@ -133,10 +133,10 @@ function stance(m, ob, U, back) {
   d = Math.atan2(Math.sin(d), Math.cos(d));
   turn(n, Y, d * 0.4);
   turn(h, Y, d * 0.6);
-  // подбородок чуть приподнят, голова чуть набок
+  // взгляд на уровне камеры, голова чуть набок
   const p = Math.asin(clamp(face().y, -1, 1)),
     X = new V3(E3.z, 0, -E3.x);
-  turn(h, X, p - (0.035 + 0.035 * r(5)));
+  turn(h, X, p - (-0.05 + 0.03 * r(5)));
   turn(h, face().clone(), r(6) * 0.075);
   h.getWorldPosition(E1);
   m.g.position.x = -E1.x + sd * 0.012;
@@ -293,7 +293,7 @@ export class Kit {
     m.map = a;
     if (big) {
       m.normalMap = n;
-      m.normalScale.set(0.62, 0.62);
+      m.normalScale.setScalar(ob.sk > 6 ? 0.36 : 0.62);
     }
     U.tM.value = M;
     U.tZ.value = Z;

@@ -1485,12 +1485,17 @@ export class Pole3 extends Press {
     const m = new T.MeshStandardMaterial({ map, alphaTest: 0.4, roughness: 0.74, side: T.DoubleSide });
     // к концу матча лицо блестит от пота: голова лежит в правом верхнем углу листа
     this.swU = this.swU || { value: 0 };
+    this.wtU = this.wtU || { value: this.wet ? 1 : 0 };
     m.onBeforeCompile = q => {
       q.uniforms.uSw = this.swU;
+      q.uniforms.uWt = this.wtU;
       q.fragmentShader = q.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uSw;')
+        .replace('#include <common>', '#include <common>\nuniform float uSw,uWt;')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif(vMapUv.x>.667&&vMapUv.y<=.5)normal=normalize(vNormal);')
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(vMapUv.x>.667&&vMapUv.y>.5)roughnessFactor=mix(.6,.34,uSw);');
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+// пот виден после часа игры, под дождём мокрые волосы и форма темнее и блестят
+if(vMapUv.x>.667){if(vMapUv.y>.5)roughnessFactor=mix(.6,.32,max(smoothstep(.5,.92,uSw),uWt));else{diffuseColor.rgb*=1.-.45*uWt;roughnessFactor=mix(roughnessFactor,.36,uWt);}}
+else{diffuseColor.rgb*=1.-.16*uWt;roughnessFactor=mix(roughnessFactor,.52,uWt);}`);
       if (tk) tkan(q, tk, 1);
     };
     m.customProgramCacheKey = () => (tk ? 'man2' : 'man1');

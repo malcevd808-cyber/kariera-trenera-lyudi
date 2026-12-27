@@ -1061,6 +1061,12 @@ export function strandMat(tex, vs) {
     uSp: { value: 1 },
     tV: { value: vs },
   });
+  // край волоска прозрачен, но сквозь бороду и причёску не должен просвечивать фон страницы
+  m.blending = T.CustomBlending;
+  m.blendSrc = T.OneFactor;
+  m.blendDst = T.ZeroFactor;
+  m.blendSrcAlpha = T.OneFactor;
+  m.blendDstAlpha = T.OneMinusSrcAlphaFactor;
   m.onBeforeCompile = q => {
     Object.assign(q.uniforms, U);
     q.vertexShader = q.vertexShader
@@ -1084,7 +1090,7 @@ float al=smoothstep(.02,1.,tt.g);
 if(vS.z>2.5){float s=texture2D(tV,vMapUv).r,k=saturate(vS.z-3.),t=1.-vS.x*mix(1.08,.26,vS.y);gS=(s-.5)*.8;gA=mix(.5,1.,vS.y);
  hc=mix(mix(uC0,uB0,k),mix(uC1,uB1,k),saturate(vS.y*.5+(s-.55)*.9))*(.72+.42*s);
  hc=mix(hc,vec3(.52,.51,.50),step(1.-uG,fract(sin(floor(s*61.)*12.9898)*43758.5))*.7);al=smoothstep(t-.07,t+.07,s);}
-hc*=mix(1.,.55,uWet);diffuseColor=vec4(hc,al);`
+hc*=mix(1.,.5,uWet);diffuseColor=vec4(hc,al);`
       )
       .replace(
         '#include <normal_fragment_begin>',
@@ -1099,7 +1105,7 @@ void RE_Direct_Hair(const in IncidentLight L,const in vec3 P,const in vec3 N,con
  vec3 h=normalize(L.direction+V);float vis=saturate(nl*1.6+.35)*gA;
  float a=dot(normalize(t+N*(.10+gS*.22)),h),b=dot(normalize(t-N*(.16-gS*.25)),h);
  float s1=pow(max(0.,1.-a*a),mix(55.,110.,uWet)),s2=pow(max(0.,1.-b*b),14.);
- float sp=vS.z>2.5?mix(uSp*.7,.22,saturate(vS.z-3.)):vS.z>.5?.3:uSp;R.directSpecular+=L.color*vis*(s1*mix(.035*sp,.16,uWet)+s2*M.diffuseContribution*.38*sp);}
+ float sp=vS.z>2.5?mix(uSp*.7,.22,saturate(vS.z-3.)):vS.z>.5?.3:uSp;R.directSpecular+=L.color*vis*(s1*mix(.035*sp,vS.z>2.5?.018:.055,uWet)+s2*M.diffuseContribution*.38*sp);}
 #undef RE_Direct
 #define RE_Direct RE_Direct_Hair
 // отражения комнаты на волосах не видны, а стоят дорого: остаётся рассеянный свет

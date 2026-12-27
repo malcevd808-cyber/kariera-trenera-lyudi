@@ -289,6 +289,17 @@ export class Golovy {
     // у основы веки прикрыты сильнее, чем у бодрого человека
     this.spread(o, 'u.wide', (ob.fem ? 0.25 : 1.15) + rnd() * 0.12);
     if (md) for (const k in md) this.spread(o, 'u.' + k, md[k]);
+    // свод черепа шире и ниже: у основы он сужается кверху
+    const Y = H.org[1];
+    for (let i = 0; i < o.length; i += 3) {
+      const t = (o[i + 1] + Y - 169) / 11;
+      if (t <= 0) continue;
+      const a = ss(0, 0.45, t),
+        b = ss(0.45, 1, t);
+      o[i] *= 1 + 0.05 * a + 0.13 * b;
+      o[i + 2] *= 1 + 0.07 * b;
+      if (t > 0.45) o[i + 1] -= (t - 0.45) * 11 * 0.14;
+    }
     return o;
   }
   normals(p) {
@@ -390,7 +401,7 @@ float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
 vec4 ln(float th){float x=clamp(th/3.14159265*${LN - 1}.,0.,${LN - 1}.);int i=int(min(x,${LN - 2}.));return mix(uL[i],uL[i+1],x-float(i));}
 vec3 toL(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
-float gAO=1.,gTh=.12,gR=.6,gEye=0.,gHair=0.;
+float gAO=1.,gTh=.12,gR=.6,gEye=0.,gHair=0.,gLid=1.;vec2 gE=vec2(0.);vec3 gNc;float gCat=0.;
 `;
 // цвет в точке. Та же формула в JS: Paint.low
 const COLOR = `
@@ -403,7 +414,7 @@ if(vC.z<.5){
  vec2 sp=vMapUv+uSeed*.017;float s1=vn(sp*34.)-.5,s2=vn(sp*88.+7.)-.5,s3=vn(sp*230.+3.)-.5;
  base*=1.+(s1*.10+s2*.09+s3*.09*clamp(1.6-fwidth(vMapUv.y)*230.,0.,1.))*vec3(.55,1.,1.25)+(vn(sp*47.+19.)-.5)*vec3(.05,-.02,-.06);
  col=uTone*base;
- float red=zz.g*(.12+.55*uBs)+(vn(vMapUv*22.+uSeed)-.5)*.16;col*=mix(vec3(1.),uRed,clamp(red,0.,1.));
+ float red=zz.g*(.08+.42*uBs)+(vn(vMapUv*22.+uSeed)-.5)*.16;col*=mix(vec3(1.),uRed,clamp(red,0.,1.));
  col*=mix(vec3(1.),uLip,zz.r);
  if(uFk>.01){float m=smoothstep(.95,.35,th)*smoothstep(-.8,-.45,ph)*smoothstep(.3,-.12,ph);for(int j=0;j<2;j++){vec2 q=vMapUv*(j==0?vec2(250.,200.):vec2(390.,330.))+uSeed+float(j)*7.3,c=floor(q);float r=h1(c),c2=vn(q*.13);float d=length((fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.85)*vec2(1.,.8+.5*fract(r*3.)));col*=1.-smoothstep(.34,.04,d)*step(1.-uFk*(.25+.6*c2),fract(r*29.))*m*(.10+.22*fract(r*41.));}}
  {vec2 q=vMapUv*vec2(26.,24.)+uSeed*3.1,c=floor(q);float r=h1(c);float d=length(fract(q)-.5-(vec2(fract(r*7.),fract(r*13.))-.5)*.7);col*=1.-smoothstep(.075,.04,d*(1.+fract(r*31.)))*step(.968,fract(r*19.))*.5*step(ph,L.x-.05);}
@@ -411,10 +422,10 @@ if(vC.z<.5){
  vec2 b=vec2((th-uBr.x)/uBr.y,.5-(ph-uBr.z-(th-.36)*uEy.w)/uBr.w);
  // у мужчин бровь почти прямая: дугу листа распрямляем
  b.y-=uEy.z*(1.-1.6*(b.x-.56)*(b.x-.56)/.31);
- if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r;col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
+ if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float a=smoothstep(.10,.80,texture2D(tB,vec2(b.x,(uBt+clamp(b.y,.02,.98))/6.)).r);col=mix(col,uBrow*(.8+.5*nf),clamp(a*uFade.w,0.,.94));}
  // тень корней волос и щетина
  float sv=texture2D(tV,vMapUv).r,ea=smoothstep(.35,.27,vC.z);
- float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.8+(sv-.5)*.9,ha=smoothstep(-.35,.8,dh)*uHa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
+ float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.45+(sv-.5)*.8,ha=smoothstep(-.12,.85,dh)*uHa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
  float dt=(L.y-ph)*${RAD.toFixed(1)}+(nz-.5)*.3+(sv-.5)*.35,dl=(ph-L.z)*${RAD.toFixed(1)}+(nz-.5)*.5,ba=smoothstep(mix(-.35,-.12,smoothstep(.55,.75,uBa)),mix(1.5,.42,smoothstep(.55,.75,uBa)),dt)*smoothstep(-.2,1.1,dl);
  float mq=1.6*pow(th,2.4),me=smoothstep(.21,.30,th)*uJn;
  ba=max(ba,uMu*smoothstep(.37,.31,th)*smoothstep(-.592-mq,-.616-mq,ph)*smoothstep(-.715-me,-.695-me,ph)*(.6+.4*smoothstep(0.,.025,th)))*(1.-smoothstep(.1,.6,zz.r))*uBa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(-.62,-.34,ph)*smoothstep(.72,.9,th));
@@ -422,16 +433,17 @@ if(vC.z<.5){
  // волоски: рисунок роста режется порогом, при редких волосах остаётся ровная тень
  float ch=ha*mix(1.,.62+.38*smoothstep(.96-ha*1.15,1.2-ha*1.15,sv),smoothstep(.55,.85,ha)),sb=mix(mix(.5,vn(vMapUv*vec2(980.,900.)),clamp(1.5-fwidth(vMapUv.y)*900.,0.,1.)),sv,smoothstep(.6,.75,uBa)),cb=ba*mix(1.,.55+.55*smoothstep(1.-ba*1.05,1.35-ba*1.05,sb),smoothstep(.0,.25,ba)*mix(.62,1.,smoothstep(.62,.8,uBa)));
  col=mix(col,uHair*(.76+.4*sv),clamp(ch*1.04,0.,.97));col=mix(col,uBrow*(.78+.36*sv),clamp(cb,0.,.95));
- gR=mix(gR,.78,gHair*.8);
+ // лоб, нос и подбородок жирнее щёк
+ gR=mix(gR,.78,gHair*.8)*(1.-.16*zz.b*(1.-gHair));
 }else if(vC.z<1.5){
  // глаз: белок, радужка, зрачок, тень века
- gEye=1.;vec2 e=(vMapUv-vec2(.64,.86))/.28+uEy.xy;float d=length(e),a=atan(e.y,e.x);
- col=mix(vec3(.70,.665,.635),vec3(.62,.45,.40),smoothstep(.20,.46,length(e*vec2(1.,1.15))));
+ gEye=1.;gE=(vMapUv-vec2(.64,.86))/.28+uEy.xy;vec2 e=gE;float d=length(e),a=atan(e.y,e.x);
+ col=mix(vec3(.75,.715,.685),vec3(.64,.47,.42),smoothstep(.20,.46,length(e*vec2(1.,1.15))));
  float v=vn(vec2(a*7.,d*9.+uSeed));col=mix(col,vec3(.74,.36,.32),smoothstep(.62,.9,v)*smoothstep(.24,.44,d)*.45);
  vec3 g=texture2D(tG,e/.41+.5).rgb;float i=smoothstep(.206,.190,d);
- vec3 ir=uIris*(.30+1.05*g.r);ir=mix(ir,uIris*vec3(1.25,1.02,.72),smoothstep(.115,.075,d)*.3);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
+ vec3 ir=uIris*(.36+1.25*g.r);ir=mix(ir,uIris*vec3(1.25,1.02,.72),smoothstep(.115,.075,d)*.3);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
  col=mix(col,uIris*.12,smoothstep(.030,.0,abs(d-.196))*.75);
- gAO=smoothstep(.0,.62,gAO);col*=mix(.42,1.,gAO)*mix(.55,1.,smoothstep(-.34,-.12,(vMapUv.y-.86)/.28));
+ gLid=gAO;gAO=smoothstep(.0,.62,gAO);col*=mix(.42,1.,gAO)*mix(.55,1.,smoothstep(-.34,-.12,(vMapUv.y-.86)/.28));
 }else{col=base*${GREY};if(vC.z>2.5){gAO=min(1.,gAO+.5);col*=vec3(1.18,1.14,1.08);}}
 col=toL(clamp(col,0.,1.));diffuseColor.rgb=col;`;
 export function skinMat(o) {
@@ -496,23 +508,28 @@ void RE_Direct_Skin(const in IncidentLight L,const in vec3 P,const in vec3 N,con
  float nl=dot(N,L.direction),ng=dot(gNs,L.direction);
  vec3 LC=mix(L.color,vec3(dot(L.color,vec3(.3333))),.45);
  if(gEye>.5){float k=saturate(nl*.8+.2);R.directDiffuse+=k*L.color*BRDF_Lambert(M.diffuseContribution);
-  R.directSpecular+=saturate(nl)*L.color*min(BRDF_GGX(L.direction,V,N,M),vec3(9.))*.55;return;}
+  R.directSpecular+=saturate(nl)*L.color*min(BRDF_GGX(L.direction,V,N,M),vec3(9.))*.4;
+  gCat+=smoothstep(.9925,.9975,dot(gNc,normalize(L.direction+V)))*dot(L.color,vec3(.30));return;}
  vec3 n3=vec3(mix(nl,ng,.72),mix(nl,ng,.38),mix(nl,ng,.22));
  vec3 w=vec3(.22,.10,.06)+gTh*vec3(.20,.05,.03);vec3 k=saturate((n3+w)/(1.+w));k*=k*.35+.65;
  float bk=saturate(-ng*.7+.25)*gTh*gTh;k+=vec3(.34,.07,.035)*bk;
  R.directDiffuse+=k*LC*BRDF_Lambert(M.diffuseContribution);
  PhysicalMaterial B=M;B.roughness=min(1.,M.roughness*1.55);
- R.directSpecular+=saturate(nl)*L.color*(BRDF_GGX(L.direction,V,N,M)*.46+BRDF_GGX(L.direction,V,N,B)*.42)*mix(1.,.45,gHair);}
+ R.directSpecular+=saturate(nl)*L.color*(min(BRDF_GGX(L.direction,V,N,M),vec3(1.6))*.56+BRDF_GGX(L.direction,V,N,B)*.42)*mix(1.,.45,gHair);}
 #undef RE_Direct
 #define RE_Direct RE_Direct_Skin`
       )
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\ngNs=gN;')
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+gNs=gN;gNc=normal;
+{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ex=dFdx(gE),ey=dFdy(gE);float dd=ex.x*ey.y-ex.y*ey.x;
+if(gEye>.5&&abs(dd)>1e-12){vec3 A=(px*ey.y-py*ex.y)/dd,B=(py*ex.x-px*ey.x)/dd;float q=smoothstep(.34,.16,length(gE))*1.7;gNc=normalize(normal+(normalize(A)*gE.x+normalize(B)*gE.y)*q);}}`)
       .replace(
         '#include <aomap_fragment>',
-        `reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),vec3(.22,.08,.05));reflectedLight.indirectSpecular*=gAO*gAO*(gEye>.5?1.:mix(1.,.4,gHair));reflectedLight.directDiffuse*=mix(vec3(.46,.38,.35),vec3(1.),smoothstep(.05,.78,gAO));reflectedLight.directSpecular*=smoothstep(.05,.55,gAO);`
+        `reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),vec3(.22,.08,.05));reflectedLight.indirectSpecular*=gAO*gAO*(gEye>.5?1.:mix(1.,.4,gHair));reflectedLight.directDiffuse*=mix(vec3(.46,.38,.35),vec3(1.),smoothstep(.05,.78,gAO));reflectedLight.directSpecular*=smoothstep(.05,.55,gAO);
+if(gEye>.5){reflectedLight.directSpecular+=vec3(min(gCat,1.1)*smoothstep(.10,.34,gLid)+.22*smoothstep(.10,.20,gLid)*smoothstep(.40,.24,gLid)*smoothstep(.05,.2,gE.y));}`
       );
   };
-  if (o && o.pores) m.defines = { ...m.defines, PORES: '.34' };
+  if (o && o.pores) m.defines = { ...m.defines, PORES: '.55' };
   m.customProgramCacheKey = () => 'kozha' + (o && o.pores ? 1 : 0);
   return m;
 }
@@ -528,7 +545,7 @@ export function skinSet(m, ob, st, gz) {
     wc = hx(HAIR[ob.wc ?? ob.hc]);
   v(
     U.uHair,
-    hc.map(x => x * 0.72)
+    hc.map(x => x * (0.72 - 0.3 * dark))
   );
   // борода и брови одного тона: борода чуть светлее у светлых
   v(
