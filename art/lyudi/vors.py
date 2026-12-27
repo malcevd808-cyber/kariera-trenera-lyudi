@@ -68,6 +68,6 @@ def blur(a, s):
 
 w1, w2 = rs.normal(size=(Z, Z)), blur(rs.normal(size=(Z, Z)), 1.5)
 m = SK
-sc = .55 * eq(lic(w1, .55), m) + .45 * eq(lic(w2, .8), m); be = .7 * eq(lic(w1, .2), m) + .3 * eq(lic(w2, .4), m)
+sc = .72 * eq(lic(w1, .6), m) + .28 * eq(lic(w2, .8), m); be = .7 * eq(lic(w1, .2), m) + .3 * eq(lic(w2, .4), m)
 wb = wb[..., 0]; v = eq(eq(sc, m) * (1 - wb) + eq(be, m) * wb, m); v = np.where(SK, v, 0); v = pad(v, SK, 10)
 Image.fromarray((v * 255).round().astype('u1')).save(OUT + 'vs.webp', quality=88, method=6); print('vs.webp', os.path.getsize(OUT + 'vs.webp') // 1024, 'КБ')

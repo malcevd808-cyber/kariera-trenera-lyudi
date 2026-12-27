@@ -336,8 +336,8 @@ if(vC.z<.5){
  ba=max(ba,uMu*smoothstep(.37,.31,th)*smoothstep(-.592-mq,-.616-mq,ph)*smoothstep(-.715-me,-.695-me,ph)*(.6+.4*smoothstep(0.,.025,th)))*(1.-smoothstep(.1,.6,zz.r))*uBa*ea;
  gHair=max(ha,ba);
  // волоски: рисунок роста режется порогом, при редких волосах остаётся ровная тень
- float ch=mix(ha,smoothstep(.96-ha*1.15,1.2-ha*1.15,sv)*min(1.,.45+.62*ha),smoothstep(.32,.6,ha)),cb=mix(ba,smoothstep(.96-ba*1.1,1.2-ba*1.1,sv)*min(1.,.42+.62*ba),smoothstep(.0,.25,ba));
- col=mix(col,uHair*(.72+.5*sv),clamp(ch,0.,.97));col=mix(col,uBrow*(.74+.46*sv),clamp(cb,0.,.95));
+ float ch=ha*mix(1.,.62+.38*smoothstep(.96-ha*1.15,1.2-ha*1.15,sv),smoothstep(.32,.6,ha)),cb=ba*mix(1.,.45+.62*smoothstep(1.-ba*1.05,1.3-ba*1.05,sv),smoothstep(.0,.25,ba));
+ col=mix(col,uHair*(.76+.4*sv),clamp(ch*1.04,0.,.97));col=mix(col,uBrow*(.78+.36*sv),clamp(cb,0.,.95));
  gR=mix(gR,.78,gHair*.8);
 }else if(vC.z<1.5){
  // глаз: белок, радужка, зрачок, тень века

@@ -654,7 +654,7 @@ function nap(K, ob, S, st, P, N, o, q) {
   const { A, H, c, uv, n } = K,
     O = H.org,
     lh = S ? { s: 0.5, r: 0.8, c: 0.55, a: 0.8 }[S.k] || 0 : 0,
-    lb = [0, 0.1, 0.5, 0.5, 0.42, 0.75, 0, 0.9][ob.bd || 0],
+    lb = [0, 0, 0.5, 0.45, 0.34, 0.75, 0, 0.9][ob.bd || 0],
     LY = q > 1 ? 7 : q > 0 ? 5 : 4;
   if (!lh && !lb) return;
   const W = new Float32Array(n),
@@ -752,7 +752,7 @@ if(vS.z>1.5)hc=uB0*.35;
 else{float gg=step(1.-uG,fract(sin(floor(vMapUv.x*260.)*12.9898)*43758.5));hc=mix(hc,vec3(.52,.51,.50),gg*.8);}
 float al=smoothstep(.02,1.,tt.g);
 if(vS.z>2.5){float s=texture2D(tV,vMapUv).r,k=saturate(vS.z-3.),t=1.-vS.x*mix(1.08,.26,vS.y);gS=(s-.5)*.8;gA=mix(.5,1.,vS.y);
- hc=mix(mix(uC0,uB0,k),mix(uC1,uB1,k),saturate(vS.y*.5+(s-.55)*.9))*(.62+.6*s);
+ hc=mix(mix(uC0,uB0,k),mix(uC1,uB1,k),saturate(vS.y*.5+(s-.55)*.9))*(.72+.42*s);
  hc=mix(hc,vec3(.52,.51,.50),step(1.-uG,fract(sin(floor(s*61.)*12.9898)*43758.5))*.7);al=smoothstep(t-.07,t+.07,s);}
 hc*=mix(1.,.55,uWet);diffuseColor=vec4(hc,al);`
       )
@@ -766,11 +766,11 @@ void RE_Direct_Hair(const in IncidentLight L,const in vec3 P,const in vec3 N,con
  vec3 h=normalize(L.direction+V);float vis=saturate(nl*1.6+.35)*gA;
  float a=dot(normalize(t+N*(.10+gS*.22)),h),b=dot(normalize(t-N*(.16-gS*.25)),h);
  float s1=pow(max(0.,1.-a*a),mix(55.,110.,uWet)),s2=pow(max(0.,1.-b*b),14.);
- R.directSpecular+=L.color*vis*(s1*mix(.035*uSp,.16,uWet)+s2*M.diffuseContribution*.38*uSp);}
+ float sp=vS.z>2.5?mix(uSp*.7,.22,saturate(vS.z-3.)):vS.z>.5?.3:uSp;R.directSpecular+=L.color*vis*(s1*mix(.035*sp,.16,uWet)+s2*M.diffuseContribution*.38*sp);}
 #undef RE_Direct
 #define RE_Direct RE_Direct_Hair`
       )
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(.35,1.,gA);reflectedLight.indirectSpecular*=gA*.6;');
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(.35,1.,gA);reflectedLight.indirectSpecular*=gA*(vS.z>.5&&vS.z<2.9||vS.z>3.4?.15:.5);');
   };
   m.customProgramCacheKey = () => 'pryad2';
   return m;
