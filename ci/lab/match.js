@@ -20,7 +20,7 @@ await __run(5000);
 await lab.shot('tv');
 const S = POLE3.S;
 lab.log('кадр', S.r.info.render.calls, S.r.info.render.triangles, 'фигур', S.figs.length);
-lab.log(Object.keys(S.figs[0]).join(' '));
+{ const V_ = S.figs.filter(f => f.me.visible), T_ = n => Math.round(S.figs.reduce((a, f) => a + f.m.L[n][1] / 3, 0) / S.figs.length); lab.log('на экране', V_.length, 'вблизи', V_.filter(f => f.ld === 0).length, 'теней', S.shA, 'в среднем вблизи/вдали/тень', T_(0), T_(1), T_(2)); }
 const V = S.c.position.constructor, el = S.r.domElement, sh = document.createElement('canvas');
 const ids = sq.map(p => p.id), F = S.figs.slice().sort((a, b) => (ids.includes(b.pid) ? 1 : 0) - (ids.includes(a.pid) ? 1 : 0)).slice(0, 16);
 sh.width = 4 * 420; sh.height = 4 * 420;

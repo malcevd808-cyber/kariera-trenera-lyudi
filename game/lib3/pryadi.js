@@ -38,13 +38,13 @@ const C0 = [0, 171, 1.2],
 // fl направление: n от макушки, f вперёд, b назад, p на пробор, u торчком, c к середине; up подъём у корня, sp разброс
 // k чем растёт: r ленты, c завитки, a афро, d дреды, b косички вдоль головы, t твисты, s короткий ворс
 export const HS = {
-  1: { k: 's', tp: 0.45, sd: 0.3, bk: 0.3, a: 0.86, fl: 'n', fd: 0.75, f0: -0.5, f1: 0.1 },
+  1: { k: 's', tp: 0.45, sd: 0.3, bk: 0.3, a: 0.86, fl: 'n', fd: 0.82, f0: -0.5, f1: 0.1 },
   2: { k: 'r', tp: 4.2, sd: 1.9, bk: 2.1, a: 0.92, fl: 'q', up: 0.5, sp: 0.3 },
   3: { k: 'r', tp: 5.2, sd: 1.0, bk: 1.1, a: 0.9, fl: 'q', up: 0.62, sp: 0.25, fd: 0.16, f0: -0.32, f1: 0.42 },
   4: { k: 'r', tp: 5.6, sd: 1.6, bk: 1.9, a: 0.92, fl: 'f', up: 0.42, sp: 0.22 },
   5: { k: 'r', tp: 6.4, sd: 2.6, bk: 2.8, a: 0.92, fl: 'p', up: 0.55, sp: 0.16, sm: 1 },
   6: { k: 'r', tp: 8.5, sd: 3.4, bk: 3.6, a: 0.92, fl: 'b', up: 0.4, sp: 0.12 },
-  7: { k: 'r', tp: 2.3, sd: 0.7, bk: 0.8, a: 0.9, fl: 'u', up: 1, sp: 0.35, fd: 0.55, f0: -0.45, f1: 0.15 },
+  7: { k: 'r', tp: 2.3, sd: 0.7, bk: 0.8, a: 0.9, fl: 'u', up: 1, sp: 0.35, fd: 0.8, f0: -0.45, f1: 0.15 },
   8: { k: 'c', tp: 5.5, sd: 1.5, bk: 1.7, a: 0.92, fl: 'q', up: 0.95, sp: 0.6, r: 0.4 },
   9: { k: 'c', tp: 13, sd: 12, bk: 13, a: 0.92, fl: 'm', up: 0.75, sp: 0.5, r: 0.7 },
   10: { k: 'c', tp: 6.4, sd: 5.4, bk: 5.6, a: 0.95, fl: 'u', up: 1, rad: 1.5, sp: 0.5, r: 0.34 },
@@ -54,7 +54,7 @@ export const HS = {
   14: { k: 'r', tp: 11, sd: 9, bk: 8, a: 0.92, fl: 'k', up: 0.12, sp: 0.05, bun: 1 },
   15: { k: 'r', tp: 2.0, sd: 1.1, bk: 1.2, a: 0.72, fl: 'q', up: 0.45, sp: 0.35, thin: 0.55, rc: 2.3 },
   16: { k: 'c', tp: 5, sd: 0.3, bk: 0.4, a: 0.92, fl: 'q', up: 0.95, sp: 0.55, r: 0.36, fd: 0.06, f0: -0.25, f1: 0.34 },
-  17: { k: 'r', tp: 8, sd: 1.5, bk: 1.8, a: 0.92, fl: 'w', up: 0.95, sp: 0.14, fd: 0.6, f0: -0.45, f1: 0.1, wv: 0.5 },
+  17: { k: 'r', tp: 8, sd: 1.5, bk: 1.8, a: 0.92, fl: 'w', up: 0.95, sp: 0.14, fd: 0.86, f0: -0.45, f1: 0.1, wv: 0.5 },
   18: { k: 'r', tp: 6.6, sd: 2.2, bk: 2.6, a: 0.92, fl: 'f', up: 0.62, sp: 0.55, wv: 0.3 },
   19: { k: 'r', tp: 4.4, sd: 0.35, bk: 0.6, a: 0.9, fl: 'c', up: 0.95, sp: 0.2, fd: 0.1, f0: -0.25, f1: 0.42 },
   20: { k: 'b', tp: 4.5, sd: 5, bk: 5, a: 0.36, fl: 'b', n: 19, r: 0.31 },
@@ -70,7 +70,8 @@ export function skinStyle(ob) {
   st.L = hairline(ob.hl || 0, rc + (S || ob.hs === 0 ? 0 : 0), ((ob.seed || 0) >> 2) % 3 === 0 ? 0.8 : 0, ob.bd ? 0.4 : 0);
   if (S) Object.assign(st, { a: S.a, fd: S.fd ?? 1, f0: S.f0 ?? 0, f1: S.f1 ?? 0.1 });
   // бритая голова: лёгкая тень там, где росли бы волосы
-  else Object.assign(st, { a: ob.old ? 0.16 : 0.3, fd: 1, f0: 0, f1: 0.1 });
+  else Object.assign(st, { a: ob.old ? 0.16 : 0.3, fd: 0.45, f0: -0.45, f1: 0.1 });
+  if (B) B.f = [st.fd, st.f0, st.f1];
   return st;
 }
 // радиус кожи по направлению от середины черепа: волосы не проваливаются в голову
@@ -389,7 +390,7 @@ export function hair(K, ob, P, N, q = 1) {
         if (x[1] < -9 && l > 7) {
           // шея и плечи
           const g = Math.hypot(x[0], x[2] + 2.4) || 1,
-            z = 7.4 + Math.max(0, -13 - x[1]) * 0.9;
+            z = 7.8 + Math.max(0, -14 - x[1]) * 0.75;
           if (g < z) {
             x[0] *= z / g;
             x[2] = (x[2] + 2.4) * (z / g) - 2.4;
@@ -400,6 +401,7 @@ export function hair(K, ob, P, N, q = 1) {
           e = Math.hypot(x[0], x[1], x[2]) || 1,
           k = (f[0] * x[0] + f[1] * x[1] + f[2] * x[2]) / e / e;
         d = norm([lerp(d[0], f[0] - x[0] * k, 0.5), lerp(d[1], f[1] - x[1] * k, 0.5), lerp(d[2], f[2] - x[2] * k, 0.5)]);
+        if (l > 7 && p[1] < 2) d = norm([d[0], lerp(d[1], -1.2, 0.55), d[2]]);
         p = x;
       }
       return [L, M];
@@ -431,7 +433,7 @@ export function hair(K, ob, P, N, q = 1) {
           // нарисованные волоски не должны ни сплющиваться, ни растягиваться: лента вчетверо длиннее ширины
           w = clamp(l * 0.27, 0.3, 1.5) * (0.75 + 0.45 * rs()) * Math.min(2, Math.max(1, dens * 0.95)) * (e < 0.5 ? 0.7 : 1),
           m = near ? (l < 1.1 ? 2 : l < 2.2 ? 3 : l > 9 ? LM : Math.min(LM, 5)) : l < 2 ? 2 : l > 9 ? 5 : 3,
-          z = e < 0.4 ? 4 : lay < 0.5 ? (S.wv && rs() < 0.4 ? 6 : TL.d[(rs() * 3) | 0]) : rs() < 0.55 ? 3 : 4,
+          z = e < 0.4 ? 4 : lay < 0.5 ? (S.wv && near && rs() < 0.4 ? 6 : TL.d[(rs() * 3) | 0]) : rs() < 0.55 ? 3 : 4,
           h = 0.08 + clamp(l * 0.13, 0.05, 0.75) * lay,
           D = comb(S, r, side, rs);
         const [L, M] = grow(r, l, m, h, S.tp > 12 ? 1.1 : 0.3, D);
@@ -460,9 +462,9 @@ export function hair(K, ob, P, N, q = 1) {
             l = tl * (0.7 + 0.35 * rs());
           for (let j = 0; j < m; j++) {
             const t = j / (m - 1),
-              w = (0.45 + 1.5 * Math.sin(Math.min(1, t * 1.5) * 1.57)) * (1 - 0.35 * t) * k,
+              w = (0.8 + 1.5 * Math.sin(Math.min(1, t * 1.5) * 1.57)) * (1 - 0.4 * t * t) * k,
               b = 2.4 * Math.sin(Math.min(1, t * 2.4) * 1.57);
-            L.push([Math.cos(a) * w, 2.7 + 0.9 * Math.sin(Math.min(1, t * 5) * 3.14) - t * t * l * 0.55 - t * l * 0.4 + Math.sin(a) * w * 0.4, -9.9 - b + Math.sin(a) * w]);
+            L.push([Math.cos(a) * w, 2.7 + 0.9 * Math.sin(Math.min(1, t * 5) * 3.14) - t * t * l * 0.55 - t * l * 0.4 + Math.sin(a) * w * 0.5, -8.6 - b + Math.sin(a) * w]);
             M.push(norm([Math.cos(a) * 0.8, 0.25, Math.sin(a) - 0.35]));
           }
           o.strip(L, M, 1.3, TL.d[i % 3], 0.8 + 0.35 * rs(), 0, 0, 1, 0.4 + 0.6 * k, i % 2);
@@ -678,7 +680,7 @@ function flow(x, y, z, th, ph) {
   return [0, 1, 2].map(i => lerp(lerp(a[i], b[i], wb), m[i], wm));
 }
 // шапка: упрощённая кожа головы, поднятая на толщину причёски
-function cap(K, ob, S, st, P, N, o, lod) {
+function cap(K, ob, S, st, P, N, o, lod, q = -1) {
   const { A, H, c } = K,
     O = H.org,
     L = A['l' + lod],
@@ -708,7 +710,7 @@ function cap(K, ob, S, st, P, N, o, lod) {
         o.p.push(x, y, z);
         o.n.push(n[0], n[1], n[2]);
         o.t.push(0, 0, 1);
-        o.u.push((0.08 + 0.84 * clamp(Math.atan2(x, y + 4) / 3 + 0.5, 0, 1)) / 8, 0.22 + 0.4 * clamp((9 - z) / 19, 0, 1));
+        o.u.push((q < 0 ? 6 : 0) / 8 + (0.08 + 0.84 * clamp(Math.atan2(x, y + 4) / 3 + 0.5, 0, 1)) / 8, 0.22 + 0.4 * clamp((9 - z) / 19, 0, 1));
         o.c.push(1, 1, 0);
       }
       M.set(v, r);
@@ -842,7 +844,7 @@ void RE_Direct_Hair(const in IncidentLight L,const in vec3 P,const in vec3 N,con
 #undef RE_Direct
 #define RE_Direct RE_Direct_Hair`
       )
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(.35,1.,gA);reflectedLight.indirectSpecular*=gA*(vS.z>.5&&vS.z<2.9||vS.z>3.4?.15:.5);');
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(.45,1.1,gA);reflectedLight.indirectSpecular*=gA*(vS.z>.5&&vS.z<2.9||vS.z>3.4?.15:.5);');
   };
   m.customProgramCacheKey = () => 'pryad2';
   return m;

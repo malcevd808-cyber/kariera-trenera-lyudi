@@ -46,7 +46,10 @@ function gaze(m, U) {
     y = 0,
     sx = 0,
     sy = 0,
-    t = 0;
+    t = 0,
+    J = 0,
+    R = 0;
+  const ph = Math.random() * 6;
   m.mimic = dt => {
     f(dt);
     if ((t -= dt) < 0) {
@@ -66,6 +69,16 @@ function gaze(m, U) {
       const d = Math.atan2(E2.x, E2.z) - Math.atan2(E3.x, E3.z);
       a += clamp(Math.atan2(Math.sin(d), Math.cos(d)), -0.42, 0.42);
       b += clamp(Math.atan2(E2.y, Math.hypot(E2.x, E2.z)) - Math.asin(clamp(E3.y / E3.length(), -1, 1)), -0.22, 0.2);
+    }
+    // радость с открытым ртом и злость на пределе, усталость после тяжёлого матча
+    const g = m.mood || 0,
+      z = Math.min(1, dt * 3.5);
+    J += ((m.say ? 0 : ss(0.72, 1, g)) - J) * z;
+    R += (ss(-0.75, -1, g) - R) * z;
+    if (J > 0.004 || R > 0.004 || m.tir) {
+      m.set('joy', J * (0.75 + 0.25 * Math.sin(m.t * 1.7 + ph)));
+      m.set('rage', R);
+      m.set('tired', m.tir || 0);
     }
     const k = Math.min(1, dt * 22);
     x += (a - x) * k;
@@ -402,7 +415,8 @@ export class Kit {
             w = (0.62 + 0.75 * r) * (0.55 + 0.45 * Math.min(1, v * 3)),
             g = gy && (i * 7919) % 101 < gy * 80 ? 0.7 : 0;
           for (let q = 0; q < 3; q++) I.data[t + q] = (A[q] + (B[q] - A[q]) * m) * w * (1 - g) + 185 * g;
-          I.data[t + 3] = d[s + 1];
+          // седьмая полоса без просветов: ею красится шапка волос для дальнего вида
+          I.data[t + 3] = i >= 384 && i < 448 ? 255 : d[s + 1];
         }
     }
     x.putImageData(I, 0, 0);
@@ -475,7 +489,7 @@ export class Kit {
       red = dark ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75],
       lip = dark ? [0.84, 0.7, 0.7] : [0.88, 0.9, 0.9],
       bt = (ob.seed || 0) % 6,
-      bh = 0.27 * (1 + (ob.f?.br || 0) * 0.16),
+      bh = (ob.fem ? 0.2 : 0.27) * (1 + (ob.f?.br || 0) * 0.16),
       tl = (((ob.seed || 0) >> 3) % 9 - 4) * 0.012,
       bs = (ob.bs ?? 0.4) * (dark ? 0.5 : 1);
     let s = ob.seed || 1;
@@ -556,7 +570,7 @@ export class Kit {
         m.ms.splice(i, 1);
       };
     if (o.low) await K.raw(ob);
-    const { g, P, N } = K.geo(ob, me, o.md),
+    const { g, P, N } = K.geo(ob, me, o.md || (o.mid || o.low ? moodOf(ob) : null)),
       par = me.parent;
     let L;
     if (o.low) {

@@ -128,7 +128,9 @@ export function beardAt(B, th, ph, w = 1) {
   if (!B) return 0;
   const a = ss(-0.12, 0.42, (at(B.top, th) - ph) * RAD) * ss(-0.2, 1.1, (ph - at(B.low, th)) * RAD),
     m = B.mu * must(th, ph, B.jn);
-  return Math.max(a, m) * w;
+  // к выбритому виску борода сходит на нет вместе с волосами
+  const f = B.f ? lerp(1, lerp(B.f[0], 1, ss(B.f[1], B.f[2], ph)), ss(-0.62, -0.34, ph) * ss(0.72, 0.9, th)) : 1;
+  return Math.max(a, m) * w * f;
 }
 export class Golovy {
   constructor(base) {
@@ -298,10 +300,14 @@ export const MORPH = {
   F: { elev: 0.35, part: 0.2 },
   S: { parl: 0.55, retr: 0.2 },
   blink: { close: 1.06 },
-  smile: { pull: 0.8, slit: 0.2 },
+  smile: { pull: 0.85, slit: 0.3, parl: 0.12, nel: 0.15 },
   sad: { dep: 0.6, bin: 0.5 },
   brow: { bdown: 0.9 },
   up: { bup: 0.7 },
+  // сильные чувства: сцена задаёт mood, глаза и рот доделывает gaze в oblik.entry.js
+  joy: { open: 0.3, parl: 0.4, slit: 0.25, bout: 0.2, nel: 0.25 },
+  rage: { ncomp: 0.7, slit: 0.25, parl: 0.45, comp: 0.2, ndil: 0.7 },
+  tired: { close: 0.26, bin: 0.3, part: 0.3 },
 };
 
 // ---------- кожа ----------
@@ -333,7 +339,7 @@ if(vC.z<.5){
  float dh=(ph-L.x)*${RAD.toFixed(1)}+(nz-.5)*.8+(sv-.5)*.9,ha=smoothstep(-.35,.8,dh)*uHa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(.55,.85,th));
  float dt=(L.y-ph)*${RAD.toFixed(1)}+(nz-.5)*.3+(sv-.5)*.35,dl=(ph-L.z)*${RAD.toFixed(1)}+(nz-.5)*.5,ba=smoothstep(-.12,.42,dt)*smoothstep(-.2,1.1,dl);
  float mq=1.6*pow(th,2.4),me=smoothstep(.21,.30,th)*uJn;
- ba=max(ba,uMu*smoothstep(.37,.31,th)*smoothstep(-.592-mq,-.616-mq,ph)*smoothstep(-.715-me,-.695-me,ph)*(.6+.4*smoothstep(0.,.025,th)))*(1.-smoothstep(.1,.6,zz.r))*uBa*ea;
+ ba=max(ba,uMu*smoothstep(.37,.31,th)*smoothstep(-.592-mq,-.616-mq,ph)*smoothstep(-.715-me,-.695-me,ph)*(.6+.4*smoothstep(0.,.025,th)))*(1.-smoothstep(.1,.6,zz.r))*uBa*ea*mix(1.,mix(uFade.x,1.,smoothstep(uFade.y,uFade.z,ph)),smoothstep(-.62,-.34,ph)*smoothstep(.72,.9,th));
  gHair=max(ha,ba);
  // волоски: рисунок роста режется порогом, при редких волосах остаётся ровная тень
  float ch=ha*mix(1.,.62+.38*smoothstep(.96-ha*1.15,1.2-ha*1.15,sv),smoothstep(.55,.85,ha)),sb=mix(vn(vMapUv*vec2(690.,610.)),sv,smoothstep(.6,.75,uBa)),cb=ba*mix(1.,.55+.55*smoothstep(1.-ba*1.05,1.35-ba*1.05,sb),smoothstep(.0,.25,ba));
@@ -457,8 +463,8 @@ export function skinSet(m, ob, st, gz) {
   const br = ob.f?.br || 0;
   U.uBt.value = (ob.seed || 0) % 6;
   // место бровей: начало и длина по θ, высота и толщина по φ; w непрозрачность
-  U.uBr.value.set(0.085, 0.60, -0.085, 0.27 * (1 + br * 0.16));
-  U.uFade.value.set(st.fd ?? 1, st.f0 ?? 0, st.f1 ?? 0.1, 0.86 + br * 0.22);
+  U.uBr.value.set(0.085, 0.6, ob.fem ? -0.07 : -0.085, (ob.fem ? 0.2 : 0.27) * (1 + br * 0.16));
+  U.uFade.value.set(st.fd ?? 1, st.f0 ?? 0, st.f1 ?? 0.1, (ob.fem ? 0.68 : 0.86) + br * 0.22);
   U.uFk.value = ob.fk || 0;
   U.uBs.value = (ob.bs ?? 0.4) * (1 - dark * 0.5);
   U.uSeed.value = ((ob.seed || 1) % 977) / 7;

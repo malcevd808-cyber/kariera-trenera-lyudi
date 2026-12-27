@@ -1,5 +1,17 @@
-lab-list+vol
+test-imena
+test-oblik
+test-faces
+test-forma
+test-pole3
+test-styk
+test-taktika3
+test-scenes
+test-kabinet
+test-gala
+test-screens
+test-clicks
+test-skorost
 lab-lyudi
-lab-baza
 lab-match
-# 1798376620
+lab-list+vol
+# 1798376855
