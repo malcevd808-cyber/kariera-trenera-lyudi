@@ -13,8 +13,8 @@ export const GREY = 0.62,
 // оттенки кожи 1–10, цвет щеки на обычном свету
 export const SKIN = [0, '#F0C9B0', '#E8B99B', '#DDA886', '#CC9471', '#B87F5C', '#A06A49', '#87563A', '#6C4430', '#553626', '#40281D'];
 // чёрный, тёмный, каштановый, русый, светлый, рыжий, седой, обесцвеченный, тёмно-русый, пепельный
-export const HAIR = ['#15110F', '#271B14', '#40291B', '#574330', '#8C6E4B', '#6A351B', '#8E8A85', '#D9C08C', '#4A3626', '#786650'];
-export const TIP = ['#241D19', '#3D2A1E', '#624229', '#7F6549', '#BFA078', '#97552C', '#B4B0AB', '#EFDDB2', '#6E5338', '#9C8A70'];
+export const HAIR = ['#1C1714', '#2A1E17', '#40291B', '#574330', '#8C6E4B', '#6A351B', '#8E8A85', '#D9C08C', '#4A3626', '#786650'];
+export const TIP = ['#30271F', '#443024', '#624229', '#7F6549', '#BFA078', '#97552C', '#B4B0AB', '#EFDDB2', '#6E5338', '#9C8A70'];
 export const EYE = ['#3E2412', '#6A4522', '#6F6A35', '#566A78', '#75807F', '#27170D'];
 // ломаная по точкам [θ, φ] на LN равных шагов
 const line = P => {
@@ -35,9 +35,9 @@ export const at = (L, th) => {
   return lerp(L[i], L[i + 1], x - i);
 };
 // линия роста. hl ниже или выше (см), rc залысины (см), wp мысок, sb бакенбарды
-export function hairline(hl = 0, rc = 0, wp = 0, sb = 0) {
-  const h = -hl / RAD,
-    r = rc / RAD;
+export function hairline(hl = 0, rc = 0, wp = 0, sb = 0, fem = 0) {
+  const h = -(hl + fem * 0.7) / RAD,
+    r = (rc - fem * 0.5) / RAD;
   return line([
     [0, 0.4 + h - wp * 0.05],
     [0.14, 0.41 + h + wp * 0.015],
@@ -224,7 +224,7 @@ export class Golovy {
       add = (k, v) => Math.abs(v) > 0.02 && this.spread(o, k + (v > 0 ? 'p' : 'm'), Math.abs(v));
     let s = (ob.seed || 7) >>> 0;
     const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296) * 2 - 1;
-    for (const k of H.sl) add(k, k[0] === 'x' ? rnd() * 0.8 : clamp(f[k] || 0, -1, 1));
+    for (const k of H.sl) add(k, k[0] === 'x' ? rnd() * 0.8 : clamp(f[k] || 0, -1, 1) * (k === 'jw' || k === 'ch' ? 0.72 : 0.9));
     for (const k of H.as) add(k, rnd() * 0.7);
     if (md) for (const k in md) this.spread(o, 'u.' + k, md[k]);
     return o;
@@ -348,16 +348,16 @@ if(vC.z<.5){
 }else if(vC.z<1.5){
  // глаз: белок, радужка, зрачок, тень века
  gEye=1.;vec2 e=(vMapUv-vec2(.64,.86))/.28+uEy.xy;float d=length(e),a=atan(e.y,e.x);
- col=mix(vec3(.80,.765,.735),vec3(.72,.53,.47),smoothstep(.20,.46,length(e*vec2(1.,1.15))));
+ col=mix(vec3(.70,.665,.635),vec3(.62,.45,.40),smoothstep(.20,.46,length(e*vec2(1.,1.15))));
  float v=vn(vec2(a*7.,d*9.+uSeed));col=mix(col,vec3(.74,.36,.32),smoothstep(.62,.9,v)*smoothstep(.24,.44,d)*.45);
  vec3 g=texture2D(tG,e/.41+.5).rgb;float i=smoothstep(.206,.190,d);
  vec3 ir=uIris*(.30+1.05*g.r);ir=mix(ir,uIris*vec3(1.25,1.02,.72),smoothstep(.115,.075,d)*.3);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
  col=mix(col,uIris*.12,smoothstep(.030,.0,abs(d-.196))*.75);
- gAO=smoothstep(.0,.62,gAO);col*=mix(.42,1.,gAO);
+ gAO=smoothstep(.0,.62,gAO);col*=mix(.36,1.,gAO)*mix(.5,1.,smoothstep(-.30,-.04,(vMapUv.y-.86)/.28));
 }else{col=base*${GREY};if(vC.z>2.5)gAO=min(1.,gAO+.25);}
 col=toL(clamp(col,0.,1.));diffuseColor.rgb=col;`;
 export function skinMat(o) {
-  const m = new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.8 });
+  const m = new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.62 });
   m.name = 'head';
   const U = (m.userData.U = {
     tM: { value: null },
@@ -423,14 +423,14 @@ void RE_Direct_Skin(const in IncidentLight L,const in vec3 P,const in vec3 N,con
  float bk=saturate(-ng*.7+.25)*gTh*gTh;k+=vec3(.34,.07,.035)*bk;
  R.directDiffuse+=k*L.color*BRDF_Lambert(M.diffuseContribution);
  PhysicalMaterial B=M;B.roughness=min(1.,M.roughness*1.55);
- R.directSpecular+=saturate(nl)*L.color*(BRDF_GGX(L.direction,V,N,M)*.55+BRDF_GGX(L.direction,V,N,B)*.6)*mix(1.,.45,gHair);}
+ R.directSpecular+=saturate(nl)*L.color*(BRDF_GGX(L.direction,V,N,M)*.46+BRDF_GGX(L.direction,V,N,B)*.42)*mix(1.,.45,gHair);}
 #undef RE_Direct
 #define RE_Direct RE_Direct_Skin`
       )
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\ngNs=gN;')
       .replace(
         '#include <aomap_fragment>',
-        `reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),vec3(.22,.08,.05));reflectedLight.indirectSpecular*=gAO*gAO*(gEye>.5?1.:mix(1.,.4,gHair));reflectedLight.directDiffuse*=mix(.55,1.,smoothstep(0.,.6,gAO));reflectedLight.directSpecular*=smoothstep(.05,.55,gAO);`
+        `reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),vec3(.22,.08,.05));reflectedLight.indirectSpecular*=gAO*gAO*(gEye>.5?1.:mix(1.,.4,gHair));reflectedLight.directDiffuse*=mix(vec3(.46,.38,.35),vec3(1.),smoothstep(.05,.78,gAO));reflectedLight.directSpecular*=smoothstep(.05,.55,gAO);`
       );
   };
   if (o && o.pores) m.defines = { ...m.defines, PORES: '.34' };
@@ -443,7 +443,11 @@ export function skinSet(m, ob, st, gz) {
     sk = ob.sk,
     dark = clamp((sk - 5) / 3, 0, 1),
     v = (u, a) => u.value.set(a[0], a[1], a[2]);
-  v(U.uTone, hx(SKIN[sk]));
+  v(
+    U.uTone,
+    // светлая кожа на ярком свету выгорает: чуть темнее и теплее
+    hx(SKIN[sk]).map((x, i) => x * lerp(1, [0.96, 0.89, 0.83][i], clamp((6 - sk) / 3, 0, 1)))
+  );
   const hc = hx(HAIR[ob.hc]),
     bc = hx(HAIR[ob.bc ?? ob.hc]),
     wc = hx(HAIR[ob.wc ?? ob.hc]);

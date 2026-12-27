@@ -67,7 +67,7 @@ export function skinStyle(ob) {
     B = beardline(ob.bd, (((ob.seed || 0) >> 5) % 5) - 2),
     st = { B, L: null, ba: [0, 0.62, 0.55, 0.62, 0.84, 0.9, 0.42, 0.92][ob.bd || 0] };
   const rc = Math.max(S && S.rc ? S.rc : 0, ob.rc || 0);
-  st.L = hairline(ob.hl || 0, rc + (S || ob.hs === 0 ? 0 : 0), ((ob.seed || 0) >> 2) % 3 === 0 ? 0.8 : 0, ob.bd ? 0.4 : 0);
+  st.L = hairline(ob.hl || 0, rc + (S || ob.hs === 0 ? 0 : 0), ((ob.seed || 0) >> 2) % 3 === 0 ? 0.8 : 0, ob.bd ? 0.4 : ob.fem ? -0.6 : 0, ob.fem || 0);
   if (S) Object.assign(st, { a: S.a, fd: S.fd ?? 1, f0: S.f0 ?? 0, f1: S.f1 ?? 0.1 });
   // бритая голова: лёгкая тень там, где росли бы волосы
   else Object.assign(st, { a: ob.old ? 0.16 : 0.3, fd: 0.45, f0: -0.45, f1: 0.1 });
