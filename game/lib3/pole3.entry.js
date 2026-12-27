@@ -460,8 +460,13 @@ class Fig {
   }
   // время внутри записи: лежащий может задержаться
   at(A, t) {
-    const u = t - A.te;
-    return A.stay && u > A.fz ? Math.max(A.fz, u - A.stay) : u;
+    const u = t - A.te,
+      d = u - A.fz;
+    if (!A.stay || !(d > 0)) return u;
+    if (d > A.stay) return u - A.stay;
+    // лежит не как кукла: корпус чуть качается
+    const w = Math.sin((Math.PI * Math.max(1, Math.round(A.stay / 1.7)) * d) / A.stay);
+    return A.fz + 0.16 * w * w;
   }
   snap(x, z, yaw) {
     this.x = x;
