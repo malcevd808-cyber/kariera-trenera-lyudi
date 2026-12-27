@@ -1,0 +1,16 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[3 с] npm
+
+  game/src/trx.js  1020.4kb
+
+⚡ Done in 151ms
+[4 с] lib3
+-rw-r--r-- 1 runner runner 1044920 Dec 27 14:02 game/src/trx.js
+
+[4 с] web
+  24 портрета 24925
+ошибок страницы нет
+[44 с] lab код 0
+code 0
