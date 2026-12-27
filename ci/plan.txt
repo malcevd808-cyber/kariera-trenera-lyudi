@@ -1,4 +1,13 @@
-lab-prich+lic
+fmt
 lab-proba
+lab-baza
+lab-match
+lab-prich+lic
+lab-prich+bor
+lab-prich+vol
+lab-prich+mim
+lab-lyudi
 lab-melkie
-# 1798379414
+lab-skor2
+old-skor2
+# 1798379535
