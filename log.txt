@@ -1,0 +1,71 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[2 с] npm
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+⚡ Done in 137ms
+trx.js из архива совпал с собранным заново
+61M	game
+
+  game/src/trx.js  1018.8kb
+
+⚡ Done in 136ms
+[5 с] lib3
+-rw-r--r-- 1 runner runner 1043215 Dec 27 14:01 game/src/trx.js
+
+[5 с] web
+[9 с] pip
+       да  показан матч
+       да  показан пресс-зал
+       НЕТ показаны портреты
+       НЕТ показан итог
+Traceback (most recent call last):
+  File "/tmp/clean/tests/skorost.py", line 52, in <module>
+    run(main)
+    ~~~^^^^^^
+  File "/tmp/clean/tests/lib.py", line 78, in run
+    ok = asyncio.run(main())
+  File "/usr/lib/python3.14/asyncio/runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/clean/tests/skorost.py", line 34, in main
+    r = await E("()=>({n:[...document.querySelectorAll('.p3-s3 b')].map(e=>e.textContent),rs:RS===__a[0],g:JSON.stringify(G)===__a[1],m3:SET.m3===__a[2],sp:SET.sp,s:!POLE3.S,ov:(e=>e.scrollHeight-e.clientHeight)(document.querySelector('.p3-sr'))})")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/async_api/_generated.py", line 16939, in evaluate
+    await self._impl_obj.evaluate(
+        expression=expression, arg=mapping.to_impl(arg)
+    )
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'scrollHeight')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:167)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:195)
+    at UtilityScript.evaluate (<anonymous>:384:18)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+[216 с] тест skorost код 1
+code 1
