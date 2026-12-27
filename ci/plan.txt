@@ -1,17 +1,7 @@
-test-imena
-test-oblik
-test-faces
-test-forma
-test-pole3
-test-styk
-test-taktika3
-test-scenes
-test-kabinet
+test-oblik+портреты
 test-gala
-test-screens
-test-clicks
 test-skorost
-lab-lyudi
+test-pole3
+lab-skor
 lab-match
-lab-list+vol
-# 1798376855
+# 1798377064

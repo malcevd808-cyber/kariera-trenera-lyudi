@@ -1,0 +1,31 @@
+// opt {"size":[1280,800]}
+// Из чего складывается время маленького портрета
+await trxLib();
+while (OBH.run || OBH.q.length) await lab.W(50);
+OBH.stop();
+const T0 = performance.now(), K = await OB.kit();
+lab.log('kit', Math.round(performance.now() - T0));
+let t = performance.now();
+const S = new TRX.ObStudio(document.createElement('canvas'), 'img/press/m/');
+await S.init('img/press/env.webp', 'img/press/clips.bin');
+lab.log('студия', Math.round(performance.now() - t));
+const L = uc().sq.map(P).slice(0, 14), gl = S.r.getContext(), px = new Uint8Array(4);
+const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+for (const p of L) {
+  const b = obModel(p, obOf(p));
+  t = performance.now();
+  const m = await S.head(K, b, 512), a = performance.now();
+  S.frame(m, BUH, 410, 410, 0.14); const r = performance.now(); sync();
+  const e = performance.now();
+  lab.log(sn(p), 'hs' + b.hs, 'bd' + b.bd, 'голова', Math.round(a - t), 'рисую', Math.round(r - a), 'готово', Math.round(e - r), 'тр', S.r.info.render.triangles);
+}
+const p = L[3], b = obModel(p, obOf(p)), m = await S.head(K, b, 512);
+const T = (n, f) => { f(); sync(); const q = performance.now(); for (let i = 0; i < 4; i++) { f(); sync(); } lab.log(n, Math.round((performance.now() - q) / 4)); };
+const F = () => S.frame(m, BUH, 410, 410, 0.14), rig = await S.rig;
+T('кадр 410', F);
+T('кадр 256', () => S.frame(m, BUH, 256, 256, 0.14)); T('кадр 410', F);
+rig.s.visible = false; T('без волос', F); rig.s.visible = true;
+rig.x.visible = false; T('без головы', F); rig.x.visible = true;
+S.r.shadowMap.enabled = false; rig.x.material.needsUpdate = rig.s.material.needsUpdate = true; T('без теней', F);
+S.r.shadowMap.enabled = true; rig.x.material.needsUpdate = rig.s.material.needsUpdate = true; T('с тенями', F);
+S.key.shadow.autoUpdate = false; T('тень не обновляется', F);

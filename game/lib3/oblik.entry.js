@@ -647,6 +647,7 @@ export class Kit {
       m = await Press.prototype.add.call(X, ob.g, o.nm ?? 1, o.sm ?? 0, () => o.kit);
     m.P = S;
     m.ob = ob;
+    m.ld = ob.g; // упрощённое тело для дальнего плана и тени
     K.build(
       m.ms.find(x => x.material.name === 'body'),
       ob.bl || 0
