@@ -1,8 +1,7 @@
-fmt
-lab-melkie
-lab-list+bor
-old-prich+lic
-lab-prich+lic
-lab-prich+bor
-lab-skor2
-# 1798379194
+lab-proba
+lab-baza
+lab-match
+lab-prich+mim
+lab-prich+vol
+lab-nagrada
+# 1798379247
