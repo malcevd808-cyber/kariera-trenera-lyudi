@@ -1,0 +1,27 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[2 с] npm
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+⚡ Done in 106ms
+game/src/trx.js /tmp/trx0.js differ: byte 11, line 1
+61M	game
+
+  game/src/trx.js  1.0mb ⚠️
+
+⚡ Done in 107ms
+[4 с] lib3
+-rw-r--r-- 1 runner runner 1061119 Dec 27 15:27 game/src/trx.js
+
+[4 с] web
+[8 с] pip
+    Arsenal последствия: Бюджет +, Руководство +, Болельщики −, Руководство −, Болельщики +, Обещание: , Мораль игрока +, Мораль игрока −, Ультиматум: , Мораль команды +, Репутация −, Репутация +
+    Wrexham последствия: Бюджет +, Руководство +, Болельщики −, Руководство −, Болельщики +, Обещание: , Мораль игрока +, Мораль игрока −, Ультиматум: , Мораль команды +, Репутация −, Репутация +
+    Real Madrid за 4 сезона: {'bid': 4}
+    Brighton за 4 сезона: {'bid': 3, 'warn': 3, 'sack': 2}
+    Ajax за 4 сезона: {'bid': 8, 'warn': 3, 'sack': 2}
+ОШИБКИ кабинет президента
+    телефон, bid: prt за краем
+[119 с] тест kabinet код 1
+code 1
