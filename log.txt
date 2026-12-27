@@ -1,0 +1,35 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[3 с] npm
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+⚡ Done in 94ms
+trx.js из архива совпал с собранным заново
+61M	game
+
+  game/src/trx.js  1018.8kb
+
+⚡ Done in 88ms
+[5 с] lib3
+-rw-r--r-- 1 runner runner 1043215 Dec 27 14:01 game/src/trx.js
+
+[5 с] web
+[9 с] pip
+       да  planshet перед матчем будет выход из тоннеля
+       да  planshet пока идёт тоннель, 3D-матч не грузится
+       да  planshet на составах 3D-матч начал грузиться
+       да  planshet матч идёт в 3D
+       да  planshet одновременно сцен: 1
+       да  planshet сбой при загрузке: плоский матч идёт ['View', False, 0.3]
+       да  planshet видеокарта свободна
+       да  telefon перед матчем будет выход из тоннеля
+       да  telefon пока идёт тоннель, 3D-матч не грузится
+       да  telefon на составах 3D-матч начал грузиться
+       да  telefon матч идёт в 3D
+       да  telefon одновременно сцен: 1
+       да  telefon сбой при загрузке: плоский матч идёт ['View', False, 0.8000000000000004]
+       да  telefon видеокарта свободна
+OK     стык сцен перед матчем
+[127 с] тест styk код 0
+code 0
