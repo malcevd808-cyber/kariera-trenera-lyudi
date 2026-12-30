@@ -312,6 +312,7 @@ export class Crew {
     else if (e.k === 'med') this.begin(this.medic(e), t);
     else if (e.k === 'sub') this.begin(this.subs(e), t);
     else if (e.k === 'coach') this.begin(this.talk(e), t);
+    else if (e.k === 'face') this.begin(this.face(e), t);
     else if (e.k === 'act' && e.kick) {
       // мяч выбит: стенка прыгает, толкотня кончается
       if (this.near && this.near.b > e.te + 0.9) this.near.b = e.te + 0.9;
@@ -500,6 +501,76 @@ export class Crew {
       }
     }
     return this.S.V(best ? best[0] : at.x, h, best ? best[1] : at.z + r);
+  }
+  // лицо крупно: камера на уровне глаз перед тем, кого не закрывают. L: кого можно показать, первый предпочтительнее
+  mug(L) {
+    const S = this.S,
+      H = S.K.bones.indexOf('Bip01_Head'),
+      q = new T.Quaternion(),
+      v = new T.Vector3();
+    let best = null,
+      bs = -0.9;
+    L.forEach((f, n) => {
+      if (!f || !f.on) return;
+      // кого нет в кадре, того поза старая: место и поворот берутся у самого человека
+      const ok = f.posed && Math.hypot(f.wp[H * 3] - f.x, f.wp[H * 3 + 2] - f.z) < 0.9;
+      if (ok ? f.wp[H * 3 + 1] < 1.3 : f.act) return;
+      const p = ok ? [f.wp[H * 3], f.wp[H * 3 + 1] + 0.07, f.wp[H * 3 + 2]] : [f.x, 1.66 * f.sc, f.z];
+      // куда смотрит лицо: сама кость головы наклонена
+      v.set(0.151, 0.989, 0).applyQuaternion(q.set(f.wq[H * 4], f.wq[H * 4 + 1], f.wq[H * 4 + 2], f.wq[H * 4 + 3]));
+      if (!ok) v.set(sin(f.yaw), 0, cos(f.yaw));
+      const a0 = Math.atan2(v.x, v.z);
+      // поднятые руки закрывают лицо сбоку: такого снимаем почти спереди
+      const hi = f.up || f.rg ? 0.1 : 0.4;
+      for (const da of [0.4, -0.4, 0.1, -0.1, 0.75, -0.75]) {
+        const x = p[0] + sin(a0 + da) * 2.9,
+          z = p[2] + cos(a0 + da) * 2.9;
+        if (Math.abs(x) > 56.8 || Math.abs(z) > 37.8) continue;
+        let w = -Math.abs(Math.abs(da) - hi) * 0.6 - n * 0.12 - (f.up ? 0.15 : 0) - Math.abs(v.y) * 0.5 - (f.hd && f.hd.go ? 0 : 0.35);
+        for (const g of S.figs) {
+          if (!g.on || g === f) continue;
+          // где человек сейчас и куда бежит
+          for (const o of g.tg ? [g, g.tg] : [g]) {
+            const u = clamp(((o.x - x) * (p[0] - x) + (o.z - z) * (p[2] - z)) / 8.41, 0, 0.9),
+              d = Math.hypot(o.x - x - (p[0] - x) * u, o.z - z - (p[2] - z) * u);
+            if (d < 0.85) w -= 3 * (0.85 - d);
+          }
+        }
+        if (w > bs) {
+          bs = w;
+          best = { f, x: x - f.x, y: p[1], z: z - f.z };
+        }
+      }
+    });
+    return best;
+  }
+  // кадр с этим лицом: камера медленно подъезжает
+  mugAt(m, u) {
+    const S = this.S,
+      H = S.K.bones.indexOf('Bip01_Head') * 3,
+      f = m.f,
+      w = f.wp,
+      ok = Math.hypot(w[H] - f.x, w[H + 2] - f.z) < 0.9,
+      hx = ok ? w[H] : f.x,
+      hz = ok ? w[H + 2] : f.z,
+      b = 1 - Math.exp(-u * 8);
+    // на бегу камера едет рядом, а качание головы остаётся видно
+    if (ok) m.y += (Math.max(1.1, w[H + 1] + 0.05) - m.y) * 0.06;
+    return { p: S.V(f.x + m.x, m.y + 0.02, f.z + m.z), t: S.V(lerp(hx, f.x, 0.35 * b), m.y, lerp(hz, f.z, 0.35 * b)), f: lerp(17, 14.5, ss(0, 2.2, u)), k: 30, kt: 30, key: 'mug' + f.k };
+  }
+  // досада после промаха
+  face(e) {
+    let m, T1 = 0;
+    return {
+      d: e.d,
+      step: u => {
+        if (!m && !T1) {
+          T1 = 1;
+          m = this.mug([this.f(e.id)]);
+        }
+      },
+      cam: u => (m ? this.mugAt(m, u) : null),
+    };
   }
   // карточка: судья подходит, поднимает руку
   cards(e) {
@@ -753,8 +824,11 @@ export class Crew {
     let v = e.v2 ?? (Math.random() * 9) | 0;
     if (e.v2 === undefined && v === this.last) v = (v + 1 + ((Math.random() * 7) | 0)) % 9;
     this.last = v;
-    let f, M, cam, st = 0, c0;
+    let f, M, cam, st = 0, c0, m1, m2;
     const T0 = 0.75,
+      // в конце крупно лицо автора гола, потом лицо того, кто пропустил
+      F1 = D > 7 ? D - 3.5 : 99,
+      F2 = D > 7 ? D - 1.6 : 99,
       mates = (n, r = 90) =>
         S.figs
           .filter(q => q.k < 100 && q !== f && q.on && q.team === f.team && !q.gk && Math.hypot(q.x - f.x, q.z - f.z) < r)
@@ -800,6 +874,14 @@ export class Crew {
       },
       step: (u, t) => {
         if (!f || !f.on || u < T0) return;
+        if (u > F1 && m1 === undefined) m1 = v === 2 ? null : this.mug([f, ...M]);
+        if (u > F2 && m2 === undefined)
+          m2 = this.mug(
+            S.figs
+              .filter(q => q.k < 100 && q.on && q.team !== f.team)
+              .sort((a, b) => (b.gk ? 1 : 0) - (a.gk ? 1 : 0) || (b.hd && b.hd.go ? 1 : 0) - (a.hd && a.hd.go ? 1 : 0))
+              .slice(0, 6)
+          );
         const w = u - T0;
         if (!st) {
           st = 1;
@@ -945,6 +1027,8 @@ export class Crew {
       },
       cam: u => {
         if (!cam || !f || u < T0) return null;
+        if (m2 && u > F2) return this.mugAt(m2, u - F2);
+        if (m1 && u > F1) return this.mugAt(m1, u - F1);
         const d = Math.hypot(cam.p.x - f.x, cam.p.z - f.z),
           lo = f.wp[1] < 0.6 ? 0.35 : 0;
         return { p: cam.p, t: S.V(f.x, 1.2 - lo, f.z), f: clamp(215 / d, 15, 44), k: 3, kt: 9, key: 'joy' + v };

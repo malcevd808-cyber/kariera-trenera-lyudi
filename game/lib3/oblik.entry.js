@@ -4,6 +4,7 @@ import * as T from 'three';
 import { Press } from './press.entry.js';
 import {
   Golovy,
+  FEEL,
   MOOD,
   MORPH,
   skinMat,
@@ -18,7 +19,7 @@ import {
   at,
   beardAt,
 } from './golova.js';
-import { hair, HS, strandGeo, strandMat, strandSet, rings, ringMat, skinStyle } from './pryadi.js';
+import { C0, hair, HS, flex, starts, strandGeo, strandMat, strandSet, rings, ringMat, skinStyle } from './pryadi.js';
 import { telo, canon, tkan, tkU, bend, bones } from './telo.js';
 export { SKIN, HAIR };
 const V3 = T.Vector3,
@@ -425,8 +426,8 @@ export class Kit {
         x.geometry.dispose();
         x.material.dispose();
       }
-      h.x = h.job = null;
-      h.go = 0;
+      h.x = h.job = h.mk = null;
+      h.go = h.mw = 0;
     };
     f.free = function () {
       pr.free.call(f);
@@ -495,7 +496,7 @@ export class Kit {
       }
       g.morphTargetsRelative = true;
       g.morphAttributes.position = [S.hdB];
-      const mt = await this.wear(S, skinMat({ pores: false }), ob, st, false),
+      const mt = await this.wear(S, skinMat({ pores: false, live: 1 }), ob, st, false),
         X = [new T.SkinnedMesh(g, mt)],
         // прожекторы светят сверху и холоднее, чем студия: без поправки лицо темнее портрета
         k = globalThis.HDK || lerp(1.1, 1.3, clamp((ob.sk - 4) / 4, 0, 1)),
@@ -511,14 +512,21 @@ export class Kit {
       X[0].morphTargetInfluences = [0];
       if (h2.cap) h2.i.splice(h2.cap[0], h2.cap[1]);
       if (h2.i.length) {
-        const s = new T.Mesh(slim(strandGeo(G, h2)), strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs')));
+        const s = new T.Mesh(slim(strandGeo(G, h2)), strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs'), 1)),
+          R0 = starts(h2),
+          F = flex(ob, h2, R0);
         s.material.userData.fine = 1;
+        if (F) s.geometry.setAttribute('aF', new T.BufferAttribute(F, 4, true));
+        h.fx = !!F;
+        h.rp = this.near3(h2.p, P, R0);
         strandSet(s.material, ob);
         s.material.userData.U.uWet.value = S.wet ? 0.8 : 0;
         X.push(s);
       }
       if (ob.ri) X.push(new T.Mesh(rings(G, ob, P), ringMat(ob)));
       const H = id[0];
+      h.H = H;
+      h.m3 = new T.Matrix3().setFromMatrix4(M);
       for (const [i, x] of X.entries()) {
         x.frustumCulled = false;
         x.matrixAutoUpdate = x.matrixWorldAutoUpdate = false;
@@ -547,11 +555,230 @@ export class Kit {
       h.err = e;
     }));
   }
+  // место каждого волоска бороды, усов и бровей на коже: ближайшая точка лица. Остальным лицо не нужно
+  near3(p, P, R) {
+    const { G } = this,
+      O = G.H.org,
+      L = this.fc || (this.fc = this.moving()),
+      n = p.length / 3,
+      o = new Uint16Array(n),
+      C = new Map(),
+      Z = 0.8,
+      key = (x, y) => Math.floor(x / Z + 40) * 256 + Math.floor(y / Z + 100);
+    let y0 = 1e9,
+      y1 = -1e9,
+      z0 = 1e9;
+    for (const i of L) {
+      const y = P[i * 3 + 1],
+        k = key(P[i * 3], y);
+      if (!C.has(k)) C.set(k, []);
+      C.get(k).push(i);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+      z0 = Math.min(z0, P[i * 3 + 2]);
+    }
+    for (let i = 0; i < n; i++) {
+      const x = p[i * 3] - O[0] + C0[0],
+        y = p[i * 3 + 1] - O[1] + C0[1],
+        z = p[i * 3 + 2] - O[2] + C0[2];
+      // волос целиком идёт за своим корнем и не тянется
+      if (R[i] !== i) {
+        o[i] = o[R[i]];
+        continue;
+      }
+      if (y > y1 || y < y0 - 1.5 || z < z0) continue;
+      let m = 2.6;
+      for (let a = -1; a < 2; a++)
+        for (let b = -1; b < 2; b++)
+          for (const j of C.get(key(x + a * Z, y + b * Z)) || []) {
+            const d = (P[j * 3] - x) ** 2 + (P[j * 3 + 1] - y) ** 2 + (P[j * 3 + 2] - z) ** 2;
+            if (d < m) {
+              m = d;
+              o[i] = j;
+            }
+          }
+    }
+    return o;
+  }
+  // какие точки кожи двигает мимика
+  moving() {
+    const { G } = this,
+      m = new Float32Array(G.n * 3),
+      L = [];
+    for (const k in FEEL) for (const u in FEEL[k]) G.spread(m, 'u.' + u, 0.3);
+    for (let i = 1; i < G.n; i++) if (!G.A.k[i] && Math.hypot(m[i * 3], m[i * 3 + 1], m[i * 3 + 2]) > 0.02) L.push(i);
+    return L;
+  }
+  // чувство на этом лице: сдвиг каждой точки и новые нормали
+  face(f, h, k) {
+    const { G } = this,
+      n = G.n,
+      D = new Float32Array(n * 3),
+      b = moodOf(h.ob),
+      e = FEEL[k],
+      sm = (h.ob.sm || 0) / 10,
+      v = new V3();
+    for (const u in e) G.spread(D, 'u.' + u, e[u]);
+    // привычная улыбка уходит, если чувство не радостное
+    if (k !== 'joy') {
+      for (const u in b) if (!(u in e)) G.spread(D, 'u.' + u, -b[u]);
+      if (sm) for (const [u, q] of [['pull', 0.62], ['slit', 0.3], ['nel', 0.12]]) G.spread(D, 'u.' + u, -q * sm);
+    }
+    // в покое зубы спрятаны глубже губ
+    if (e.open || e.parl || e.part) for (let i = 0; i < n; i++) if (G.A.k[i] === 3) D[i * 3 + 2] += 2.6;
+    const P = h.P.slice();
+    for (let i = 0; i < P.length; i++) P[i] += D[i];
+    const N = G.bone(G.normals(P), 1),
+      q = G.bone(D, 1),
+      L = new Int8Array(n * 4),
+      a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      v.fromArray(q, i * 3).applyMatrix3(h.m3).toArray(a, i * 3);
+      v.fromArray(N, i * 3).applyMatrix3(h.R).normalize();
+      L[i * 4] = v.x * 127;
+      L[i * 4 + 1] = v.y * 127;
+      L[i * 4 + 2] = v.z * 127;
+    }
+    const g = h.x[0].geometry,
+      s = h.rp && h.x[1].geometry;
+    g.setAttribute('aM', new T.BufferAttribute(a, 3));
+    g.setAttribute('aL', new T.BufferAttribute(L, 4, true));
+    if (s) {
+      // сдвиг волоска в тысячных сантиметра: двух байтов хватает
+      const m = h.rp.length,
+        c = new Int16Array(m * 4);
+      for (let i = 0; i < m; i++) {
+        const j = h.rp[i] * 3;
+        if (j) for (let y = 0; y < 3; y++) c[i * 4 + y] = q[j + y] * 1000;
+      }
+      s.setAttribute('aM', new T.BufferAttribute(c, 4));
+    }
+  }
+  // что чувствует игрок сейчас: по ленте матча, на сам матч это не влияет. Ответ [чувство, сила]
+  static feel(S, f) {
+    const t = S.now,
+      E = (S.tape && S.tape.E) || [],
+      A = f.act,
+      q = ((f.pid || f.k || 0) * 7 + f.k) % 5;
+    let g = null,
+      no = -1e9,
+      shot = null,
+      dead = null,
+      card = null,
+      hurt = null;
+    for (const e of E) {
+      if (e.te > t) continue;
+      if (e.k === 'goal') g = e;
+      else if (e.k === 'noup') no = e.te;
+      else if (e.k === 'act' && e.id === f.k && /^(shot|head)/.test(e.c)) shot = e;
+      else if (e.k === 'fly') dead = e;
+      else if (e.k === 'card' && e.id === f.k) card = e;
+      else if (e.k === 'med' && e.id === f.k) hurt = e;
+      else if (e.k === 'act' && e.c === 'diveLo' && shot && e.te > shot.te) dead = e;
+    }
+    if (hurt && t - hurt.te < 7) return ['pain', 0.8];
+    if (A) {
+      if (/^fall/.test(A.c)) return ['pain', 0.95];
+      if (/^(slide|poke|dive|leap|head|shot)/.test(A.c) && Math.abs(t - A.te) < 0.5) return ['push', 1];
+    }
+    if (card && t - card.te < 5) return card.red ? ['sad', 1] : [q < 3 ? 'mad' : 'sad', 0.8];
+    // люди у бровки
+    if (f.lp && !(f.team < 2)) return /^(joy|yes|clap)/.test(f.lp) ? ['joy', 0.85] : f.lp === 'angry' ? ['mad', 0.8] : null;
+    if (g && no < g.te && t - g.te < 12) {
+      const a = t - g.te,
+        w = ss(0.15, 0.6, a) * (1 - 0.6 * ss(6, 11, a));
+      if (f.team === (g.home ? 0 : 1)) {
+        const me = f.k === g.id;
+        // автор гола сначала кричит, потом радуется
+        if (a < (me ? 3.4 : 1.6 + q * 0.4) && (me || q < 3)) return ['roar', w];
+        return ['joy', w * (me ? 1 : 0.7 + q * 0.07)];
+      }
+      if (f.team < 2) return [f.gk && a < 3 ? 'mad' : q < 3 ? 'sad' : 'grim', w * (0.75 + q * 0.06)];
+    }
+    if (f.up === 'sad') return ['sad', 0.9];
+    if (f.up === 'arms' || f.up === 'up') return [q < 2 ? 'roar' : 'joy', 0.9];
+    // удар мимо или в руки вратарю
+    if (shot && dead && dead.te >= shot.te && dead.te - shot.te < 2.2 && t - dead.te < 3.2 && !(g && g.te >= shot.te)) return [q < 2 ? 'mad' : 'grim', 0.85 * ss(3.2, 2.2, t - dead.te)];
+    // в рывке лицо собрано
+    if (Math.hypot(f.vx, f.vz) > 6) return ['push', 0.4];
+    return null;
+  }
+  // волосы: свободные концы отстают от головы на бегу и догоняют её на остановке
+  sway(S, f, h) {
+    const H = h.H,
+      w = f.wp,
+      q = f.wq,
+      t = S.now,
+      s = (h.s = h.s || { t: -1, a: [new V3(), new V3()], v: [new V3(), new V3()], p: new V3() }),
+      dt = t - s.t,
+      U = h.x[1].material.userData.U;
+    EQ.set(q[H * 4], q[H * 4 + 1], q[H * 4 + 2], q[H * 4 + 3]);
+    // точка у затылка: поворот головы тоже качает волосы
+    E1.set(-9, -5, 0).multiplyScalar(0.01 * f.sc).applyQuaternion(EQ);
+    E1.x += w[H * 3];
+    E1.y += w[H * 3 + 1];
+    E1.z += w[H * 3 + 2];
+    s.t = t;
+    if (!(dt > 0 && dt < 0.12) || E1.distanceTo(s.p) > 1.2) {
+      s.p.copy(E1);
+      if (dt)
+        for (let i = 0; i < 2; i++) {
+          s.a[i].set(0, 0, 0);
+          s.v[i].set(0, 0, 0);
+        }
+    } else {
+      E2.copy(E1).sub(s.p).divideScalar(dt);
+      s.p.copy(E1);
+      const n = Math.max(1, Math.ceil(dt / 0.012)),
+        d = dt / n;
+      for (let i = 0; i < 2; i++) {
+        const k = i ? 230 : 420,
+          c = i ? 10 : 14,
+          a = s.a[i],
+          v = s.v[i];
+        // a: отставание конца пряди от головы в метрах, v его скорость
+        v.sub(E3.copy(E2).sub(h.vl || E2));
+        for (let j = 0; j < n; j++) {
+          v.multiplyScalar(1 - c * d).addScaledVector(a, -k * d);
+          a.addScaledVector(v, d);
+        }
+        const l = a.length();
+        if (l > 0.05) a.multiplyScalar(0.05 / l);
+      }
+      (h.vl = h.vl || new V3()).copy(E2);
+    }
+    EQ.invert();
+    for (const [i, u] of [U.uS1, U.uS2].entries()) {
+      E3.copy(s.a[i]).addScaledVector(h.vl || E3.set(0, 0, 0), i ? -0.0035 : -0.002);
+      E3.y *= 0.6;
+      u.value.copy(E3.applyQuaternion(EQ).multiplyScalar(100 / f.sc));
+    }
+  }
+  // чувство на лице появляется и уходит плавно. Одно сменяет другое через спокойное лицо
+  mood(S, f, h, dt) {
+    const e = h.force ? [h.force, 1] : Kit.feel(S, f),
+      k = e && e[1] > 0.05 ? e[0] : null,
+      go = (a, b, v) => (a < b ? Math.min(b, a + v * dt) : Math.max(b, a - v * dt));
+    h.mw = h.mw || 0;
+    if (k && k !== h.mk) {
+      h.mw = go(h.mw, 0, 9);
+      if (h.mw < 0.02) {
+        this.face(f, h, k);
+        h.mk = k;
+      }
+    }
+    if (k === h.mk || !k) h.mw = go(h.mw, k ? e[1] * (k === 'roar' || k === 'mad' ? 0.9 + 0.1 * Math.sin((S.time || 0) * 8 + f.k) : 1) : 0, k ? (k === 'push' ? 7 : 4.5) : 2.2);
+    const w = h.mw * h.mw * (3 - 2 * h.mw);
+    for (const x of h.x) if (x.material.userData.U && x.material.userData.U.uMo) x.material.userData.U.uMo.value = w;
+  }
   // взгляд и моргание на крупном плане
   live(S, f, h) {
     const t = S.time || 0,
       e = (h.e = h.e || { b: t + Math.random() * 3, s: 0, x: 0, y: 0 });
     if (t > e.b + 0.17) e.b = t + 1.6 + Math.random() * 3.4;
+    this.mood(S, f, h, clamp(t - (h.lt ?? t), 0, 0.1));
+    if (h.fx) this.sway(S, f, h);
+    h.lt = t;
     const u = (t - e.b) / 0.17;
     h.x[0].morphTargetInfluences[0] = u > 0 && u < 1 ? Math.sin(u * Math.PI) : 0;
     if (t > e.s) {

@@ -45,7 +45,7 @@ await g.ev("void go('squad')"); await W(25000); shot('3-sostav');
 await g.ev("(()=>{const p=uc().sq.map(P).sort((a,b)=>b.o-a.o)[2];go('pl',{id:p.id})})()").catch(e => console.log('карточка', e.message)); await W(20000); shot('4-igrok');
 need(await g.ev("Object.keys(BUI).length>5"), 'портреты нарисованы ' + (await g.ev('Object.keys(BUI).length')));
 }
-await g.ev("(async()=>{home();while(!userFx())endDay();SET.intro=0;SET.m3=SET.p3=1;SET.cam='tv';SET.spd=1;POLE3.err=POLE3.slow=POLE3.q=0;MV.done=MV.ov=0;MV.start(userFx())})()");
+await g.ev("(async()=>{home();while(!userFx())endDay();SET.intro=0;SET.m3=SET.p3=1;SET.cam='tv';SET.spd=1;POLE3.err=POLE3.slow=POLE3.q=0;POLE3.lim=1e9;MV.done=MV.ov=0;MV.start(userFx())})()");
 // перерыв не нужен: ждём, пока медленный эмулятор дорисует 3D
 await g.ev("Object.defineProperty(MV.m,'need',{get:()=>null,set(){}})").catch(e => console.log('need', e.message));
 let m3 = false;
@@ -57,6 +57,7 @@ for (let i = 0; i < 28 && !m3; i++) {
 }
 need(m3, '3D-матч идёт');
 await W(20000); shot('5-match'); await W(20000); shot('6-match');
+if (m3) console.log('загрузка 3D-матча, мс', await g.ev('POLE3.ms'));
 if (m3) console.log('кадр', await g.ev('POLE3.S?JSON.stringify([POLE3.S.r.info.render.calls,POLE3.S.r.info.render.triangles,POLE3.S.figs.length]):"плоский вид"'));
 await g.ev('MV.done=1;home();void saveGame()').catch(e => console.log(e.message)); await W(4000);
 sh('shell input keyevent 4'); await W(2500); shot('7-nazad');

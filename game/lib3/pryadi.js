@@ -30,7 +30,8 @@ const NZ = (() => {
     return lerp(l(j, k), l(j, k + 1), c);
   };
 })();
-const C0 = [0, 171, 1.2],
+export const C0 = [0, 171, 1.2];
+const
   // полосы листа: густые, средняя, редкая, волоски, волна, завитки
   TL = { d: [0, 1, 2], m: [3], s: [4], f: [5], w: [6], c: [7] };
 // ---------- причёски ----------
@@ -1591,7 +1592,7 @@ function lash(o, x, y, z, u, e = 0) {
 }
 // ---------- материал ----------
 const VS_ = `attribute vec3 aT;attribute vec3 aS;varying vec3 vT,vS,vP3;`;
-export function strandMat(tex, vs) {
+export function strandMat(tex, vs, live) {
   const m = new T.MeshStandardMaterial({
     map: tex,
     roughness: 0.55,
@@ -1614,6 +1615,9 @@ export function strandMat(tex, vs) {
     uTC: { value: new T.Vector3() },
     uW: { value: new T.Vector3() },
     tV: { value: vs },
+    uMo: { value: 0 },
+    uS1: { value: new T.Vector3() },
+    uS2: { value: new T.Vector3() },
   });
   // край волоска прозрачен, но сквозь бороду и причёску не должен просвечивать фон страницы: волосы ложатся после кожи
   m.blending = T.CustomBlending;
@@ -1624,10 +1628,18 @@ export function strandMat(tex, vs) {
   m.onBeforeCompile = q => {
     Object.assign(q.uniforms, U);
     q.vertexShader = q.vertexShader
-      .replace('#include <common>', '#include <common>\n' + VS_)
+      .replace(
+        '#include <common>',
+        '#include <common>\n' + VS_ + (live ? 'attribute vec3 aM;attribute vec4 aF;uniform float uMo;uniform vec3 uS1,uS2;' : '')
+      )
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvS=aS;vP3=position*100.;vec3 oT=aT;\n#ifdef USE_SKINNING\noT=mat3(skinMatrix)*oT;\n#endif\nvT=normalMatrix*oT;'
+        '#include <begin_vertex>\n' +
+          // борода идёт за челюстью, свободные концы волос отстают от головы и не заходят внутрь неё
+          (live
+            ? 'transformed+=aM*uMo*.001;if(aF.x>0.){vec3 sw=mix(uS1,uS2,aF.y)*aF.x*(.7+.6*aF.y);sw-=normal*min(dot(sw,normal),0.);transformed+=sw;}\n'
+            : '') +
+          'vS=aS;vP3=position*100.;vec3 oT=aT;\n#ifdef USE_SKINNING\noT=mat3(skinMatrix)*oT;\n#endif\nvT=normalMatrix*oT;'
       );
     q.fragmentShader = q.fragmentShader
       .replace(
@@ -1676,7 +1688,7 @@ void RE_Direct_Hair(const in IncidentLight L,const in vec3 P,const in vec3 N,con
         'reflectedLight.indirectDiffuse*=mix(.45,1.1,gA);reflectedLight.indirectSpecular*=gA*(vS.z>.5&&vS.z<2.9||vS.z>3.4?.15:.5);'
       );
   };
-  m.customProgramCacheKey = () => 'pryad2';
+  m.customProgramCacheKey = () => (live ? 'pryad2m' : 'pryad2');
   return m;
 }
 export function strandSet(m, ob) {
@@ -1719,6 +1731,40 @@ export function strandGeo(K, o) {
   }
   g.setIndex(new T.BufferAttribute(I, 1));
   return g;
+}
+// начало каждого волоса: ленты и жгуты собраны подряд, у каждого куска своё. Шапка и ворс лежат на коже, там каждая точка сама себе начало
+export function starts(o) {
+  const n = o.p.length / 3,
+    R = new Uint32Array(n),
+    { i: I, c } = o;
+  for (let i = 0; i < n; i++) R[i] = i;
+  for (let t = 0; t < I.length; t += 3) {
+    const k = c[I[t] * 3 + 2];
+    if (k < 0 || k >= 3 || (k > 0.19 && k < 0.29) || (k > 0.7 && k < 0.8)) continue;
+    R[I[t]] = R[I[t + 1]] = R[I[t + 2]] = Math.min(R[I[t]], R[I[t + 1]], R[I[t + 2]]);
+  }
+  return R;
+}
+// насколько свободен каждый волос: 0 у кожи, 1 у конца длинной пряди. Косички на голове и щетина стоят на месте
+export function flex(ob, o, R) {
+  const n = o.p.length / 3,
+    F = new Uint8Array(n * 4),
+    { p, c } = o;
+  let any = 0;
+  if (ob.hs === 34 || !ob.hs) return null;
+  for (let i = 0; i < n; i++) {
+    const k = c[i * 3 + 2];
+    // борода, брови, ресницы, шапка и ворс
+    if (k < 0 || k >= 0.5 || (k > 0.19 && k < 0.29)) continue;
+    const r = R[i] * 3,
+      d = Math.hypot(p[i * 3] - p[r], p[i * 3 + 1] - p[r + 1], p[i * 3 + 2] - p[r + 2]),
+      f = clamp((d - 1.2) / 15, 0, 1) ** 1.25;
+    if (f < 0.01) continue;
+    F[i * 4] = Math.round(f * 255);
+    F[i * 4 + 1] = (((R[i] * 2654435761) >>> 0) / 4294967296) * 255;
+    any = Math.max(any, f);
+  }
+  return any > 0.04 ? F : null;
 }
 // серёжки: 1 гвоздики, 2 кольца, 3 одно кольцо. Сетка в кости головы
 export function rings(K, ob, P) {

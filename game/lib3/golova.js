@@ -849,6 +849,16 @@ export const MOOD = {
   tired: { close: 0.34, bin: 0.35, part: 0.35, dep: 0.2 },
   sad: { bin: 0.85, dep: 0.65, comp: 0.25, close: 0.14, elev: 0.2 },
 };
+// чувства в матче на крупном плане: крик, радость, досада, злость, боль, усилие
+export const FEEL = {
+  roar: { open: 0.66, parl: 0.45, elev: 0.75, bdown: 0.8, slit: 0.5, ncomp: 0.3, nel: 0.25, plat: 0.5, ndil: 0.5, bout: 0.1 },
+  joy: { pull: 0.9, elev: 1, open: 0.36, parl: 0.42, slit: 0.6, bout: 0.45, nel: 0.6 },
+  sad: { bin: 1.5, dep: 1, comp: 0.4, close: 0.3, elev: 0.3, prot: 0.2 },
+  mad: { bdown: 1.5, slit: 0.4, ncomp: 0.9, open: 0.3, parl: 0.7, depr: 0.45, ndil: 0.9, elev: 0.5, nel: 0.4 },
+  grim: { bdown: 0.9, bin: 0.6, comp: 1, dep: 0.8, slit: 0.4, retr: 0.4, elev: 0.3, ndil: 0.3 },
+  pain: { close: 0.92, wide: -0.9, bdown: 0.9, bin: 0.8, ncomp: 0.9, elev: 1, parl: 0.7, open: 0.2, retr: 0.5, nel: 0.7 },
+  push: { bdown: 0.9, slit: 0.6, comp: 0.5, retr: 0.4, ncomp: 0.4, elev: 0.3 },
+};
 // движения губ и век для сцен: имена прежние
 export const MORPH = {
   aa: { open: 0.55 },
@@ -967,12 +977,14 @@ export function skinMat(o) {
     uAc: { value: 0 },
     uTa: { value: 0 },
     uBf: { value: 0 },
+    uMo: { value: 0 },
   });
   m.onBeforeCompile = q => {
     Object.assign(q.uniforms, U);
     q.vertexShader = q.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aC;varying vec3 vC;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;');
+      .replace('#include <common>', '#include <common>\nattribute vec3 aC;varying vec3 vC;' + (o && o.live ? 'attribute vec3 aM,aL;uniform float uMo;' : ''))
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + (o && o.live ? '\nobjectNormal=normalize(mix(objectNormal,aL,uMo));' : ''))
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;' + (o && o.live ? 'transformed+=aM*uMo;' : ''));
     q.fragmentShader = q.fragmentShader
       .replace('#include <common>', '#include <common>\n' + HEAD_FS)
       .replace('#include <map_fragment>', COLOR)
@@ -1029,7 +1041,7 @@ if(gEye>.5){reflectedLight.directSpecular+=vec3(min(gCat,1.1)*smoothstep(.10,.34
       );
   };
   if (o && o.pores) m.defines = { ...m.defines, PORES: '.55' };
-  m.customProgramCacheKey = () => 'kozha' + (o && o.pores ? 1 : 0);
+  m.customProgramCacheKey = () => 'kozha' + (o && o.pores ? 1 : 0) + (o && o.live ? 'm' : '');
   return m;
 }
 // всё, что в материале зависит от человека. st: причёска для кожи { a, fd, f0, f1, L }

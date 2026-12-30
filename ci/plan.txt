@@ -1,9 +1,7 @@
-test-screens
+apkm
+oldtest-vid
 test-vid
-test-media
-test-kabinet
-test-klub
-test-telefon
-test-taktika3
-test-styk
-# 1798631219
+test-pole3+igra
+test-pole3+pamyat
+test-pole3+schet1
+# 1798632061

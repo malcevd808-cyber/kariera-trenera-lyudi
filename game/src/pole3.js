@@ -8,7 +8,7 @@
   const Flat = View,
     LAG = 0.6,
     REC = 0.05,
-    JOY = 5.9, // сколько секунд радуемся перед повтором
+    JOY = 7.6, // сколько секунд радуемся перед повтором, в конце два лица крупно
     cl = (x, a, b) => (x < a ? a : x > b ? b : x),
     ss = (a, b, x) => {
       const u = cl((x - a) / (b - a), 0, 1);
@@ -356,6 +356,11 @@
             this.ev('coach', T, { i: m.usr, d: 2.3, m: g.i === m.usr ? 'joy2' : 'angry' });
             this.ex8 += 2.3;
             this.coT = T;
+          } else if (k === 'GK' && !this.ex8 && w.m === 'shot' && w.by && w.by.on && T - (this.faT ?? -99) > 30) {
+            // промах: крупно лицо того, кто бил
+            this.faT = T;
+            this.ev('face', T + 0.75, { id: this.slot(w.by.id), d: 1.9 });
+            this.ex8 = 2.7;
           } else if (k === 'GK' && !this.ex8 && T - this.coT > 60 && Math.random() < 0.6) {
             this.coT = T;
             this.ev('coach', T + 0.9, { i: Math.random() < 0.7 ? m.usr : 1 - m.usr, d: 2.6 });
@@ -1671,10 +1676,10 @@
     if (!is3()) return old.loop.apply(this, arguments);
     const S = P3.S,
       R = P3.rec;
-    // сцена ещё грузится дольше 14 с: играем в плоском виде
+    // сцена ещё грузится дольше 24 с: играем в плоском виде
     if (
       !P3.ready &&
-      performance.now() - P3.t0 > 14000 &&
+      performance.now() - P3.t0 > (P3.lim || 24000) &&
       !(P3.soft = P3.soft ?? /Headless/.test(navigator.userAgent))
     ) {
       P3.flat();
