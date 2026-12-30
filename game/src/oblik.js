@@ -1,12 +1,16 @@
 'use strict';
 // ---------- облик игрока: кожа, причёска, цвет волос, борода, рост, сложение ----------
 // Порядок: выбор владельца, фото, таблица известных игроков, нейтральный облик по ключу.
-// obOf(p) отдаёт { sk 1–10, hs 0–22, hc 0–9, bd 0–7, ht см, bl -2…2, x мелочи }
+// obOf(p) отдаёт { sk 1–10, hs и bd номера из OBN, hc 0–9, ht см, bl -2…2, x мелочи }
 // Строка облика: [кожа, причёска, цвет, борода, сложение, набор лиц, { мелочи }]. Мелочи, всё по желанию:
 //   f  [челюсть, подбородок, скулы, длина носа, ширина носа, губы, размер глаз, посадка глаз, брови, лоб, уши, шея], каждое −10…10
 //   g, tx  голова и кожа с другой головы; ec глаза 0–5; fk веснушки 0–10; bs румянец 0–10; gy седина 0–10
 //   hl линия волос ниже или выше, см; rc залысины, см; ln длина волос, 1 обычная; wc цвет бровей; bc цвет бороды; bo ободок
 //   sl рукава 1 короткие 2 длинные; sx гетры 1 обычные 2 низкие 3 высокие; bt бутсы 1–12; gv перчатки 1 нет 2 да; wr тейп 1 нет 2 да
+//   fd выбритый висок поверх любой причёски: 1 низко 2 средне 3 высоко
+//   e  тонкие черты по одной, −10…10 и чуть дальше: fw ширина лица, lid веки, остальные имена в art/lyudi/lica.py (словарь C)
+//   sq ровный край волос 0–10; tc цвет концов; ri серьги 1 гвоздики 2 кольца 3 одно; sm улыбка 0–10; ac красные пятнышки 0–10; nt 1 цветок на шее
+//   ft форма по размеру 0, свободная 1, мешковатая 2; os осанка: голова выше 1, ниже -1, 0 обычная
 const OBN = {
   sk: ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
   hs: [
@@ -33,6 +37,18 @@ const OBN = {
     'Тонкие косички назад',
     'Длинные под ободок',
     'Короткие твисты',
+    'Твисты на лоб',
+    'Длинные косы',
+    'Косы назад',
+    'Шторки',
+    'Длинная чёлка набок',
+    'Афро с выбритым виском',
+    'Пышные кудри',
+    'Короткие волны',
+    'Назад, средняя длина',
+    'Короткая набок',
+    'Круглое афро',
+    'Короткие косички назад',
   ],
   hc: [
     'Чёрный',
@@ -46,7 +62,21 @@ const OBN = {
     'Тёмно-русый',
     'Пепельный',
   ],
-  bd: ['Нет', 'Щетина', 'Усы', 'Эспаньолка', 'Короткая', 'Густая', 'Редкая щетина', 'Длинная'],
+  bd: [
+    'Нет',
+    'Щетина',
+    'Усы',
+    'Эспаньолка',
+    'Короткая',
+    'Густая',
+    'Редкая щетина',
+    'Длинная',
+    'Тонкие усы',
+    'Тонкие усы и бородка',
+    'По контуру',
+    'Окладистая',
+    'На подбородке',
+  ],
   f: [
     'Челюсть',
     'Подбородок',
@@ -65,6 +95,8 @@ const OBN = {
   sx: ['Как у всех', 'Обычные', 'Низкие', 'Высокие'],
   gv: ['В холод', 'Нет', 'Да'],
   wr: ['Как обычно', 'Нет', 'Есть'],
+  fd: ['Как у причёски', 'Низкий', 'Средний', 'Высокий'],
+  ri: ['Нет', 'Гвоздики', 'Кольца', 'Одно кольцо'],
   bl: ['Худой', 'Лёгкий', 'Обычный', 'Крепкий', 'Мощный'],
 };
 const OBSK = [
@@ -92,7 +124,7 @@ const OBSK = [
     '#5F4932',
     '#87775F',
   ],
-  OBEY = ['#4A2C19', '#6F4A26', '#7C7442', '#6C8EA6', '#8798A0', '#2F1D12'],
+  OBEY = ['#4A2C19', '#6F4A26', '#7C7442', '#7590A2', '#8798A0', '#2F1D12'],
   // бутсы: верх, вторая краска, подошва. Все рисунки свои, без знаков
   OBBT = [
     ['#F4F5F2', '#C9CDD0', '#D8DADC'],
@@ -114,10 +146,10 @@ const OBF = {
   l: 'Sports_Male_02,Sports_Male_04,Business_Male_03,Business_Male_06,Male_Adult_01,Male_Adult_02,Male_Adult_06,Male_Adult_08,Male_Adult_11,Male_Adult_20,Police_Male_06,Sports_Male_01,Police_Male_07,Male_Adult_16/Sports_Male_02,Business_Male_01/Male_Adult_20'.split(
     ','
   ),
-  m: 'Male_Adult_07,Business_Male_05,Male_Adult_08,Business_Male_06,Male_Adult_07/Sports_Male_03,Male_Adult_04'.split(
+  m: 'Male_Adult_07,Business_Male_05,Male_Adult_08,Business_Male_06,Male_Adult_07/Sports_Male_03,Male_Adult_04,Male_Adult_20,Male_Adult_06/Male_Adult_07,Sports_Male_01,Male_Adult_01/Male_Adult_07,Male_Adult_02/Business_Male_05,Male_Adult_12/Male_Adult_07'.split(
     ','
   ),
-  d: 'Male_Adult_12,Male_Adult_04,Business_Male_05,Male_Adult_12/Male_Adult_04,Male_Adult_04/Sports_Male_03,Business_Male_05/Male_Adult_12,Male_Adult_07/Sports_Male_03'.split(
+  d: 'Male_Adult_12,Male_Adult_04,Business_Male_05,Male_Adult_12/Male_Adult_04,Male_Adult_04/Sports_Male_03,Business_Male_05/Male_Adult_12,Male_Adult_07/Sports_Male_03,Male_Adult_07/Male_Adult_12,Business_Male_05/Male_Adult_04,Male_Adult_20/Male_Adult_12,Male_Adult_12/Business_Male_05,Male_Adult_04/Male_Adult_12,Business_Male_05/Sports_Male_03,Male_Adult_07/Male_Adult_04'.split(
     ','
   ),
   o: 'Business_Male_04,Male_Adult_13,Police_Male_07,Male_Adult_20,Sports_Male_04'.split(','),
@@ -165,22 +197,23 @@ let OBP = {}; // разобранные фото: ключ → [sk, hs, hc, bd]
 const obMine = () => (CDB.ob = CDB.ob || {}),
   obLim = a => ({
     sk: clamp(a[0] | 0, 1, 10),
-    hs: clamp(a[1] | 0, 0, 22),
+    hs: clamp(a[1] | 0, 0, OBN.hs.length - 1),
     hc: clamp(a[2] | 0, 0, 9),
-    bd: clamp(a[3] | 0, 0, 7),
+    bd: clamp(a[3] | 0, 0, OBN.bd.length - 1),
   });
 const obTab = p => (typeof OBT === 'undefined' || p.gen ? null : OBT[pkey(p)] || null);
 // постоянное число от ключа. Страна, имя и фамилия на облик не влияют
 function obNeutral(k, old) {
   const h = i => hash('ob' + i + '|' + k);
   const sk = [2, 3, 3, 4, 4, 5, 5, 6][h(1) % 8],
-    hs = [1, 2, 2, 3, 3, 4, 5, 6, 7, 8, 14, 15, 16, 16, 17, 17, 18, 18, 13, 19][h(2) % 20];
+    // во второй двадцатке вместо редких причёсок ходовые
+    hs = [1, 2, 2, 3, 3, 4, 5, 6, 7, 8, 14, 15, 16, 16, 17, 17, 18, 18, 13, 19, 1, 2, 30, 32, 3, 4, 27, 31, 7, 8, 30, 1, 16, 28, 17, 32, 7, 5, 26, 1][h(2) % 40];
   return [
     sk,
     // залысины только у тех, кому за тридцать
     hs === 15 && !old ? 2 : hs,
     (sk < 4 ? [1, 1, 2, 2, 8, 8, 3, 9, 5, 4] : [0, 0, 1, 1, 1, 2, 2, 8, 0, 1])[h(3) % 10],
-    [0, 0, 0, 1, 1, 6, 6, 4, 4, 3, 5, 2][h(4) % 12],
+    [0, 0, 0, 1, 1, 6, 6, 4, 4, 3, 5, 2, 0, 0, 0, 1, 1, 6, 6, 4, 4, 4, 5, 1][h(4) % 24],
   ];
 }
 function obFrom(p) {
@@ -222,6 +255,16 @@ function obFace(k, x) {
         : +(Math.sign(r) * Math.pow(Math.abs(r), 1.25) * 0.9).toFixed(2);
   });
   return F;
+}
+// пропорции лица: разброс снят с настоящих снимков (глаза, нос, рот, скулы), у каждого своё место внутри него
+function obPp(k, sk) {
+  // сумма трёх случайных чисел: крайности редки
+  const r = i => ((hash('pa' + i + '|' + k) % 1000) + (hash('pb' + i + '|' + k) % 1000) + (hash('pc' + i + '|' + k) % 1000)) / 1500 - 1,
+    d = sk > 6 ? 1 : sk > 4 ? 0.5 : 0,
+    wE = 109 + r(4) * 12;
+  return [38.2 + r(0) * 2.6, 54.4 + r(1) * 4.4, 14.8 + d * 1.4 + r(2) * 4.6, 50.6 + r(3) * 5.6, wE, wE * 0.915 + r(5) * 5, 25.8 + d * 4.6 + r(6) * 3.6, 45 + d * 2 + r(7) * 6].map(
+    v => Math.round(v * 10) / 10
+  );
 }
 // что нужно модели: облик и лицо. Лицо у игрока всегда одно
 function obModel(p, o) {
@@ -266,6 +309,9 @@ function obModel(p, o) {
     bt: x.bt || 1 + h('bt', 12),
     gv: x.gv || 0,
     wr: x.wr || (h('wr', 7) === 0 ? 2 : 1),
+    // форма по размеру или свободнее: 0, 1, 2
+    ft: x.ft ?? [0, 0, 0, 0, 1, 1][h('ft', 6)],
+    os: x.os || 0,
     hot: h('sl', 10),
     gk: p.pos && p.pos[0] === 'GK' ? 1 : 0,
     pid: p.id,
@@ -273,6 +319,37 @@ function obModel(p, o) {
   if (x.bo) b.bandc = x.bo;
   // рисунок на руках: 1 левая, 2 правая, 3 обе. Узор свой, без настоящих татуировок
   if (x.tt) b.tt = x.tt;
+  if (x.e) b.e = x.e;
+  // выбритый висок, ровный край волос, цвет концов, серьги, улыбка, красные пятнышки, рисунок на шее
+  for (const n of ['fd', 'sq', 'ri', 'sm', 'nt']) if (x[n]) b[n] = x[n];
+  if (x.tc != null) b.tc = x.tc;
+  // брови и насколько волосы темнее образца
+  if (x.bw) b.bw = x.bw;
+  if (x.dk) b.dk = x.dk;
+  // общие пропорции лица: у кого нет своих, те берутся из ключа
+  if (x.pp) b.pp = x.pp;
+  else {
+    b.pp = obPp(key, o.sk);
+    const q = (n, lo, hi) => lo + (hash('pe' + n + '|' + key) % (hi - lo + 1));
+    b.e = { es: q(1, -2, 3), mw: q(6, -2, 2), nt: q(11, -2, 2), lid: q(10, -2, 2), ...b.e };
+    if (!b.bw) b.bw = [q(12, 0, 4), q(13, -2, 2), q(14, 0, 6), q(15, -2, 3), q(16, -3, 2), q(17, -1, 3)];
+    if (b.dk == null && o.hc !== 6) b.dk = q(18, 0, 3);
+    if (!b.bn) b.bn = q(19, -2, 3);
+    if (o.fr === 'n') {
+      // полуулыбка, переход на висках, ровный край волос: у кого как. Рот в покое закрыт, зубы видны только в радости
+      b.sm = b.sm || [0, 0, 0, 0, 0, 1, 1, 2, 2, 3][q(20, 0, 9)];
+      if (!b.fd && [1, 2, 4, 5, 7, 17, 30, 31, 32].includes(o.hs)) b.fd = [0, 0, 0, 1, 1, 2, 2, 3][q(21, 0, 7)];
+      b.sq = b.sq || q(22, 0, 9);
+    }
+  }
+  if (x.pk != null) b.pk = x.pk;
+  if (x.pr) b.pr = x.pr;
+  // насколько борода реже обычной
+  if (x.bn) b.bn = x.bn;
+  // причёска ниже и плотнее; подбородок уже
+  if (x.lw) b.lw = x.lw;
+  if (x.ck) b.ck = x.ck;
+  if (x.ac) b.ac = x.ac / 10;
   return b;
 }
 // что надето сверх формы. cold: на улице меньше шести градусов
@@ -288,6 +365,27 @@ function obGear(b, o = {}) {
     tt: b.tt || 0,
     ts: b.seed,
   };
+}
+// лист формы для новых людей. Низкие гетры: открытая нога одного тона с коленом
+function obSheet(sk, k, o) {
+  const c = kitSheet(obArm(sk), k, o);
+  if (!o.ge || o.ge.sx !== 2) return c;
+  const x = c.getContext('2d'),
+    q = document.createElement('canvas'),
+    z = c.width / 1024;
+  q.width = 266 * z;
+  q.height = 96 * z;
+  const y = q.getContext('2d');
+  for (const X of [0, 758]) {
+    y.drawImage(c, X * z, 214 * z, q.width, q.height, 0, 0, q.width, q.height);
+    // кусок ноги перевёрнут, чтобы край совпал с кожей под коленом
+    x.save();
+    x.setTransform(1, 0, 0, -1, X * z, 430 * z);
+    x.drawImage(q, 0, 0, q.width, q.height, 0, 0, q.width, 122 * z);
+    x.restore();
+  }
+  c.lo = 1;
+  return c;
 }
 // капитан: у своей команды выбор владельца, у чужих самый сильный
 function obCap(p) {
@@ -373,6 +471,7 @@ function obLyud(id) {
 }
 
 // ---------- 3D ----------
+const OBTK = S => TRX.Taktika && S instanceof TRX.Taktika;
 const OB = {
   K: null,
   on: [],
@@ -385,6 +484,8 @@ const OB = {
   patch() {
     if (!window.TRX || TRX.obp || !TRX.ObKit) return;
     TRX.obp = 1;
+    // на крупных планах матча подробные головы
+    if (TRX.Pole3 && TRX.ObKit.match) TRX.ObKit.match(TRX.Pole3);
     // сцены на учёте: портреты рисуются, только пока ни одной нет, и уступают место сразу
     for (const k of ['Stage', 'Press', 'Pitch', 'Gala', 'Sign', 'Tunnel', 'Office', 'Taktika', 'Pole3'])
       if (TRX[k])
@@ -416,7 +517,8 @@ const OB = {
       const n = id && id.ob ? String(id) : id;
       if (!kit && OBLU[n])
         try {
-          return await (await OB.kit()).lyud(this, n, obLyud(n), nm, sm, add);
+          // тренер у доски стоит далеко, подробная причёска там не видна
+          return await (await OB.kit()).lyud(this, n, obLyud(n), OBTK(this) ? 0 : nm, sm, add);
         } catch (e) {
           console.warn('oblik', e.message);
         }
@@ -433,14 +535,10 @@ const OB = {
   // модель в сцену Press, Pitch или Pole3
   async put(S, o, q) {
     // в матче и в тоннеле людей много: волосы полосами, а не отдельными волосками
-    if (
-      (TRX.Pole3 && S instanceof TRX.Pole3) ||
-      (TRX.Tunnel && S instanceof TRX.Tunnel) ||
-      (TRX.Taktika && S instanceof TRX.Taktika)
-    )
+    if ((TRX.Pole3 && S instanceof TRX.Pole3) || (TRX.Tunnel && S instanceof TRX.Tunnel) || OBTK(S))
       q.low = 1;
     // над доской люди видны издалека
-    if (TRX.Taktika && S instanceof TRX.Taktika) q.hq = -2;
+    if (OBTK(S)) q.hq = -2;
     const K = await this.kit(),
       m = await K.man(S, o, q),
       at = m.at,
@@ -466,7 +564,7 @@ async function obMan(S, p, o = {}) {
   let sh = o.sheet;
   if (!sh || sh.obs !== b.sk) {
     await kitBase();
-    sh = kitSheet(obArm(b.sk), o.kit || kitOf(p.c != null ? C(p.c) : NOC), {
+    sh = obSheet(b.sk, o.kit || kitOf(p.c != null ? C(p.c) : NOC), {
       no: o.no ?? p.no,
       nm: o.nm ?? sn(p),
       cr: o.cr,
@@ -504,7 +602,7 @@ window.obMan = obMan;
   kitSkin = async function (h, q, o) {
     if (!h || !h.ob) return k(h, q, o);
     await kitBase();
-    const c = kitSheet(obArm(h.ob.sk), q, {
+    const c = obSheet(h.ob.sk, q, {
       ge: obGear(h.ob, { cold: o.cold, cap: o.cap ?? obCap(P(h.ob.pid)) }),
       ...o,
     });
@@ -889,8 +987,19 @@ async function obReady(L) {
 // ---------- портреты ----------
 // Голова рисуется той же моделью без тела и ложится на картинку формы из bust.js. Ключ картинки: облик, а не игрок,
 // поэтому одинаковые головы считаются один раз. Готовые лежат на устройстве под ключами obh:
-const OBV = 5,
-  OBR = { s: 256, m: 880 };
+const OBV = 12,
+  OBR = { s: 256, m: 880 },
+  // размер готового портрета по видам BUV: список, крупно, по пояс, в рост, со спины
+  OBZ3 = { s: [256, 256], h: [960, 960], m: [900, 900], f: [560, 1415], b: [760, 1102] },
+  OBCR = new WeakMap();
+// герб мог загрузить владелец: в ключ идёт отпечаток картинки
+const obCrest = c => {
+  const i = CRI[crKey(c)];
+  if (!i || !i.src) return c.k0 || c.n;
+  if (!OBCR.has(i)) OBCR.set(i, hash(i.src));
+  return OBCR.get(i);
+};
+const obKitOf = (c, o) => o.k || (o.gk ? GKK(c) : kitOf(c));
 const obWait = ms => new Promise(r => setTimeout(r, ms));
 const obSig = b =>
   [
@@ -901,6 +1010,14 @@ const obSig = b =>
     b.bd,
     hash(
       [
+        b.bw,
+        b.bn,
+        b.lw,
+        b.ck,
+        b.pp,
+        b.pk,
+        b.dk,
+        b.pr,
         b.tx,
         b.bc,
         b.wc,
@@ -914,6 +1031,7 @@ const obSig = b =>
         b.ln,
         b.bandc,
         ...OBFK.map(n => b.f[n]),
+        ...[b.fd, b.sq, b.ri, b.sm, b.nt, b.tc, b.ac, b.e && JSON.stringify(b.e)].filter(v => v != null),
       ].join()
     ),
   ].join('_');
@@ -925,6 +1043,84 @@ const OBH = {
   run: 0,
   has: new Map(),
   id: (p, z) => 'ob' + (z === 's' ? 's' : 'm') + ':' + obSig(obModel(p, obOf(p))),
+  // портрет целиком: облик, форма, вид
+  fid(p, c, z, o = {}) {
+    const b = obModel(p, obOf(p)),
+      k = obKitOf(c, o),
+      n = z === 'f' || z === 'b';
+    return (
+      (z === 's' ? 'obs:' : 'obm:') +
+      obSig(b) +
+      '~' +
+      z +
+      hash(
+        [
+          k.c,
+          k.d,
+          k.p,
+          k.sg || k.sh,
+          c.ab,
+          obCrest(c),
+          n ? o.no || '' : '',
+          z === 'b' ? o.nm || '' : '',
+          ...(z === 's' ? [b.bl] : [b.bl, b.sl, b.sx, b.bt, b.wr, b.gv, b.tt, b.hot, b.ft]),
+        ].join('|')
+      )
+    );
+  },
+  got: (p, c, z, o) => !!BUI[OBH.fid(p, c, z, o)],
+  // портрет в памяти, с устройства или новый. 0: сейчас нельзя, видеокарта занята сценой
+  async full(p, c, z, o = {}) {
+    const id = this.fid(p, c, z, o);
+    if (BUI[id] || (await this.disk(id))) return 1;
+    if (OB.busy()) return 0;
+    const r = (this.dr || Promise.resolve()).then(() => (BUI[id] ? 1 : this.make(id, p, c, z, o)));
+    this.dr = r.catch(() => 0);
+    return r;
+  },
+  async make(id, p, c, z, o) {
+    const b = obModel(p, obOf(p)),
+      K = await OB.kit(),
+      S = await this.studio();
+    if (!S) return 0;
+    await kitBase();
+    const k = obKitOf(c, o),
+      n = z === 'f' || z === 'b' ? 2 : z === 's' ? 0.5 : 1,
+      no = n > 1 ? o.no || '' : '',
+      nm = z === 'b' ? o.nm || '' : '',
+      ge = z === 's' ? null : obGear(b, { cap: 0 }),
+      kit = {
+        key: [n, k.c, k.d, k.p, k.sg || k.sh, c.ab, obCrest(c), b.sk, no, nm, ge && JSON.stringify(ge)].join(
+          '|'
+        ),
+        cv: () => {
+          const q = obSheet(b.sk, k, { no, nm, z: n, ge: ge || undefined });
+          if (c.ab) drawBadge(q.getContext('2d'), c, 568, 615, 44);
+          return q;
+        },
+      },
+      [w, h] = OBZ3[z],
+      q = z === 's' ? 1.25 : SET.sp && SET.sp.hq === 0 ? 1 : 1.3,
+      f = await S.bust(
+        K,
+        b,
+        kit,
+        { ...BUV[z], z: z === 's' ? 512 : 1024 },
+        Math.round(w * q),
+        Math.round(h * q),
+        z === 'b'
+      );
+    if (this.S !== S) return 0;
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const x = cv.getContext('2d', { willReadFrequently: z === 's' });
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(f, 0, 0, w, h);
+    this.put(id, cv, null, obArm(b.sk));
+    cv.toBlob(f => f && DBX.set('obh:' + OBV + id, { f }).catch(() => {}), 'image/webp', 0.92);
+    return 1;
+  },
   use: () => OBH.ok && typeof BU !== 'undefined' && buOn(),
   // задание на портрет; метка едет в конце адреса силуэта, по ней картинка потом меняется
   ask(p, c, z, o, key) {
@@ -942,10 +1138,10 @@ const OBH = {
       j.n
     );
   },
-  // готовая голова игрока нужна целиком: ждём не дольше ms
-  async need(p, z, ms) {
-    if (BUI[this.id(p, z)]) return 1;
-    const j = { p, z, head: 1, wait: 1, key: '', n: ++this.n };
+  // портрет нужен раньше картинки на экране: ждём не дольше ms. c клуб, o как у bust()
+  async need(p, z, ms, c = uKc(p), o = { gk: p.pos[0] === 'GK' }) {
+    if (this.got(p, c, z, o)) return 1;
+    const j = { p, c, z, o, head: 1, wait: 1, key: '', n: ++this.n };
     j.done = new Promise(r => (j.end = r));
     this.q.unshift(j);
     this.pump();
@@ -1063,18 +1259,14 @@ const OBH = {
       }
       try {
         await obReady([j.p]);
-        const id = this.id(j.p, j.z),
-          b = obModel(j.p, obOf(j.p));
-        if (!BUI[id] && !(await this.disk(id, obArm(b.sk)))) {
-          if (OB.busy() || !(await this.draw(id, b, j.z))) {
-            // идёт 3D-сцена: силуэт остаётся до её конца
-            if (j.wait) {
-              this.q.splice(this.q.indexOf(j), 1);
-              j.end('');
-            }
-            await obWait(500);
-            continue;
+        if (!(await this.full(j.p, j.c, j.z, j.o))) {
+          // идёт 3D-сцена: силуэт остаётся до её конца
+          if (j.wait) {
+            this.q.splice(this.q.indexOf(j), 1);
+            j.end('');
           }
+          await obWait(500);
+          continue;
         }
         this.q.splice(this.q.indexOf(j), 1);
         const set = u => {
@@ -1144,6 +1336,18 @@ const buPack = j => {
   buKey = (p, c, z, o) => ((Z = z), key0(p, c, z, o));
   buDraw = (p, c, z, o) => {
     Z = z;
+    // портрет целиком из 3D; прежняя сборка из слоёв остаётся запасной
+    const F = OBH.use() && !obPic(p) && BUI[OBH.fid(p, c, z, o)];
+    if (F) {
+      const q = document.createElement('canvas'),
+        R = BUV[z];
+      q.width = Math.min(z === 's' ? 400 : 1300, Math.round((o.w || 200) * KS()));
+      q.height = Math.round((q.width * R.h) / R.w);
+      const x = q.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(F.i, 0, 0, q.width, q.height);
+      return q;
+    }
     const cv = draw0(p, c, z, o);
     if (z !== 'b') {
       // между шеей и воротом виден не фон, а изнанка ворота
@@ -1165,13 +1369,13 @@ const buPack = j => {
     const c = o.c || NOC,
       k = buKey(p, c, z, o),
       r = KC.get(k);
-    return r || (BUI[OBH.id(p, z)] ? bust0(p, z, o) : OBH.ask(p, c, z, o, k));
+    return r || (OBH.got(p, c, z, o) ? bust0(p, z, o) : OBH.ask(p, c, z, o, k));
   };
   bustLazy = function (p, z, o) {
     if (!OBH.use() || obPic(p) || (z === 's' && PH[pkey(p)])) return lazy0(p, z, o);
     const c = o.c || NOC,
       k = buKey(p, c, z, o);
-    if (KC.has(k) || BUI[OBH.id(p, z)]) return lazy0(p, z, o);
+    if (KC.has(k) || OBH.got(p, c, z, o)) return lazy0(p, z, o);
     KLQ.set(k, () => OBH.ask(p, c, z, o, k));
     return `src="${KL0}" data-kl="${esc(k)}"`;
   };
@@ -1181,24 +1385,34 @@ const buPack = j => {
   const hero0 = uHero,
     el0 = uHeroEl,
     warm0 = uWarm;
+  const args = (p, w, bk) => [p, uKc(p), bk ? 'b' : 'h', uHo(p, w, bk)],
+    has = (p, bk) => OBH.got(...args(p, 0, bk)),
+    want = (p, bk, ms) => {
+      const [, c, z, o] = args(p, 0, bk);
+      return OBH.need(p, z, ms, c, o);
+    };
   uHero = async function (box, p, ...r) {
-    if (box && p && OBH.use() && !obPic(p) && !BUI[OBH.id(p, 'm')]) {
+    const bk = r[1];
+    if (box && p && OBH.use() && !obPic(p) && !has(p, bk)) {
       const n = (box.obn = (box.obn || 0) + 1);
       await obReady([p]);
-      const ok = await OBH.need(p, 'm', 3000);
+      const ok = await want(p, bk, 3000);
       if (!box.isConnected || box.obn !== n) return;
-      // голова ещё рисуется: пока стоит силуэт, готовое лицо встанет на его место само
-      if (!ok && !BUI[OBH.id(p, 'm')])
+      // портрет ещё рисуется: пока стоит дымка, готовое лицо встанет на её место само
+      if (!ok && !has(p, bk))
         (async () => {
-          for (let i = 0; i < 4 && !BUI[OBH.id(p, 'm')]; i++) await OBH.need(p, 'm', 15000);
-          if (box.isConnected && box.obn === n && BUI[OBH.id(p, 'm')]) uHero(box, p, ...r);
+          for (let i = 0; i < 4 && !has(p, bk); i++) await want(p, bk, 15000);
+          if (box.isConnected && box.obn === n && has(p, bk)) {
+            delete box.dataset.p;
+            uHero(box, p, ...r);
+          }
         })();
     } else if (box) box.obn = (box.obn || 0) + 1;
     return hero0(box, p, ...r);
   };
   // головы так и нет: силуэт вместо ошибки
   uHeroEl = function (p, w, col, bk) {
-    if (!OBH.use() || obPic(p) || BUI[OBH.id(p, 'm')]) return el0(p, w, col, bk);
+    if (!OBH.use() || obPic(p) || has(p, bk)) return el0(p, w, col, bk);
     const i = new Image();
     i.src = kitImg(bk ? 'back' : 'bust', uKc(p), { ...uHo(p, w, bk), w: 620 });
     i.alt = '';
@@ -1221,7 +1435,7 @@ const buPack = j => {
     for (const p of uc().sq.map(P)) {
       await obWait(120);
       if (!G || cur().s === 'match' || OB.busy()) return (done = '');
-      if (!PH[pkey(p)] && !obPic(p)) await OBH.need(p, 's', 4000);
+      if (!PH[pkey(p)] && !obPic(p)) await OBH.need(p, 's', 4000, uc());
     }
   };
 }
@@ -1240,7 +1454,8 @@ async function obBust(p, z, o = {}) {
     f = g && g.load;
   if (f)
     g.load = async function () {
-      if (OBH.use()) await Promise.all(this.e.top3.map(r => OBH.need(gaP(r), 'm', 9000)));
+      if (OBH.use())
+        await Promise.all(this.e.top3.map(r => OBH.need(gaP(r), 'm', 9000, C(r.ci), { gk: r.ps === 'GK' })));
       return f.call(this);
     };
   // карточка покупки готовится, пока идёт сцена подписания: голову рисуем до сцены, потом видеокарта занята
@@ -1249,7 +1464,7 @@ async function obBust(p, z, o = {}) {
   if (l)
     s.load = async function (d) {
       const p = P(d.p);
-      if (p && OBH.use() && !obPic(p)) await OBH.need(p, 'm', 6000);
+      if (p && OBH.use() && !obPic(p)) await OBH.need(p, 'h', 6000, uKc(p), uHo(p, 0));
       return l.call(this, d);
     };
 }
@@ -1284,7 +1499,7 @@ function obeRows(p) {
       .map((n, i) => obeBar(i, n, Math.round(b.f[OBFK[i]] * 10), -10, 10))
       .join(
         ''
-      )}${obeBar('fk', 'Веснушки', Math.round(b.fk * 10), 0, 10)}${obeBar('bs', 'Румянец', Math.round(b.bs * 10), 0, 10)}${obeBar('gy', 'Седина', Math.round(b.gy * 10), 0, 10)}${end}`;
+      )}${obeBar('fk', 'Веснушки', Math.round(b.fk * 10), 0, 10)}${obeBar('bs', 'Румянец', Math.round(b.bs * 10), 0, 10)}${obeBar('sm', 'Улыбка', b.sm || 0, 0, 10)}${obeBar('gy', 'Седина', Math.round(b.gy * 10), 0, 10)}${end}`;
   }
   if (OBE.tab === 2)
     return `${T}${obeDots(
@@ -1294,7 +1509,7 @@ function obeRows(p) {
       b.bt,
       1
     )}${obeStep(6, 'Рукава', b.sl, OBN.sl[b.sl])}${obeStep(7, 'Гетры', b.sx, OBN.sx[b.sx])}${obeStep(8, 'Перчатки', b.gv, OBN.gv[b.gv])}${obeStep(9, 'Тейп на запястье', b.wr, OBN.wr[b.wr])}${end}`;
-  return `${T}${obeDots(0, 'Кожа', OBSK.slice(1), v[0], 1)}${obeStep(1, 'Причёска', v[1], OBN.hs[v[1]])}${v[1] ? obeDots(2, 'Цвет', OBHC, v[2], 0) : obeDots(2, 'Цвет бороды', OBHC, v[2], 0)}${obeStep(3, 'Борода', v[3], OBN.bd[v[3]])}${obeStep(4, 'Сложение', v[4], OBN.bl[v[4] + 2])}${end}`;
+  return `${T}${obeDots(0, 'Кожа', OBSK.slice(1), v[0], 1)}${obeStep(1, 'Причёска', v[1], OBN.hs[v[1]])}${v[1] ? obeDots(2, 'Цвет', OBHC, v[2], 0) : obeDots(2, 'Цвет бороды', OBHC, v[2], 0)}${obeStep(3, 'Борода', v[3], OBN.bd[v[3]])}${v[1] ? obeStep(10, 'Висок', b.fd || 0, OBN.fd[b.fd || 0]) : ''}${obeStep(11, 'Серьги', b.ri || 0, OBN.ri[b.ri || 0])}${v[1] ? obeDots('tc', 'Концы волос', OBHC, b.tc ?? v[2], 0) : ''}${obeStep(4, 'Сложение', v[4], OBN.bl[v[4] + 2])}${end}`;
 }
 const obeG = b => (OBGL.includes(b.g + '/' + b.tx) ? b.g + '/' + b.tx : b.g);
 const obeSave = async (p, v) => {
@@ -1455,10 +1670,10 @@ ACT.obT = i => {
 };
 ACT.obV = (i, v) => obeSet(/\d/.test(i) ? +i : i, /\d/.test(i) ? +v : { [i]: +v });
 // переключатели вкладок «Лицо» и «Форма»: имя мелочи и список
-const OBST = { 6: ['sl', OBN.sl], 7: ['sx', OBN.sx], 8: ['gv', OBN.gv], 9: ['wr', OBN.wr] },
+const OBST = { 6: ['sl', OBN.sl], 7: ['sx', OBN.sx], 8: ['gv', OBN.gv], 9: ['wr', OBN.wr], 10: ['fd', OBN.fd], 11: ['ri', OBN.ri] },
   obeCur = i => {
     const b = obModel(OBE.p, obOf(OBE.p));
-    return i === 5 ? Math.max(0, OBGL.indexOf(obeG(b))) : b[OBST[i][0]];
+    return i === 5 ? Math.max(0, OBGL.indexOf(obeG(b))) : b[OBST[i][0]] || 0;
   },
   obePut = (i, k) => obeSet('x', i === 5 ? { g: OBGL[k], tx: 0 } : { [OBST[i][0]]: k });
 ACT.obS = (i, d) => {
@@ -1477,7 +1692,7 @@ ACT.obL = i => {
   if (i > 4) {
     const v = obeCur(i);
     return uSheet(
-      { 5: 'Основа лица', 6: 'Рукава', 7: 'Гетры', 8: 'Перчатки', 9: 'Тейп на запястье' }[i],
+      { 5: 'Основа лица', 6: 'Рукава', 7: 'Гетры', 8: 'Перчатки', 9: 'Тейп на запястье', 10: 'Висок', 11: 'Серьги' }[i],
       (i === 5 ? OBGL.map((x, k) => 'Лицо ' + (k + 1)) : OBST[i][1]).map((n, k) => ({
         n,
         on: k === v,
@@ -1531,9 +1746,9 @@ const OBL = { m: null, skin: {}, hair: {}, p: new WeakMap() };
 // насколько пышны волосы: 0 лысый, 1 короткие
 const OBVOL = [
   0, 1, 1.04, 1.04, 1.12, 1.14, 1.08, 1.06, 1.24, 1.32, 1.5, 1.24, 1.06, 1.26, 1.06, 0.9, 1.14, 1.12, 1.1,
-  1.06, 1.08, 1.2, 1.16,
+  1.06, 1.08, 1.2, 1.16, 1.22, 1.2, 1.14, 1.16, 1.14, 1.3, 1.6, 1.16, 1.14, 1.06, 1.34, 1.04,
 ];
-const obLow = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2, 0, 0.3, 0, 0.34, 0, 0, 0, 0, 0, 0, 0.1, 0.34, 0];
+const obLow = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2, 0, 0.3, 0, 0.34, 0, 0, 0, 0, 0, 0, 0.1, 0.34, 0, 0.2, 0.4, 0.3, 0.1, 0, 0, 0.3, 0, 0.1, 0, 0, 0];
 function obFlat(p) {
   let r = OBL.p.get(p);
   if (!r) {

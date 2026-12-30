@@ -59,6 +59,13 @@ for k, f in SL.items():
         d = zero(); feats_ = {a: v * s for a, v in f.items() if C[a][0 if v * s > 0 else 1]}
         from lica import feats
         feats(d, feats_); print(k + t, round(sparse(k + t, d), 2), end=' ')
+# тонкие черты по одной: ими обликом управляет таблица игроков (поле e)
+from lica import feats
+H['fe'] = list(C); print()
+for k in C:
+    for s, t in ((1, 'p'), (-1, 'm')):
+        if C[k][0 if s > 0 else 1]: d = zero(); feats(d, {k: s}); print(k + t, round(sparse(f'e.{k}{t}', d), 2), end=' ')
+print()
 AS = {'a1': [('nose-1-l', .8), ('mouth-1-r', .5)], 'a2': [('jaw-1-l', .8), ('cheek-1-r', .5)], 'a3': [('brown-1-l', .8), ('eye-1-r', .5)], 'a4': [('nose-3-r', .7), ('ear-2-l', .7)]}
 H['as'] = list(AS)
 for k, f in AS.items():

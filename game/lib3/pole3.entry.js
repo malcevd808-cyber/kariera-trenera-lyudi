@@ -3,6 +3,7 @@ import * as T from 'three';
 import { Press, clamp, lerp, ease } from './press.entry.js';
 import { Crew } from './pole3.live.js';
 import { Arena, kindOf } from './pole3.arena.js';
+import { tkan, tkU, bend, bones as tkB } from './telo.js';
 
 // ---------- шейдеры ----------
 const OUT = '\n#include <colorspace_fragment>\n';
@@ -300,7 +301,12 @@ const rot = (O, Q, q, x, y, z) => {
   O[1] = y + w * ty + c * tx - a * tz;
   O[2] = z + w * tz + a * ty - b * tx;
 };
-const VARY = { shot: ['shot', 'shot2', 'shot3'], poke: ['poke2', 'poke3'] };
+const VARY = {
+  shot: ['shot', 'shot2', 'shot3'],
+  poke: ['poke2', 'poke3'],
+  fall: ['fall', 'fall2'],
+  head: ['head', 'head2'],
+};
 const TQ = new Float32Array(NB * 4),
   TP = new Float32Array(3),
   R3 = new Float32Array(3),
@@ -420,7 +426,13 @@ class Fig {
     const g = new T.BufferGeometry();
     for (const k in m.at) g.setAttribute(k, m.at[k]);
     g.setIndex(m.ix);
-    const mat = S.manMat(m.map),
+    // складки на форме идут за позой: числа берутся из костей этого человека
+    this.tk = m.tk ? tkU(m.tk, (this.k || 0) * 31) : null;
+    if (this.tk) {
+      this.tb = tkB(n => S.K.bones.indexOf(n));
+      this.tk.uLo.value = m.lo;
+    }
+    const mat = S.manMat(m.map, this.tk),
       me = (this.me = new T.SkinnedMesh(g, mat));
     me.bindMode = 'detached';
     me.bind(sk, new T.Matrix4());
@@ -453,8 +465,13 @@ class Fig {
   }
   // время внутри записи: лежащий может задержаться
   at(A, t) {
-    const u = t - A.te;
-    return A.stay && u > A.fz ? Math.max(A.fz, u - A.stay) : u;
+    const u = t - A.te,
+      d = u - A.fz;
+    if (!A.stay || !(d > 0)) return u;
+    if (d > A.stay) return u - A.stay;
+    // лежит не как кукла: корпус чуть качается
+    const w = Math.sin((Math.PI * Math.max(1, Math.round(A.stay / 1.7)) * d) / A.stay);
+    return A.fz + 0.16 * w * w;
   }
   snap(x, z, yaw) {
     this.x = x;
@@ -989,6 +1006,7 @@ class Fig {
       M[o + 14] += N[i * 3 + 2];
     }
     this.sk.boneTexture.needsUpdate = true;
+    if (this.tk) bend(this.tk, M, this.tb);
   }
   joint(i, o) {
     return o.set(this.wp[i * 3], this.wp[i * 3 + 1], this.wp[i * 3 + 2]);
@@ -1228,7 +1246,7 @@ export class Pole3 extends Press {
       uG: { value: new V3(...this.L.g) },
       uWet: { value: this.wet ? 1 : 0 },
       uSnow: { value: this.snow ? 1 : 0 },
-      uOut: { value: kindOf(this.o.cap) < 3 ? 1 : 0 },
+      uOut: { value: kindOf(this.o.cap) < 3 || (this.o.std && /^(mal|track|nap|rom|flo|ber2)$/.test(this.o.std.t)) ? 1 : 0 },
       uDay: { value: this.o.wx.t === 'day' && !this.o.wx.w ? 1 : 0 },
       uNight: { value: this.L.n === 4 ? 1 : 0 },
       uRing: { value: new T.Vector4(0, 0, 0, 0) },
@@ -1350,6 +1368,7 @@ export class Pole3 extends Press {
   }
   // ---------- трибуны ----------
   stands(cr, crm) {
+    this.cr = [cr, crm];
     this.arena = new Arena(this, rr, cr, crm, CROWD_VS, CROWD_FS);
   }
   // ---------- щиты ----------
@@ -1476,18 +1495,27 @@ export class Pole3 extends Press {
   }
   marks() {}
   // ---------- люди ----------
-  manMat(map) {
+  manMat(map, tk) {
     const m = new T.MeshStandardMaterial({ map, alphaTest: 0.4, roughness: 0.74, side: T.DoubleSide });
     // к концу матча лицо блестит от пота: голова лежит в правом верхнем углу листа
     this.swU = this.swU || { value: 0 };
+    this.wtU = this.wtU || { value: this.wet ? 1 : 0 };
     m.onBeforeCompile = q => {
       q.uniforms.uSw = this.swU;
+      q.uniforms.uWt = this.wtU;
       q.fragmentShader = q.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uSw;')
+        .replace('#include <common>', '#include <common>\nuniform float uSw,uWt;')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif(vMapUv.x>.667&&vMapUv.y<=.5)normal=normalize(vNormal);')
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(vMapUv.x>.667&&vMapUv.y>.5)roughnessFactor=mix(.6,.34,uSw);');
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+// пот виден после часа игры, под дождём мокрые волосы и форма темнее и блестят
+if(vMapUv.x>.667){if(vMapUv.y>.5)roughnessFactor=mix(.6,.32,max(smoothstep(.5,.92,uSw),uWt));else{diffuseColor.rgb*=1.-.45*uWt;roughnessFactor=mix(roughnessFactor,.36,uWt);}}
+else{diffuseColor.rgb*=1.-.16*uWt;roughnessFactor=mix(roughnessFactor,.52,uWt);}`)
+        // сухие волосы не отражают небо, иначе чёрные кажутся седыми. Где на коже волосы, говорит прозрачность листа
+        .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+if(vMapUv.x>.667){float hf=vMapUv.y<=.5?1.:clamp((1.-diffuseColor.a)*3.64,0.,1.);hf*=1.-uWt;reflectedLight.directSpecular*=1.-.6*hf;reflectedLight.indirectSpecular*=1.-.88*hf;}`);
+      if (tk) tkan(q, tk, 1);
     };
-    m.customProgramCacheKey = () => 'man1';
+    m.customProgramCacheKey = () => (tk ? 'man4' : 'man3');
     return m;
   }
   async head(id) {
@@ -1567,7 +1595,7 @@ export class Pole3 extends Press {
         continue;
       }
       const ix = G.index.array,
-        l = ld && ld[k] && ld[k][0] === n ? ld[k] : null;
+        l = ld && ld[k] && ld[k][0] === (G.userData.n0 || n) ? ld[k] : null;
       for (const v of ix) I[0].push(v + b);
       for (const w of [1, 2])
         if (l) for (let i = 0; i < l[w][1]; i++) I[w].push(this.LI[l[w][0] + i] + b);
@@ -1604,6 +1632,11 @@ export class Pole3 extends Press {
       kit = img('body');
       h = img('head');
       hr = img('hair');
+      const tb = ms.find(q => q.userData.tk);
+      if (tb) {
+        m.tk = tb.userData.tk.uB.value;
+        m.lo = tb.userData.tk.uLo.value;
+      }
       // лист в Press перевёрнут уже при загрузке
       m.flip = 1;
       M.g.removeFromParent();
@@ -2186,3 +2219,4 @@ export class Pole3 extends Press {
     super.free();
   }
 }
+export { rr, CROWD_VS, CROWD_FS };

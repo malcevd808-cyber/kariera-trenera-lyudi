@@ -1,6 +1,8 @@
 // Г4. Стадион матча: пять видов по вместимости. Всё рисуется кодом, картинок со стороны нет.
 // 1 маленький с одной трибуной, 2 скромный из четырёх трибун, 3 средний, 4 большой, 5 огромный.
 import * as T from 'three';
+import { raise, rise, crane, tentMat, pt, SKIN_VS, SKIN_FS } from './stad.plan.js';
+import { shaded } from './stad.world.js';
 
 const OUT = '\n#include <colorspace_fragment>\n',
   V3 = T.Vector3,
@@ -22,7 +24,8 @@ const ribbon = L => {
       const b = p.length / 3,
         m = wide ? 1 + R[0] / 90 : 1;
       for (const q of P) {
-        p.push(q[0] + q[2] * R[0], R[1], q[1] + q[3] * R[0], q[0] + q[2] * R[2], R[3], q[1] + q[3] * R[2]);
+        if (q.length > 5) p.push(...pt(q, R[0], R[1]), ...pt(q, R[2], R[3]));
+        else p.push(q[0] + q[2] * R[0], R[1], q[1] + q[3] * R[0], q[0] + q[2] * R[2], R[3], q[1] + q[3] * R[2]);
         u.push(q[4] * m, 0, q[4] * m, 1);
         r.push(k, R[4] || 0, k, R[4] || 0);
       }
@@ -88,6 +91,21 @@ void main(){float x=u.x/.56,f=fract(x),a=clamp(fwidth(x)*1.2,.02,1.);
  o=mix(o,vec3(.82,.86,.92)*.7,uSnow*back*.35);
  if(sec<1.3)o=vec3(.1,.105,.11)*(.7+.5*step(.5,u.y));
  gl_FragColor=vec4(o*uA*mix(1.,.8,step(40.,r.y)),1.);${OUT}}`;
+// проходы под трибуну: тёмный проём в три ряда на каждой лестнице
+const VOM = 'abs(sec-.65)<1.7&&r.x>4.5&&r.x<8.5&&r.y<90.';
+// то же, но с надписью из кресел другого цвета
+const SEAT2_FS = SEAT_FS.replace('if(sec<1.3)', `if(${VOM})o=mix(vec3(.17,.175,.18),vec3(.012),step(abs(sec-.65),1.25)*step(r.x,7.5));else if(sec<1.3)`).replace('uniform float uSnow;', 'uniform float uSnow;uniform sampler2D tL;')
+  .replace('mod(n,5.)==2.&&mod(r.x,6.)<2.?c2:c1;', 'mod(n,2.)<1.?c1*.9:c1;')
+  .replace('float back=', `if(r.y<39.){float y=(r.x-4.)/15.;vec2 q=vec2(-1.);if(wp.z<-44.&&abs(wp.x)<44.)q=vec2((wp.x+44.)/88.,.5+.5*y);else if(wp.x<-60.&&abs(wp.z)<34.)q=vec2((34.-wp.z)/68.,.5*y);
+  else if(wp.x>60.&&abs(wp.z)<34.)q=vec2((wp.z+34.)/68.,.5*y);
+  if(y>0.&&y<1.&&q.x>=0.){float w=texture2D(tL,q).r;vec3 e=distance(c1,c2)<.3?vec3(dot(c1,vec3(.33))>.3?.03:.85):c2;k=mix(k,e*.78,smoothstep(.35,.65,w));}}
+ float back=`);
+const LTU = 'precision highp float;uniform vec3 uA,uS,uSc,uSk,uGd;uniform float uNt;varying vec2 u,r;varying vec3 wp;';
+const CONC_FS = `${LTU}void main(){float f=(fract(u.x/6.+.5)-.5)*6.,a=fwidth(u.x)+1e-4,g=clamp(.5+(.04-abs(f))/a,0.,1.)*min(1.,.08/a);
+ vec3 o=vec3(.082,.09,.104)*(.8+.35*u.y)*(1.-.35*g);gl_FragColor=vec4(o*uA,1.);${OUT}}`;
+// бетонные ступени стройки: подступёнок темнее
+const RAW_FS = `${LTU}float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+void main(){float s=mix(mod(r.x,2.),.62,clamp(fwidth(u.y)*2.4-.3,0.,1.));vec3 o=mix(vec3(.17,.165,.155),vec3(.36,.355,.335),s)*(.94+.08*h(floor(vec2(u.x/6.,0.))));gl_FragColor=vec4(o*uA*.95,1.);${OUT}}`;
 // крыша снизу: фермы и прогоны
 const ROOF_FS = `precision highp float;uniform vec3 uA,c1;varying vec2 u,r;varying vec3 wp;
 void main(){vec3 o=vec3(.055,.064,.078);float a=fwidth(u.x),b=fwidth(u.y)*6.;
@@ -144,6 +162,40 @@ const TREE_VS = `attribute vec4 aP;uniform float uT;varying vec2 u;varying float
  float s=aP.w;vec3 o=vec3(aP.x,-.2,aP.z)+e*position.x*s*.8*aP.y+vec3(0.,uv.y*s,0.);o.x+=uv.y*uv.y*sin(uT*.8+aP.x)*.12;gl_Position=projectionMatrix*viewMatrix*vec4(o,1.);}`;
 const TREE_FS = `precision highp float;uniform sampler2D t;uniform vec3 uA;varying vec2 u;varying float d;void main(){vec4 c=texture2D(t,u);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb*mix(vec3(.8,.9,.7),vec3(1.1,1.05,.95),d)*uA*.55,1.);${OUT}}`;
 
+// красная дорожка: восемь полос вокруг газона
+const track = (U, rr, c) => {
+  const p = [],
+    u = [],
+    ix = [],
+    P = rr(80, 57, 50, 14);
+  P.forEach((q, i) => {
+    for (const d of [-11, 0]) {
+      p.push(q[0] + q[2] * d, 0.02, q[1] + q[3] * d);
+      u.push(q[4], (d + 11) / 11);
+    }
+    if (i < P.length - 1) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  });
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(u, 2));
+  g.setIndex(ix);
+  return [
+    [
+      g,
+      new T.ShaderMaterial({
+        side: T.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        uniforms: { ...U, c: { value: new T.Color(c) } },
+        vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+        fragmentShader: `precision highp float;uniform vec3 c,uA;varying vec2 u;void main(){float f=(fract(u.y*8.+.5)-.5)/8.*11.,a=fwidth(u.y)*11.+1e-4,w=clamp(.5+(.05-abs(f))/a,0.,1.)*min(1.,.1/a);
+ gl_FragColor=vec4(mix(c*.8,vec3(.8),w*.8)*uA,1.);
+ #include <colorspace_fragment>
+}`,
+      }),
+    ],
+  ];
+};
 const cvs = (w, h, f) => {
   const c = document.createElement('canvas');
   c.width = w;
@@ -176,7 +228,10 @@ export class Arena {
       ...this.U,
     };
     this.basic = (r, g, b, side) => new T.MeshBasicMaterial({ color: new T.Color(r * A[0], g * A[1], b * A[2]), side: side ? T.DoubleSide : T.FrontSide });
-    this.sh = (vs, fs, more, opt) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: { ...this.U, ...more }, ...opt });
+    // в осмотре и пролёте (S.X, S.sun из stad.world.js) на трибуны ложится настоящая тень, в матче этого нет
+    const SH = (this.SH = !!(S.X && S.X.sh)),
+      SU = SH ? S.sun.U : {};
+    this.sh = (vs, fs, more, opt, sun) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: SH && sun ? shaded(fs) : fs, uniforms: { ...this.U, ...(sun ? SU : {}), ...more }, ...opt });
     this.men = [];
     this.seats = [];
     this.conc = [];
@@ -186,30 +241,154 @@ export class Arena {
     this.lamp = [];
     this.solid = new Solid();
     this.top = 24;
-    const P = rr(63, 45, 15, 7);
-    [0, this.small, this.modest, this.middle, this.big, this.huge][k].call(this, P, rr);
+    this.RA = 63;
+    this.RB = 45;
+    this.all = [];
     const add = (this.add = (g, m, ord = -6) => {
       const q = new T.Mesh(g, m);
+      if (o.off) g.translate(o.off[0], 0, o.off[1]);
       q.renderOrder = ord;
       q.frustumCulled = false;
       q.matrixAutoUpdate = false;
       S.s.add(q);
+      this.all.push(q);
       return q;
     });
-    add(ribbon(this.seats), this.sh(VS, SEAT_FS));
-    add(ribbon(this.conc), this.basic(0.05, 0.058, 0.07));
+    // вид стадиона приходит из игры (stadion.js). Без него всё по-старому, пять чаш по вместимости
+    if (o.std) {
+      this.std(o);
+      if (this.P.track) for (const [g, m] of track(this.U, rr, this.P.track)) add(g, m, -1.5);
+      add(ribbon(this.seats), this.sh(VS, SEAT2_FS, { tL: { value: this.letters() } }, null, 1));
+    } else {
+      const P = rr(63, 45, 15, 7);
+      [0, this.small, this.modest, this.middle, this.big, this.huge][k].call(this, P, rr);
+      add(ribbon(this.seats), this.sh(VS, SEAT_FS));
+    }
+    add(ribbon(this.conc), o.std ? this.lit(VS, SH ? shaded(CONC_FS) : CONC_FS) : this.basic(0.05, 0.058, 0.07));
     if (this.solid.i.length) add(this.solid.done(), this.basic(0.085, 0.092, 0.1, 1));
     if (this.box.length) add(ribbon(this.box), this.sh(VS, BOX_FS));
-    S.roof = add(ribbon(this.roofs.length ? this.roofs : [[line(0, 300, 1, 300, 0, 1), [[0, 0, 0, 0.1]]]]), this.sh(VS, ROOF_FS));
-    S.crowd = add(ribbon(this.men), new T.ShaderMaterial({ vertexShader: CVS, fragmentShader: CFS, uniforms: S.cU }), -5);
+    const none = [[line(0, 300, 1, 300, 0, 1), [[0, 0, 0, 0.1]]]];
+    S.roof = add(ribbon(this.roofs.length ? this.roofs : none), this.sh(VS, ROOF_FS));
+    if (o.std) {
+      // над камерой крыша южной трибуны убирается, остальные видны
+      S.roof = add(ribbon(this.roofN.length ? this.roofN : none), this.sh(VS, ROOF_FS));
+      this.skin();
+    }
+    // издали цвет клуба не должен растворяться в сером
+    if (o.std) {
+      CFS = CFS.replace(',dy*s).r;', ',dy*s).r;M=mix(M,max(M,.86),clamp(lod*2.2-.25,0.,1.));').replace('discard;', `discard;if(${VOM})discard;`);
+      if (SH) CFS = shaded(CFS);
+    }
+    if (this.men.length) S.crowd = add(ribbon(this.men), new T.ShaderMaterial({ vertexShader: CVS, fragmentShader: CFS, uniforms: SH ? { ...S.cU, ...SU } : S.cU }), -5);
     this.lights();
+    if (o.bare) return;
     this.name();
     this.cloth();
     this.flags();
     if (o.derby) this.smoke();
-    if (k < 3) this.outside();
+    if (!o.ext && (o.std ? this.P.open || this.P.small || k < 3 : k < 3)) this.outside();
     this.tifo = o.derby || k === 5 ? 1 : 0;
     S.cU.uF.value = this.tifo;
+  }
+  // ---------- вид стадиона по плану из stad.plan.js ----------
+  std(o) {
+    const q = o.std;
+    if (q.rise) rise(this, q, { ext: 1 });
+    else {
+      const P = raise(this, q, { ext: o.ext, near: !o.ext, empty: o.empty }),
+        W = P.s.W || P.s.N,
+        S = P.s.S;
+      // флаги и полотна только там, где сейчас сидят люди
+      const up = ['W', 'NW', 'N', 'E'].filter(k => P.s[k] && !this.busy[k]);
+      this.spots = up.map(k => [P.ring[k], P.s[k].t[0].n]);
+      if (!up.length) this.spots = [[P.ring.S, P.s.S ? P.s.S.t[0].n : 8]];
+      this.home = [this.spots[0][0]];
+      this.hang = P.s.W && !this.busy.W && W.hang;
+      this.top = S ? (S.r ? S.r.yf - 1 : S.H) : 24;
+      if (q.t === 'ot') this.S.cU.uAw.value.set(52, -12);
+      if (P.small) this.rails(P);
+    }
+  }
+  rails(P) {
+    if (!P.s.E) this.rail(line(60.5, -40, 60.5, 41, 1, 0, 300));
+    if (!P.s.S) this.rail(line(60.5, 41.5, -60.5, 41.5, 0, 1, 400), 1);
+    if (!P.s.W) this.rail(line(-60.5, 41, -60.5, -40, -1, 0, 600));
+  }
+  // освещённый материал: фасады, фермы, краны
+  lit(vs, fs, more, opt) {
+    const L = this.S.L,
+      n = L.n === 4,
+      C = (c, k) => {
+        const q = new T.Color(c).multiplyScalar(k);
+        return new V3(q.r, q.g, q.b);
+      };
+    const X = this.S.X;
+    if (X && !this.LU) this.LU = { uS: { value: X.dir }, uSc: { value: X.sc }, uSk: { value: X.sk }, uGd: { value: X.gd }, uFg: { value: X.fg }, uNt: { value: X.nt }, uFar: { value: X.far }, uNr: { value: X.near }, uSn: { value: this.S.snow ? 1 : 0 }, ...(X.sh ? this.S.sun.U : {}) };
+    this.LU = this.LU || {
+      uS: { value: new V3(...L.dir).normalize() },
+      uSc: { value: C(L.key[0], n ? 0.05 : 0.28 * L.key[1]) },
+      uSk: { value: C(L.sky[1], n ? 1.5 : 1).add(new V3(0.05, 0.05, 0.05)) },
+      uGd: { value: C(n ? '#39404c' : '#8a8a80', n ? 0.6 : 0.9) },
+      uFg: { value: C(L.sky[2], 1) },
+      uNt: { value: n ? 1 : 0 },
+      uFar: { value: 1500 },
+    };
+    return new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: { ...this.U, ...this.LU, ...more }, ...opt });
+  }
+  skin() {
+    const m = this.lit(SKIN_VS, SKIN_FS, null, { defines: this.S.X ? (this.SH ? { EXT: 1, SH: 1 } : { EXT: 1 }) : {} });
+    if (this.raw.length) this.add(ribbon(this.raw), this.lit(VS, this.SH ? shaded(RAW_FS) : RAW_FS));
+    if (this.sk.i.length) this.add(this.sk.done(), m);
+    if (this.tent) this.add(this.tent.g, tentMat({ ...this.U, ...this.LU }, this.tent.part), -5);
+    this.jib = this.cranes.map(([x, z, h, a]) => {
+      const [g, j] = crane(h),
+        [ox, oz] = this.S.o.off || [0, 0];
+      g.translate(x, 0, z);
+      this.add(g, m);
+      const q = new T.Mesh(j, m);
+      q.frustumCulled = false;
+      q.matrixAutoUpdate = false;
+      q.renderOrder = -6;
+      this.S.s.add(q);
+      this.all.push(q);
+      return { q, x: x + ox, z: z + oz, h, a };
+    });
+    this.turn(0);
+  }
+  turn(t) {
+    for (const c of this.jib || []) c.q.matrix.makeRotationY(c.a + Math.sin(t * 0.07 + c.a * 3) * 0.9).setPosition(c.x, c.h, c.z);
+  }
+  // надпись из кресел: название на дальней трибуне, сокращение за воротами
+  letters() {
+    const o = this.S.o,
+      t = new T.CanvasTexture(
+        cvs(1024, 256, (x, w, h) => {
+          x.fillStyle = '#000';
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = '#fff';
+          x.textAlign = 'center';
+          x.textBaseline = 'middle';
+          x.font = '900 118px "Flex Wide",sans-serif';
+          x.fillText(o.name.toUpperCase(), w / 2, 66, w * 0.96);
+          x.fillText((o.ab || o.name.slice(0, 3)).toUpperCase(), w / 2, 194, w * 0.6);
+        })
+      );
+    t.anisotropy = 8;
+    return t;
+  }
+  drop() {
+    for (const q of this.all) {
+      this.S.s.remove(q);
+      q.geometry.dispose();
+      for (const k in q.material.uniforms || {}) {
+        const v = q.material.uniforms[k].value;
+        if (v && v.isTexture && k === 'tL') v.dispose();
+      }
+      if (q.material.map) q.material.map.dispose();
+      q.material.dispose();
+    }
+    this.all = [];
+    this.jib = [];
   }
   put(P, rows, wide) {
     this.men.push([P, rows.map(q => q.man), wide]);
@@ -338,12 +517,18 @@ export class Arena {
     if (this.lamp.length) {
       t.repeat.set(1 / 9, 1);
       this.add(ribbon(this.lamp), m, -4);
-    } else if (this.masts) {
-      t.repeat.set(1, 3);
-      m.side = T.DoubleSide;
-      const q = new Solid();
+    }
+    if (this.masts) {
+      const c = this.lamp.length ? m.clone() : m,
+        q = new Solid();
+      if (c !== m) {
+        c.map = t.clone();
+        c.map.needsUpdate = true;
+      }
+      c.map.repeat.set(1, 3);
+      c.side = T.DoubleSide;
       for (const a of this.masts) q.quad(...a);
-      this.add(q.done(), m, -4);
+      this.add(q.done(), c, -4);
     }
   }
   // лента с названием клуба между ярусами
@@ -421,26 +606,31 @@ export class Arena {
         }
         ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
       },
-      Z = -44.75,
-      X = 62.75;
-    if (this.k === 1) {
+      Z = 0.25 - this.RB,
+      X = this.RA - 0.25,
+      Q = this.P;
+    if (Q && Q.small) put(-26, Z, 0, -1, 9, 1.1, 0.42, 1);
+    else if (this.k === 1) {
       put(-26, -44.75, 0, -1, 9, 1.1, 0.42, 1);
       put(27, -44.75, 0, -1, 8, 1.0, 0.45, 7);
       put(-12, 41.4, 0, 1, 8, 0.9, 0.05, 3);
       put(-60.4, 12, -1, 0, 8, 0.9, 0.05, 0);
       put(-60.4, -14, -1, 0, 8, 0.9, 0.05, 5);
     } else {
-      const q = this.k === 2 ? 20 : 24;
+      const q = Q ? 21 : this.k === 2 ? 20 : 24,
+        no = k => Q && (!Q.s[k] || this.busy[k]);
       // за воротами дома, вдоль дальней и ближней трибун
-      [-q, -q / 3, q / 3, q].forEach((z, i) => put(-X, z, -1, 0, 11, 1.25, 0.45, [0, 2, 6, 4][i]));
+      if (!no('W')) [-q, -q / 3, q / 3, q].forEach((z, i) => put(-X, z, -1, 0, 11, 1.25, 0.45, [0, 2, 6, 4][i]));
       [-38, 38].forEach((x, i) => put(x, Z, 0, -1, 11, 1.25, 0.45, [1, 3][i]));
-      [-34, -12, 12, 34].forEach((x, i) => put(x, -Z, 0, 1, 11, 1.25, 0.45, [5, 1, 0, 3][i]));
-      [-8, 10].forEach((z, i) => put(X, z, 1, 0, 11, 1.25, 0.45, [6, 5][i]));
-      put(X, this.k === 2 ? 24 : -25, 1, 0, 9, 1.2, 0.45, 7);
-      if (this.k > 3) {
-        const d = this.k === 5 ? 14 : 13.2,
-          y = this.k === 5 ? 11.6 : 10.2;
-        [-22, 0, 22].forEach((z, i) => put(-63 - d + 0.2, z, -1, 0, 16, 1.9, y, [4, 1, 0][i]));
+      if (!no('S')) [-34, -12, 12, 34].forEach((x, i) => put(x, -Z, 0, 1, 11, 1.25, 0.45, [5, 1, 0, 3][i]));
+      if (!no('E')) {
+        [-8, 10].forEach((z, i) => put(X, z, 1, 0, 11, 1.25, 0.45, [6, 5][i]));
+        put(X, this.k === 2 ? 24 : -25, 1, 0, 9, 1.2, 0.45, 7);
+      }
+      if (Q ? this.hang : this.k > 3) {
+        const d = Q ? this.hang[0] : this.k === 5 ? 14 : 13.2,
+          y = Q ? this.hang[1] : this.k === 5 ? 11.6 : 10.2;
+        [-22, 0, 22].forEach((z, i) => put(-this.RA - d + 0.2, z, -1, 0, 16, 1.9, y, [4, 1, 0][i]));
       }
     }
     this.add(geo(p, u, null, ix), new T.MeshBasicMaterial({ map: t, color: new T.Color(A[0] * 0.95, A[1] * 0.95, A[2] * 0.95), side: T.DoubleSide }), -4);
@@ -521,7 +711,7 @@ export class Arena {
       else if (k === 2) q = home ? this.at(this.home[0], 0.25 + i * 0.5, 6, k) : [66, 4, 12];
       else {
         const P = this.spots[0][0],
-          i0 = P.findIndex(a => a[2] < -0.99),
+          i0 = Math.max(0, P.findIndex(a => a[2] < -0.99)),
           z = -16 + i * 16;
         q = home ? [P[i0][0] - 5.2, 5, z] : [58, 6.4, -45.5];
       }
@@ -640,6 +830,7 @@ export class Arena {
     const U = this.U;
     U.uT.value = t;
     U.uJ.value = joy;
+    this.turn(t);
     if (this.fire) {
       const k = Math.min(1, 0.45 + joy * 0.6 + (live < 25 ? 0.4 : 0));
       U.uK.value += (k - U.uK.value) * Math.min(1, dt * 0.7);

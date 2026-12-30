@@ -846,6 +846,9 @@
         name: cn(H),
         away: cn(A),
         cap: f.n ? 75500 : H.cap,
+        // вид стадиона и его стройка: stadion.js
+        std: typeof stMatch === 'function' ? stMatch(f, H) : null,
+        ab: H.ab,
         derby: typeof isDrb === 'function' && isDrb(f),
         cup: kName(f.k),
         ads,

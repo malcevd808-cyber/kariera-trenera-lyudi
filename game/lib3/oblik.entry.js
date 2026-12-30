@@ -14,10 +14,12 @@ import {
   EYE,
   GREY,
   RAD,
+  LN,
   at,
   beardAt,
 } from './golova.js';
-import { hair, strandGeo, strandMat, strandSet, skinStyle } from './pryadi.js';
+import { hair, HS, strandGeo, strandMat, strandSet, rings, ringMat, skinStyle } from './pryadi.js';
+import { telo, canon, tkan, tkU, bend, bones } from './telo.js';
 export { SKIN, HAIR };
 const V3 = T.Vector3,
   ss = (a, b, x) => ((x = Math.min(1, Math.max(0, (x - a) / (b - a)))), x * x * (3 - 2 * x)),
@@ -54,6 +56,8 @@ const E1 = new V3(),
   E2 = new V3(),
   E3 = new V3(),
   EQ = new T.Quaternion();
+// куда смотрит лицо в осях кости головы: сама кость наклонена на девять градусов
+const FW = [0.151, 0.989, 0];
 function gaze(m, U) {
   const f = m.mimic.bind(m);
   let x = 0,
@@ -79,7 +83,7 @@ function gaze(m, U) {
       h.getWorldPosition(E1);
       h.getWorldQuaternion(EQ);
       E2.copy(m.lk).sub(E1);
-      E3.set(0, 1, 0).applyQuaternion(EQ);
+      E3.fromArray(FW).applyQuaternion(EQ);
       const d = Math.atan2(E2.x, E2.z) - Math.atan2(E3.x, E3.z);
       a += clamp(Math.atan2(Math.sin(d), Math.cos(d)), -0.42, 0.42);
       b += clamp(
@@ -105,8 +109,63 @@ function gaze(m, U) {
     U.y = Math.sin(y) * 0.5;
   };
 }
+// поворот кости в осях сцены
+const turn = (b, ax, a) => {
+  b.parent.getWorldQuaternion(EQ);
+  E1.copy(ax).applyQuaternion(EQ.invert());
+  b.quaternion.premultiply(EQ.setFromAxisAngle(E1.normalize(), a));
+  b.updateMatrixWorld(true);
+};
+// поза портрета: корпус вполоборота, лицо к камере, лёгкий наклон головы. У каждого своя и всегда одна
+function stance(m, ob, U, back) {
+  const r = n => (((Math.imul((ob.seed || 7) + n * 7919, 2654435761) >>> 9) % 1000) / 1000) * 2 - 1,
+    sd = r(1) < 0 ? -1 : 1,
+    h = m.bone.Bip01_Head,
+    n = m.bone.Bip01_Neck,
+    a0 = back ? Math.PI + sd * 0.16 : sd * (0.36 + 0.12 * r(2)),
+    a1 = back ? Math.PI + sd * 0.5 : sd * (0.07 + 0.04 * r(3)),
+    face = () => {
+      h.getWorldQuaternion(EQ);
+      return E3.fromArray(FW).applyQuaternion(EQ);
+    },
+    Y = new V3(0, 1, 0);
+  m.g.position.set(0, m.fy || 0, 0);
+  m.g.rotation.set(0, a0, r(4) * 0.018);
+  m.g.updateMatrixWorld(true);
+  let d = a1 - Math.atan2(face().x, E3.z);
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  turn(n, Y, d * 0.4);
+  turn(h, Y, d * 0.6);
+  // лицо прямо к камере, голова чуть набок
+  const p = Math.asin(clamp(face().y, -1, 1)),
+    X = new V3(E3.z, 0, -E3.x);
+  turn(h, X, p - (0.03 + 0.02 * r(5) + 0.035 * (ob.os || 0)));
+  turn(h, face().clone(), r(6) * 0.045);
+  h.getWorldPosition(E1);
+  m.g.position.x = -E1.x + sd * 0.012;
+  m.g.updateMatrixWorld(true);
+  // глаза смотрят в камеру, а не вслед за носом
+  if (!back) {
+    face();
+    U.x = -Math.sin(clamp(-Math.atan2(E3.x, E3.z), -0.3, 0.3)) * 0.5;
+    U.y = Math.sin(clamp(-Math.asin(clamp(E3.y, -1, 1)), -0.2, 0.2)) * 0.5;
+  }
+}
 // на поле свет холоднее, чем в студии: лица чуть теплее
-const WM = [1.07, 1.01, 0.95];
+const WM = [1.07, 1.01, 0.95],
+  // лёгкая голова того же тона, что подробная: смена на крупном плане не бросается в глаза
+  WL = [1.12, 1.01, 0.91];
+// нормали и направления волос одним байтом на число: память планшета не бесконечна
+const slim = g => {
+  for (const k of ['normal', 'aT']) {
+    const a = g.attributes[k].array,
+      m = a.length / 3,
+      b = new Int8Array(m * 4);
+    for (let i = 0; i < m; i++) for (let q = 0; q < 3; q++) b[i * 4 + q] = Math.round(clamp(a[i * 3 + q], -1, 1) * 127);
+    g.setAttribute(k, new T.BufferAttribute(b, 4, true));
+  }
+  return g;
+};
 export class Kit {
   constructor(base, heads) {
     this.b = base;
@@ -133,57 +192,29 @@ export class Kit {
     }
     return p;
   }
-  // сложение: тело чуть толще или тоньше по нормали, стопы и кисти прежние
-  build(me, b) {
-    if (!me || !b) return;
-    const G = me.geometry.clone(),
-      P = G.attributes.position,
-      N = G.attributes.normal,
-      n = P.count,
-      A = new Float32Array(n * 3),
-      B = me.skeleton.bones,
-      J = G.attributes.skinIndex,
-      W = G.attributes.skinWeight,
-      k = B.map(x =>
-        /UpperArm|Clavicle/.test(x.name)
-          ? 1.15
-          : /Spine[12]?$|Spine1|Spine2/.test(x.name)
-            ? 1.2
-            : /Forearm|Thigh/.test(x.name)
-              ? 0.7
-              : /Calf|Pelvis|Spine/.test(x.name)
-                ? 0.5
-                : 0
-      ),
-      M = me.skeleton.boneInverses[B.findIndex(x => x.name === 'Bip01_Head')].clone().multiply(me.bindMatrix),
-      I = M.clone().invert(),
-      v = new V3(),
-      q = new V3(),
-      R = new T.Matrix3().getNormalMatrix(M),
-      key = new Map(),
-      sum = [];
-    // на швах нормали складываются, иначе ткань разойдётся
-    const id = new Int32Array(n);
-    for (let i = 0; i < n; i++) {
-      v.fromBufferAttribute(P, i);
-      const s = `${Math.round(v.x * 5000)}|${Math.round(v.y * 5000)}|${Math.round(v.z * 5000)}`;
-      let g = key.get(s);
-      if (g === undefined) key.set(s, (g = sum.push(new V3()) - 1));
-      id[i] = g;
-      sum[g].add(q.fromBufferAttribute(N, i));
-    }
-    for (const s of sum) s.applyMatrix3(R).normalize();
-    for (let i = 0; i < n; i++) {
-      let w = 0;
-      for (let z = 0; z < 4; z++) w += k[J.getComponent(i, z)] * W.getComponent(i, z);
-      v.fromBufferAttribute(P, i)
-        .applyMatrix4(M)
-        .addScaledVector(sum[id[i]], w * b * 0.9)
-        .applyMatrix4(I)
-        .toArray(A, i * 3);
-    }
-    G.setAttribute('position', new T.BufferAttribute(A, 3));
-    me.geometry = G;
+  // тело спортсмена нужного сложения. q: 0 матч, 1 сцены, 2 портрет
+  build(me, b, q = 1, top = 0, lo = 0, ft = 0) {
+    if (!me) return;
+    const k = [b, q, top, lo, ft].join('|'),
+      B = (this.bod = this.bod || new Map());
+    let g = B.get(k);
+    if (!g) B.set(k, (g = telo(me, this.G.H, b, q, top, lo, ft)));
+    this.cloth(me);
+    me.userData.tk.uLo.value = lo;
+    // у каждого человека своя обёртка: при уходе со сцены её освобождают, а данные остаются
+    me.geometry = g.clone();
+  }
+  // складки на форме идут за позой
+  cloth(me) {
+    if (me.userData.tk) return;
+    const U = (me.userData.tk = tkU(canon(me, this.G.H), Math.round(Math.random() * 96))),
+      id = bones(n => me.skeleton.bones.findIndex(b => b.name === n)),
+      m = me.material;
+    // внутри ворота и рукава видна изнанка, а не фон
+    m.side = T.DoubleSide;
+    m.onBeforeCompile = q => tkan(q, U);
+    m.customProgramCacheKey = () => 'tkan1';
+    me.onBeforeRender = () => bend(U, me.skeleton.boneMatrices, id);
   }
   // шея садится в ворот этого тела: ниже 158 см радиус берётся с прежней головы, она сшита с одеждой
   collar(P, me) {
@@ -279,7 +310,7 @@ export class Kit {
     m.map = a;
     if (big) {
       m.normalMap = n;
-      m.normalScale.set(0.62, 0.62);
+      m.normalScale.setScalar(ob.sk > 6 ? 0.36 : 0.62);
     }
     U.tM.value = M;
     U.tZ.value = Z;
@@ -303,6 +334,15 @@ export class Kit {
           1
         ),
       });
+    if (!A.zub) {
+      // упрощённая голова с зубами: для маленького портрета с улыбкой
+      const [a, n] = G.H.part.teeth,
+        q = A.near.array,
+        z = new Uint16Array(q.length + n);
+      z.set(q);
+      z.set(G.A.ix.subarray(a, a + n), q.length);
+      A.zub = new T.BufferAttribute(z, 1);
+    }
     for (const k of ['aC', 'uv', 'skinIndex', 'skinWeight']) g.setAttribute(k, A[k].clone());
     return A;
   }
@@ -330,6 +370,199 @@ export class Kit {
     g.setAttribute('position', new T.BufferAttribute(G.bone(P), 3));
     g.setAttribute('normal', new T.BufferAttribute(G.bone(N, 1), 3));
     return { g, P, N };
+  }
+  // крупный план в матче: вместо лёгкой головы показывается та же голова, что на портрете, со всеми волосами,
+  // бровями и бородой. Издалека её нет, поэтому обычная игра не становится медленнее
+  static match(C) {
+    const pl = C.prototype.player;
+    C.prototype.player = async function (k, o) {
+      const f = await pl.call(this, k, o),
+        h = o.man && o.man.hd;
+      if (h) {
+        h.K.near(this, f, h);
+        // нападающих показывают крупно чаще всех: их головы собираются вместе с матчем, и первый гол не ждёт сборки
+        if (f.team != null && !f.nosh && k < 22 && k % 11 > 6) {
+          await h.K.big(this, f, h);
+          if (!this.hd1) for (const x of h.x || []) this.r.compile(x, this.c, this.s);
+          this.hd1 = 1;
+        }
+      }
+      return f;
+    };
+  }
+  near(S, f, h) {
+    const pr = Object.getPrototypeOf(f),
+      K = this,
+      n0 = f.m.L[0];
+    f.hd = h;
+    f.lod = function (n) {
+      const c = S.c,
+        d = Math.hypot(c.position.x - f.x, c.position.y - 1, c.position.z - f.z),
+        // высота игрока на экране, пикселей
+        px = (1.8 / Math.tan((c.fov * Math.PI) / 360) / d / 2) * (S.hh || 700),
+        on = n === 0 && px > (h.on ? 330 : 380) && f.me.visible && Kit.pick(S, f, px);
+      if (on) K.want(S, f, h, px);
+      const b = on && !!h.go;
+      pr.lod.call(f, n);
+      if (b !== h.on) {
+        h.on = b;
+        for (const x of h.x || []) x.visible = b;
+      }
+      // лёгкая голова и волосы стоят в конце списка: на крупном плане рисуется только тело
+      if (n === 0) f.me.geometry.setDrawRange(n0[0], b ? n0[1] - h.n : n0[1]);
+      if (b) K.live(S, f, h);
+    };
+    f.show = function (v) {
+      pr.show.call(f, v);
+      if (!v && h.on) {
+        h.on = false;
+        for (const x of h.x) x.visible = false;
+      }
+    };
+    h.drop = () => {
+      for (const x of h.x || []) {
+        x.removeFromParent();
+        x.geometry.dispose();
+        x.material.dispose();
+      }
+      h.x = h.job = null;
+      h.go = 0;
+    };
+    f.free = function () {
+      pr.free.call(f);
+      h.drop();
+      h.dead = 1;
+    };
+  }
+  // подробных голов в кадре не больше шести, самые крупные: остальные стоят дальше, и разницы не видно
+  static pick(S, f, px) {
+    const Q = (S.hdQ = S.hdQ || { t: -1, a: [], b: [] });
+    if (Q.t !== S.tick) {
+      Q.t = S.tick;
+      Q.b = Q.a.sort((a, b) => b[1] - a[1]).slice(0, 6);
+      Q.a = [];
+    }
+    Q.a.push([f, px]);
+    return Q.b.length < 6 || Q.b.some(q => q[0] === f);
+  }
+  // кого показывают крупно, тот собирается первым: по одному, чтобы картинка не дёргалась
+  want(S, f, h, px) {
+    if (h.job || S.hdW) return;
+    S.hdW = 1;
+    setTimeout(() => {
+      this.big(S, f, h).then(() => (S.hdW = 0));
+    }, 0);
+  }
+  // подробная голова одного игрока
+  async big(S, f, h) {
+    if (h.job) return h.job;
+    return (h.job = (async () => {
+      const { G } = this,
+        { ob, st, P, N, M, R } = h,
+        id = h.bn.map(b => {
+          while (b && S.K.bones.indexOf(b.name) < 0) b = b.parent;
+          return b ? S.K.bones.indexOf(b.name) : 0;
+        }),
+        A = (S.hdA =
+          S.hdA ||
+          (() => {
+            const a = { aC: new T.BufferAttribute(G.c, 3), uv: new T.BufferAttribute(G.uv, 2), skinWeight: new T.BufferAttribute(G.sw, 4), ix: new T.BufferAttribute(G.A.ix, 1) },
+              si = new Uint16Array(G.n * 4);
+            for (let i = 0; i < G.n; i++) for (let k = 0; k < 3; k++) si[i * 4 + k] = id[k];
+            a.skinIndex = new T.BufferAttribute(si, 4);
+            return a;
+          })()),
+        v = new V3(),
+        p = G.bone(P),
+        n = G.bone(N, 1);
+      for (let i = 0; i < p.length; i += 3) {
+        v.fromArray(p, i).applyMatrix4(M).toArray(p, i);
+        v.fromArray(n, i).applyMatrix3(R).normalize().toArray(n, i);
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.BufferAttribute(p, 3));
+      g.setAttribute('normal', new T.BufferAttribute(n, 3));
+      for (const k of ['aC', 'uv', 'skinIndex', 'skinWeight']) g.setAttribute(k, A[k]);
+      g.setIndex(A.ix);
+      // моргание
+      if (!S.hdB) {
+        const o = new Float32Array(G.n * 3);
+        for (const u in MORPH.blink) G.spread(o, 'u.' + u, MORPH.blink[u]);
+        const q = G.bone(o, 1),
+          m3 = new T.Matrix3().setFromMatrix4(M);
+        for (let i = 0; i < q.length; i += 3) v.fromArray(q, i).applyMatrix3(m3).toArray(q, i);
+        S.hdB = new T.BufferAttribute(q, 3);
+      }
+      g.morphTargetsRelative = true;
+      g.morphAttributes.position = [S.hdB];
+      const mt = await this.wear(S, skinMat({ pores: false }), ob, st, false),
+        X = [new T.SkinnedMesh(g, mt)],
+        // прожекторы светят сверху и холоднее, чем студия: без поправки лицо темнее портрета
+        k = globalThis.HDK || lerp(1.1, 1.3, clamp((ob.sk - 4) / 4, 0, 1)),
+        h2 = hair(G, ob, P, N, ...(globalThis.HDQ || [2, { dt: ob.hs === 28 || ob.hs === 33 ? 0.34 : 0.25 }]));
+      // брови и край волос рисуют сами волоски, вторая бровь на коже не нужна
+      mt.userData.U.uBf.value = 1;
+      mt.envMapIntensity = 0.62;
+      const tn = mt.userData.U.uTone.value;
+      tn.set(Math.min(1, tn.x * WM[0] * k), Math.min(1, tn.y * WM[1] * k), Math.min(1, tn.z * WM[2] * k));
+      if (h.dead) return;
+      X[0].bindMode = 'detached';
+      X[0].bind(f.sk, new T.Matrix4());
+      X[0].morphTargetInfluences = [0];
+      if (h2.cap) h2.i.splice(h2.cap[0], h2.cap[1]);
+      if (h2.i.length) {
+        const s = new T.Mesh(slim(strandGeo(G, h2)), strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs')));
+        s.material.userData.fine = 1;
+        strandSet(s.material, ob);
+        s.material.userData.U.uWet.value = S.wet ? 0.8 : 0;
+        X.push(s);
+      }
+      if (ob.ri) X.push(new T.Mesh(rings(G, ob, P), ringMat(ob)));
+      const H = id[0];
+      for (const [i, x] of X.entries()) {
+        x.frustumCulled = false;
+        x.matrixAutoUpdate = x.matrixWorldAutoUpdate = false;
+        x.renderOrder = i ? 5 : 4;
+        x.visible = false;
+        // волосы и серьги держатся за кость головы
+        if (i)
+          x.onBeforeRender = () => {
+            const w = f.wp,
+              q = f.wq;
+            x.matrixWorld.compose(E1.set(w[H * 3], w[H * 3 + 1], w[H * 3 + 2]), EQ.set(q[H * 4], q[H * 4 + 1], q[H * 4 + 2], q[H * 4 + 3]), E2.setScalar(0.01 * f.sc));
+          };
+        S.s.add(x);
+      }
+      h.tri = X.map(x => x.geometry.index.count / 3);
+      h.x = X;
+      h.go = 1;
+      // помним не больше шестнадцати подробных голов, самую давнюю убираем
+      const Q = (S.hdL = S.hdL || []);
+      Q.push(f);
+      if (Q.length > 16) {
+        const i = Q.findIndex(q => q !== f && !q.hd.on);
+        if (i >= 0) Q.splice(i, 1)[0].hd.drop();
+      }
+    })().catch(e => {
+      h.err = e;
+    }));
+  }
+  // взгляд и моргание на крупном плане
+  live(S, f, h) {
+    const t = S.time || 0,
+      e = (h.e = h.e || { b: t + Math.random() * 3, s: 0, x: 0, y: 0 });
+    if (t > e.b + 0.17) e.b = t + 1.6 + Math.random() * 3.4;
+    const u = (t - e.b) / 0.17;
+    h.x[0].morphTargetInfluences[0] = u > 0 && u < 1 ? Math.sin(u * Math.PI) : 0;
+    if (t > e.s) {
+      e.s = t + 0.7 + Math.random() * 2;
+      e.x = (Math.random() - 0.5) * 0.12;
+      e.y = (Math.random() - 0.5) * 0.04;
+    }
+    const U = h.x[0].material.userData.U;
+    U.uEy.value.x += (e.x - U.uEy.value.x) * 0.3;
+    U.uEy.value.y += (e.y - U.uEy.value.y) * 0.3;
+    U.uSw.value = S.swU ? S.swU.value : 0;
   }
   // матч: голова и волосы уменьшены и рисуются на общий лист фигуры
   low(m, me, ob, st, P, N) {
@@ -377,7 +610,16 @@ export class Kit {
       si = new Uint16Array(n * 4),
       sw = new Float32Array(n * 4),
       bp = G.bone(P),
-      bn = G.bone(N, 1);
+      N1 = N.slice();
+    // под верхним светом стадиона низ надбровья темнел сплошной полосой: свет там ровнее
+    for (let i = 0; i < N1.length; i += 3) {
+      const k = ss(0.95, 0.6, G.c[i]) * ss(-0.34, -0.2, G.c[i + 1]) * ss(0.2, 0.05, G.c[i + 1]);
+      if (k && G.c[i + 2] < 0.5 && N1[i + 1] < 0.12) N1[i + 1] += (0.12 - N1[i + 1]) * 0.85 * k;
+      // щека под скулой смотрит вниз и уходила в тень с резким краем: скула казалась огромной
+      const h = ss(-0.12, -0.3, G.c[i + 1]) * ss(-1.05, -0.85, G.c[i + 1]) * ss(0.22, 0.42, G.c[i]) * ss(1.5, 1.2, G.c[i]);
+      if (h && G.c[i + 2] < 0.3 && N1[i + 1] < 0.1) N1[i + 1] += (0.1 - N1[i + 1]) * 0.8 * h;
+    }
+    const bn = G.bone(N1, 1);
     for (let i = 0; i < n; i++) {
       const j = L[i];
       for (let k = 0; k < 3; k++) {
@@ -386,8 +628,8 @@ export class Kit {
         si[i * 4 + k] = jj[k];
         sw[i * 4 + k] = G.sw[j * 4 + k];
       }
-      u[i * 2] = G.uv[j * 2];
-      u[i * 2 + 1] = G.uv[j * 2 + 1];
+      u[i * 2] = this.uvm()[j * 2];
+      u[i * 2 + 1] = this.uvm()[j * 2 + 1];
     }
     const g = new T.BufferGeometry();
     put(g, p, q);
@@ -395,7 +637,9 @@ export class Kit {
     g.setAttribute('uv', new T.BufferAttribute(u, 2));
     g.setIndex(new T.BufferAttribute(A.l0, 1));
     g.userData.I = [A.l0, A.l1, A.l2];
-    const out = [add(g, this.tex(this.paint(ob, st, 384)), 'head')];
+    // из чего собрать подробную голову для крупного плана
+    m.hd = { ob, st, P, N, M, R, bn: jj.map(j => me.skeleton.bones[j]) };
+    const out = [add(g, this.tex(this.paint(ob, st, 342, this.relief(P, N))), 'head')];
     // волосы: вблизи, вдали и для тени
     const a = hair(G, ob, P, N, -1),
       b = hair(G, ob, P, N, -2),
@@ -410,7 +654,9 @@ export class Kit {
         cc = a.c.concat(b.c);
       for (let i = 0; i < z; i++) {
         U[i * 2] = uu[i * 2];
-        U[i * 2 + 1] = (uu[i * 2 + 1] % 1.0001) * 0.49 + (cc[i * 3 + 2] > 0.5 ? 0.505 : 0.005);
+        // лист волос: сверху пряди, под ними борода, вся нижняя половина под шапку волос
+        const k = cc[i * 3 + 2];
+        U[i * 2 + 1] = (uu[i * 2 + 1] % 1.0001) * (k < 0 ? 0.49 : k > 0.5 ? 0.15 : 0.32) + (k < 0 ? 0.505 : k > 0.5 ? 0.345 : 0.005);
         S[i * 4] = jj[0];
         W[i * 4] = 1;
       }
@@ -424,31 +670,141 @@ export class Kit {
       h.userData.I = [I0, I1, a.cap ? I0.slice(a.cap[0], a.cap[0] + a.cap[1]) : I1.slice(0, 180)];
       out.push(add(h, this.tex(this.sheet(ob)), 'hair'));
     }
+    m.hd.n = out.reduce((s, x) => s + x.geometry.userData.I[0].length, 0);
     return out;
   }
-  // лист прядей в цвете: сверху волосы, снизу борода
+  // рисунок шапки волос для матча: x поперёк головы, y ото лба к затылку. Один раз за игру
+  capPic(n) {
+    const Q = (this.cp = this.cp || {});
+    if (Q[n]) return Q[n];
+    const [, x] = mk(512, 256);
+    let s = 4711;
+    const R = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296),
+      ln = (c, w, ...p) => {
+        x.strokeStyle = `rgba(${c},${c},${c},.6)`;
+        x.lineWidth = w;
+        x.beginPath();
+        x.moveTo(p[0], p[1]);
+        x.quadraticCurveTo(p[2], p[3], p[4], p[5]);
+        x.stroke();
+      };
+    x.fillStyle = n === 'c' ? '#3a3a3a' : '#4a4a4a';
+    x.fillRect(0, 0, 512, 256);
+    x.lineCap = 'round';
+    if (n === 'c')
+      for (let i = 0; i < 2600; i++) {
+        const a = R() * 512,
+          b = R() * 256,
+          r = 3 + R() * 4,
+          t = R() * 6.3,
+          l = 60 + R() * 170 * (0.4 + (0.6 * i) / 2600);
+        for (const [c, d] of [
+          [l * 0.35, 1.4],
+          [l, 0],
+        ]) {
+          x.strokeStyle = `rgba(${c | 0},${c | 0},${c | 0},.75)`;
+          x.lineWidth = 1.9;
+          x.beginPath();
+          x.arc(a, b + d, r, t, t + 3.9);
+          x.stroke();
+        }
+      }
+    else if (n === 'b' || n === 'd') {
+      // косы: ряды звеньев, между рядами тёмный пробор
+      const z = n === 'b';
+      x.fillStyle = '#161616';
+      x.fillRect(0, 0, 512, 256);
+      const W = z ? 28 : 26;
+      for (let i = 0; i < (z ? 19 : 10); i++)
+        for (let j = 0; j < (z ? 26 : 52); j++)
+          for (const e of [0, 1]) {
+            const u = i * W + W / 2 + (e ? 4.5 : -4.5),
+              v = j * 10 + (e ? 5 : 0),
+              c = 95 + R() * 90;
+            x.save();
+            z ? x.translate(u, v) : x.translate(v, u);
+            x.rotate((e ? 0.55 : -0.55) * (z ? 1 : -1));
+            x.fillStyle = `rgb(${c | 0},${c | 0},${c | 0})`;
+            x.beginPath();
+            z ? x.ellipse(0, 0, 4.6, 7.6, 0, 0, 7) : x.ellipse(0, 0, 7.6, 4.6, 0, 0, 7);
+            x.fill();
+            x.restore();
+          }
+    } else
+      for (let i = 0; i < 1500; i++) {
+        // пучки: у корня темно, к концам светлее и сходятся
+        const a = R() * 540 - 14,
+          b = R() * 280 - 30,
+          l = n === 's' ? 60 + R() * 60 : 24 + R() * 26,
+          t = (R() - 0.5) * (n === 's' ? 0.25 : 1.1),
+          ex = a + Math.sin(t) * l,
+          ey = b + Math.cos(t) * l,
+          c = 45 + R() * 175;
+        for (let k = 0; k < 4; k++) {
+          const o = (k - 1.5) * 2.6;
+          ln((c * (0.72 + R() * 0.4)) | 0, 1.1 + R() * 0.8, a + o, b, a + o + (R() - 0.5) * 5, b + l * 0.55, ex + o * 0.25, ey);
+        }
+      }
+    const d = x.getImageData(0, 0, 512, 256).data;
+    return (Q[n] = Uint8Array.from({ length: 512 * 256 }, (_, i) => d[i * 4]));
+  }
+  // лист прядей в цвете: сверху волосы, ниже борода, вся нижняя половина под шапку волос
   sheet(ob) {
-    const [c, x] = mk(512),
+    // на общем листе фигуры волосам отведено 341 точку, крупнее рисовать незачем
+    const z = 342,
+      h = z / 2,
+      h1 = Math.round(z * 0.34),
+      [c, x] = mk(z),
       d = this.pr || (this.pr = this.px(this.G.prI, 512, 256)),
-      I = x.createImageData(512, 512),
+      I = x.createImageData(z, z),
+      D = I.data,
       bc = ob.bc ?? ob.hc,
-      gy = Math.max(ob.gy || 0, ob.hc === 6 ? 0.4 : 0);
+      dk = 1 - (ob.dk || 0) * 0.07,
+      S = HS[ob.hs] || {},
+      q0 = this.capPic(S.k === 'c' || S.k === 'a' || S.k === 't' ? 'c' : S.k === 'd' ? 'd' : S.k === 'b' ? 'b' : S.sm || S.up < 0.3 ? 's' : 'r'),
+      gy = Math.max(ob.gy || 0, ob.hc === 6 ? 0.4 : 0),
+      ux = this.ux || (this.ux = Uint16Array.from({ length: z }, (_, i) => ((i + 0.5) * 512) / z));
     for (let k = 0; k < 2; k++) {
       const A = rgb(HAIR[k ? bc : ob.hc]),
-        B = rgb(TIP[k ? bc : ob.hc]);
-      for (let j = 0; j < 256; j++)
-        for (let i = 0; i < 512; i++) {
-          const s = (j * 512 + i) * 4,
-            t = ((j + k * 256) * 512 + i) * 4,
+        B = rgb(TIP[k ? bc : (ob.tc ?? ob.hc)]),
+        n = k ? h - h1 : h1,
+        kk = k ? 1 : dk;
+      for (let j = 0; j < n; j++) {
+        const v = j / n,
+          s0 = ((v * 256) | 0) * 512,
+          kv = (0.55 + 0.45 * Math.min(1, v * 3)) * kk;
+        let t = (j + k * h1) * z * 4;
+        for (let i = 0; i < z; i++, t += 4) {
+          const s = (s0 + ux[i]) * 4,
             r = d[s] / 255,
-            v = j / 256,
             m = clamp(r * 0.62 + v * 0.42 - 0.12, 0, 1),
-            w = (0.62 + 0.75 * r) * (0.55 + 0.45 * Math.min(1, v * 3)),
-            g = i >= 384 && i < 448 ? gy * 0.36 : gy && (i * 7919) % 101 < gy * 80 ? 0.7 : 0;
-          for (let q = 0; q < 3; q++) I.data[t + q] = (A[q] + (B[q] - A[q]) * m) * w * (1 - g) + 185 * g;
-          // седьмая полоса без просветов: ею красится шапка волос для дальнего вида
-          I.data[t + 3] = i >= 384 && i < 448 ? 255 : d[s + 1];
+            g = gy && (i * 7919) % 101 < gy * 80 ? 0.7 : 0,
+            w = (0.62 + 0.75 * r) * kv * (1 - g),
+            e = Math.max(0, r - 0.45) * 30 * v + 185 * g;
+          D[t] = (A[0] + (B[0] - A[0]) * m) * w + e;
+          D[t + 1] = (A[1] + (B[1] - A[1]) * m) * w + e;
+          D[t + 2] = (A[2] + (B[2] - A[2]) * m) * w + e;
+          D[t + 3] = d[s + 1];
         }
+      }
+    }
+    const A = rgb(HAIR[ob.hc]),
+      B = rgb(TIP[S.k === 'c' ? (ob.tc ?? ob.hc) : ob.hc]);
+    let t = h * z * 4;
+    for (let j = 0; j < h; j++) {
+      const s0 = (((j + 0.5) * 256) / h) | 0;
+      for (let i = 0; i < z; i++, t += 4) {
+        const r = q0[s0 * 512 + ux[i]] / 255,
+          g = gy && ((i + j * 37) * 7919) % 101 < gy * 60 ? 0.6 : gy * 0.12,
+          w = (0.25 + 1.05 * r) * dk * (1 - g),
+          m = r * 0.75,
+          // блеск пряди: без него чёрные волосы издалека одно пятно
+          e = Math.max(0, r - 0.3) * (0.45 + 0.6 * r) * 78 + 185 * g;
+        D[t] = (A[0] + (B[0] - A[0]) * m) * w + e;
+        D[t + 1] = (A[1] + (B[1] - A[1]) * m) * w + e;
+        D[t + 2] = (A[2] + (B[2] - A[2]) * m) * w + e;
+        D[t + 3] = 255;
+      }
     }
     x.putImageData(I, 0, 0);
     return c;
@@ -458,17 +814,79 @@ export class Kit {
     x.drawImage(b, 0, 0, w, h);
     return x.getImageData(0, 0, w, h).data;
   }
+  // раскладка головы для матча: лицу на листе вчетверо больше места, чем в общей раскладке, затылку меньше
+  uvm() {
+    if (this.um) return this.um;
+    const { uv, c, n } = this.G,
+      o = (this.um = new Float32Array(n * 2)),
+      // ломаная по точкам [откуда, куда]
+      br = (P, x) => {
+        let i = 0;
+        while (i < P.length - 2 && x > P[i + 1][0]) i++;
+        const [a, b] = P[i],
+          [d, e] = P[i + 1];
+        return b + ((x - a) / (d - a)) * (e - b);
+      },
+      U = [
+        [0, 0],
+        [0.24, 0.06],
+        [0.345, 0.15],
+        [0.655, 0.85],
+        [0.76, 0.94],
+        [1, 1],
+      ],
+      V = [
+        [0, 0],
+        [0.24, 0.075],
+        [0.3, 0.14],
+        [0.6, 0.72],
+        [0.715, 0.815],
+      ];
+    for (let i = 0; i < n; i++) {
+      const x = uv[i * 2],
+        y = uv[i * 2 + 1],
+        k = c[i * 3 + 2] | 0;
+      let a = br(U, x),
+        b = br(V, y);
+      if (k === 1) {
+        // глаз
+        a = 0.42 + ((x - 0.5) / 0.28) * 0.175;
+        b = 0.823 + ((y - 0.72) / 0.28) * 0.175;
+      } else if (k > 1 || (y > 0.715 && x > 0.79)) {
+        a = 0.605 + ((x - 0.79) / 0.21) * 0.39;
+        b = 0.823 + ((y - 0.715) / 0.285) * 0.175;
+      } else if (y > 0.715) {
+        a = 0.005 + (x / 0.48) * 0.4;
+        b = 0.823 + ((y - 0.715) / 0.285) * 0.175;
+      }
+      o[i * 2] = clamp(a, 0, 1);
+      o[i * 2 + 1] = clamp(b, 0, 1);
+    }
+    return o;
+  }
   // где на листе какая точка головы: углы и часть, один раз за игру
   chart(z) {
     if (this.ch && this.ch.z === z) return this.ch;
     const { G } = this,
-      { A, uv, c } = G,
+      { A, c } = G,
+      u0 = G.uv,
+      uv = this.uvm(),
       o = {
         z,
         t: new Float32Array(z * z),
         p: new Float32Array(z * z),
         k: new Uint8Array(z * z).fill(9),
         e: new Float32Array(z * z),
+        a: new Float32Array(z * z),
+        f: new Float32Array(z * z),
+        h: new Float32Array(z * z),
+        o: new Float32Array(z * z),
+        v: new Uint16Array(z * z * 3),
+        w: new Float32Array(z * z * 2),
+        // то же место на исходных картинках кожи
+        s: new Uint32Array(z * z),
+        x: new Float32Array(z * z),
+        y: new Float32Array(z * z),
       },
       ix = A.ix;
     for (let e = 0; e < ix.length; e += 3) {
@@ -496,13 +914,88 @@ export class Kit {
           o.t[q] = c[a * 3] * u + c[b * 3] * v + c[d * 3] * w;
           o.p[q] = c[a * 3 + 1] * u + c[b * 3 + 1] * v + c[d * 3 + 1] * w;
           o.k[q] = c[a * 3 + 2];
+          o.v[q * 3] = a;
+          o.v[q * 3 + 1] = b;
+          o.v[q * 3 + 2] = d;
+          o.w[q * 2] = u;
+          o.w[q * 2 + 1] = v;
+          const U = u0[a * 2] * u + u0[b * 2] * v + u0[d * 2] * w,
+            W = u0[a * 2 + 1] * u + u0[b * 2 + 1] * v + u0[d * 2 + 1] * w;
+          o.x[q] = U;
+          o.y[q] = W;
+          o.s[q] = (clamp((W * z) | 0, 0, z - 1) * z + clamp((U * z) | 0, 0, z - 1)) * 4;
           if (!o.k[q]) o.e[q] = c[a * 3 + 2] * u + c[b * 3 + 2] * v + c[d * 3 + 2] * w;
         }
     }
+    for (let q = 0; q < z * z; q++) {
+      if (o.k[q]) continue;
+      const t = o.t[q],
+        x = (t - 0.3) / 0.21,
+        y = (o.p[q] + 0.22) / 0.105,
+        e = Math.hypot(x, y * (y > 0 ? 0.8 : 1.15));
+      o.a[q] = ss(0.35, 0.27, o.e[q]);
+      o.f[q] = ss(0.55, 0.85, t);
+      // место в таблице линии роста
+      o.h[q] = clamp((t / Math.PI) * (LN - 1), 0, LN - 1.001);
+      o.o[q] = ss(1.9, 0.75, e) * (y > 0 ? 0.34 : 0.24) + ss(0.95, 0.62, Math.hypot(x * 0.92, y * 1.45)) * 0.34;
+    }
     return (this.ch = o);
   }
+  // рельеф полной сетки: складки, глазницы, крылья носа и губы. В матче сетка грубая и лицо было гладким,
+  // поэтому свет и тень мелкого рельефа ложатся сразу на картинку, на скорость это не влияет
+  relief(P, N) {
+    const ix = this.G.A.ix,
+      n = P.length / 3,
+      E = this.ed || (this.ed = (() => {
+        const s = new Set();
+        for (let i = 0; i < ix.length; i += 3)
+          for (let k = 0; k < 3; k++) {
+            const a = ix[i + k],
+              b = ix[i + ((k + 1) % 3)];
+            s.add(a < b ? a * 65536 + b : b * 65536 + a);
+          }
+        return Uint32Array.from(s);
+      })()),
+      cv = new Float32Array(n),
+      li = new Float32Array(n),
+      ct = new Uint8Array(n),
+      soft = (q, k) => {
+        for (; k--; ) {
+          const t = new Float32Array(n);
+          for (const e of E) {
+            const a = e >>> 16,
+              b = e & 65535;
+            t[a] += q[b];
+            t[b] += q[a];
+          }
+          for (let i = 0; i < n; i++) if (ct[i]) q[i] = q[i] * 0.4 + (t[i] / ct[i]) * 0.6;
+        }
+        return q;
+      };
+    for (const e of E) {
+      const a = (e >>> 16) * 3,
+        b = (e & 65535) * 3,
+        x = P[b] - P[a],
+        y = P[b + 1] - P[a + 1],
+        z = P[b + 2] - P[a + 2],
+        l = Math.hypot(x, y, z) || 1;
+      cv[a / 3] += (x * N[a] + y * N[a + 1] + z * N[a + 2]) / l;
+      cv[b / 3] -= (x * N[b] + y * N[b + 1] + z * N[b + 2]) / l;
+      ct[a / 3]++;
+      ct[b / 3]++;
+    }
+    for (let i = 0; i < n; i++) {
+      if (ct[i]) cv[i] /= ct[i];
+      li[i] = Math.max(0, N[i * 3 + 1] * 0.72 + N[i * 3 + 2] * 0.69);
+    }
+    soft(cv, 1);
+    const far = soft(li.slice(), 9),
+      o = new Float32Array(n);
+    for (let i = 0; i < n; i++) o[i] = clamp(1 + (li[i] - far[i]) * 0.55 - Math.max(0, cv[i]) * 1.6 + Math.max(0, -cv[i]) * 0.25, 0.5, 1.22);
+    return o;
+  }
   // лист головы для матча. Та же формула, что COLOR в golova.js, со светом из углублений
-  paint(ob, st, z) {
+  paint(ob, st, z, rl) {
     const { G } = this,
       C = this.chart(z),
       k = skinOf(G, ob),
@@ -517,80 +1010,127 @@ export class Kit {
       I = x.createImageData(z, z),
       D = I.data,
       sk = rgb(SKIN[ob.sk]),
-      hc = rgb(HAIR[ob.hc]).map(v => v * 0.72),
+      hc = rgb(HAIR[ob.hc]).map(v => v * 0.72 * (1 - (ob.dk || 0) * 0.05)),
       bc = rgb(HAIR[ob.bc ?? ob.hc]),
       wc = rgb(HAIR[ob.wc ?? ob.hc]),
       bw = wc.map((v, i) => (ob.bd ? (v + bc[i]) / 2 : v) * 0.85),
+      // короткая борода светлее: сквозь неё видна кожа
+      tb = rgb(TIP[ob.bc ?? ob.hc]),
+      kb = ob.bd === 4 ? bw.map((v, i) => v * 0.68 + tb[i] * 0.32) : bw,
+      ba0 = ob.bd === 4 ? 0.8 : 0.93,
       ir = rgb(EYE[ob.ec ?? 0]),
       dark = ob.sk > 6,
-      red = dark ? [0.94, 0.72, 0.66] : [1.02, 0.8, 0.75],
-      lip = dark ? [0.84, 0.7, 0.7] : [0.88, 0.9, 0.9],
-      bt = (ob.seed || 0) % 6,
-      bh = (ob.fem ? 0.16 : 0.225) * (1 + (ob.f?.br || 0) * 0.16),
-      tl = ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012,
+      red = dark ? [0.94, 0.75, 0.66] : ob.sk > 3 ? [1.0, 0.86, 0.72] : [1.02, 0.8, 0.75],
+      br = ob.bw,
+      lip = dark ? [0.86, 0.68, 0.68] : [0.9, 0.82, 0.82],
+      stb = ob.bd === 1 || ob.bd === 6,
+      SH = [0.5, 0.5, 0.54],
+      bt = br ? br[0] : (ob.seed || 0) % 6,
+      bh = (ob.fem ? 0.16 : 0.25) * (1 + (ob.f?.br || 0) * 0.16) * (br ? 1 + (br[1] || 0) * 0.06 : 1),
+      by0 = (br ? (br[5] || 0) * 0.006 : 0) + (ob.pp ? lerp(0.02, (ob.pp[2] / 100 - 0.123) * 1.13, ob.pk ?? 0.3) - 0.02 : 0),
+      ar = ob.fem ? 0 : 0.11 - (br ? (br[2] || 0) * 0.016 : 0),
+      wa = 0.94 + (br ? Math.min(0, (br[4] || 0) * 0.07) : 0),
+      tl = (br ? (br[3] || 0) * 0.015 : ((((ob.seed || 0) >> 3) % 9) - 4) * 0.012) - (ob.fem ? 0 : 0.07),
       bs = (ob.bs ?? 0.4) * (dark ? 0.5 : 1);
+    const g0 = 1 / 255 / GREY,
+      [s0, s1, s2] = sk.map(v => v * g0),
+      [r0, r1, r2] = red.map(v => v - 1),
+      [l0, l1, l2] = lip.map(v => v - 1),
+      zk = 0.12 + 0.55 * bs,
+      b6 = (ob.fem ? 0.07 : 0.066) - by0,
+      ek = dark ? 0.5 : 0.85,
+      bk = st.ba * (stb ? 0.6 : 1),
+      sf = ob.bd === 11 || ob.bd === 7 ? 0.6 : ob.bd === 5 ? 1.1 : 2.1;
     let s = ob.seed || 1;
     for (let i = 0; i < z * z; i++) {
       const K = C.k[i],
-        o = i * 4;
+        o = i * 4,
+        g = C.s[i];
       D[o + 3] = 255;
       if (K === 9) {
         for (let q = 0; q < 3; q++) D[o + q] = sk[q];
         continue;
       }
-      let ao = M[o + 2] / 255;
+      let ao = M[g + 2] / 255;
       if (K === 1) {
-        const ex = ((i % z) + 0.5) / z / 0.28 - 0.64 / 0.28,
-          ey = (((i / z) | 0) + 0.5) / z / 0.28 - 0.86 / 0.28,
+        const ex = (C.x[i] - 0.64) / 0.28,
+          ey = (C.y[i] - 0.86) / 0.28,
           d = Math.hypot(ex, ey),
           f = 0.45 + 0.55 * ss(0, 0.6, ao);
         for (let q = 0; q < 3; q++)
-          D[o + q] = (d < 0.074 ? 6 : d < 0.2 ? ir[q] * (d > 0.17 ? 0.5 : 1.05) : [196, 184, 176][q]) * f;
+          D[o + q] = (d < 0.074 ? 6 : d < 0.2 ? ir[q] * (d > 0.17 ? 0.5 : 1.05) : [158, 147, 139][q]) * f;
         continue;
       }
-      const f = 0.5 + 0.5 * Math.min(1, ao * 1.15);
+      let f = 0.5 + 0.5 * Math.min(1, ao * 1.15);
+      if (rl && K < 1) {
+        const u = C.w[i * 2],
+          v = C.w[i * 2 + 1];
+        f *= rl[C.v[i * 3]] * u + rl[C.v[i * 3 + 1]] * v + rl[C.v[i * 3 + 2]] * (1 - u - v);
+      }
       if (K > 1) {
-        for (let q = 0; q < 3; q++) D[o + q] = a[o + q] * f;
+        for (let q = 0; q < 3; q++) D[o + q] = a[g + q] * f;
         continue;
       }
       s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-      const n = (s / 4294967296) * 0.35 + (V[o] / 255) * 0.65,
+      const n = (s / 4294967296) * 0.35 + (V[g] / 255) * 0.65,
         t = C.t[i],
         p = C.p[i],
-        zr = Z[o] / 255,
-        zg = (Z[o + 1] / 255) * (0.12 + 0.55 * bs),
-        bx = (t - 0.085) / 0.6,
-        by =
-          0.5 -
-          (p + (ob.fem ? 0.07 : 0.092) - (t - 0.36) * tl) / bh -
-          (ob.fem ? 0 : 0.11) * (1 - 5.16 * (bx - 0.56) * (bx - 0.56)),
-        dh = (p - at(st.L, t)) * RAD + (n - 0.5) * 0.5,
-        fd = ss(0.55, 0.85, t);
-      let w = 0;
-      if (bx > 0 && bx < 1 && by > 0 && by < 1)
-        w = B[((((bt + by) * 128) | 0) * 512 + ((bx * 512) | 0)) * 4] / 255;
-      const ea = ss(0.35, 0.27, C.e[i]),
-        ha =
-          ss(-0.35, 0.75, dh) *
-          ea *
-          st.a *
-          (1 - fd + fd * (st.fd + (1 - st.fd) * ss(st.f0, st.f1, p))) *
-          (0.72 + 0.4 * n),
-        ba = st.B
-          ? beardAt(st.B, t, p) *
-            ea *
-            (1 - ss(0.1, 0.6, zr)) *
-            st.ba *
-            (ob.bd === 1 || ob.bd === 6 ? 0.62 : 1) *
-            (0.72 + 0.4 * n)
-          : 0;
-      for (let q = 0; q < 3; q++) {
-        let v = ((sk[q] * a[o + q]) / 255 / GREY) * (1 + (red[q] - 1) * zg) * (1 + (lip[q] - 1) * zr);
-        v += (bw[q] - v) * Math.min(0.94, w);
-        v += (hc[q] * (0.8 + 0.4 * n) - v) * Math.min(0.96, ha);
-        v += (bw[q] * (0.8 + 0.4 * n) - v) * Math.min(0.93, ba);
-        D[o + q] = v * f * WM[q];
+        zr = Z[g] / 255,
+        zg = (Z[g + 1] / 255) * zk,
+        ea = C.a[i],
+        th = C.h[i],
+        ti = th | 0;
+      let v0 = s0 * a[g] * (1 + r0 * zg) * (1 + l0 * zr),
+        v1 = s1 * a[g + 1] * (1 + r1 * zg) * (1 + l1 * zr),
+        v2 = s2 * a[g + 2] * (1 + r2 * zg) * (1 + l2 * zr),
+        ha = 0,
+        ba = 0;
+      // глазница: тень над веком и у переносицы, как на портрете
+      if (C.o[i]) {
+        const so = C.o[i] * ek * (1 - 0.35 * zr);
+        v0 *= 1 - 0.3 * so;
+        v1 *= 1 - 0.4 * so;
+        v2 *= 1 - 0.44 * so;
       }
+      if (t > 0.085 && t < 0.685 && p > -0.4 && p < 0.3) {
+        const bx = (t - 0.085) / 0.6,
+          by = 0.5 - (p + b6 - (t - 0.36) * tl) / bh - ar * (1 - 5.16 * (bx - 0.56) * (bx - 0.56));
+        if (by > 0 && by < 1) {
+          // у переносицы бровь редеет, иначе издалека две брови сливаются в одну
+          const w = Math.min(wa, (B[((((bt + by) * 128) | 0) * 512 + ((bx * 512) | 0)) * 4] / 255) * 2.3 * ss(0.01, 0.26, bx));
+          v0 += (bw[0] * 0.8 - v0) * w;
+          v1 += (bw[1] * 0.8 - v1) * w;
+          v2 += (bw[2] * 0.8 - v2) * w;
+        }
+      }
+      if (ea) {
+        const x0 = st.L ? st.L[ti] : 9,
+          dh = (p - x0 - ((st.L ? st.L[ti + 1] : 9) - x0) * (th - ti)) * RAD + (n - 0.5) * 0.5,
+          m = 0.8 + 0.4 * n;
+        if (dh > -0.35) {
+          const fd = C.f[i];
+          ha = ss(-0.35, 0.75, dh) * ea * st.a * (1 - fd + fd * (st.fd + (1 - st.fd) * ss(st.f0, st.f1, p))) * (0.72 + 0.4 * n);
+          const q = Math.min(0.96, ha);
+          v0 += (hc[0] * m - v0) * q;
+          v1 += (hc[1] * m - v1) * q;
+          v2 += (hc[2] * m - v2) * q;
+        }
+        if (st.B && p < -0.15 && t < 1.62) {
+          ba = beardAt(st.B, t, p, 1, sf) * ea * (1 - ss(0.1, 0.6, zr)) * bk * (0.45 + 0.85 * n);
+          if (ba) {
+            const q = Math.min(ba0, ba);
+            // щетина затемняет кожу, а не закрашивает её
+            v0 += ((stb ? v0 * SH[0] : kb[0] * m) - v0) * q;
+            v1 += ((stb ? v1 * SH[1] : kb[1] * m) - v1) * q;
+            v2 += ((stb ? v2 * SH[2] : kb[2] * m) - v2) * q;
+          }
+        }
+      }
+      D[o] = v0 * f * WL[0];
+      D[o + 1] = v1 * f * WL[1];
+      D[o + 2] = v2 * f * WL[2];
+      // сколько здесь волос: по этому числу матч гасит блик
+      D[o + 3] = 255 - 70 * Math.min(1, Math.max(ha, ba));
     }
     x.putImageData(I, 0, 0);
     return c;
@@ -632,6 +1172,7 @@ export class Kit {
     if (o.low) {
       g.dispose();
       L = K.low(m, me, ob, st, P, N);
+      m.hd.K = K;
     } else {
       const A = K.attrs(g),
         mt = await K.wear(S, skinMat({ pores: !o.mid }), ob, st, !o.mid),
@@ -666,7 +1207,13 @@ export class Kit {
         strandSet(s.material, ob);
         s.material.userData.U.uWet.value = o.wet || 0;
         s.name = 'strand';
-        s.renderOrder = -1;
+        s.renderOrder = 1;
+        s.frustumCulled = false;
+        m.bone.Bip01_Head.add(s);
+        (m.st = m.st || []).push(s);
+      }
+      if (ob.ri) {
+        const s = new T.Mesh(rings(G, ob, P), ringMat(ob));
         s.frustumCulled = false;
         m.bone.Bip01_Head.add(s);
         (m.st = m.st || []).push(s);
@@ -698,6 +1245,7 @@ export class Kit {
   // ставит в сцену S человека с обликом ob. o: { kit: лист формы, low, q }
   async man(S, ob, o = {}) {
     const K = this,
+      kit = await o.kit,
       buf = await K.buf(ob.g, S.bod),
       // Man грузит себя сам, но картинки головы ему не нужны, а модель уже в памяти
       X = Object.create(S, {
@@ -705,16 +1253,21 @@ export class Kit {
         kn: { value: S.kn || null },
         gl: { value: { loadAsync: () => (S.gl0 || S.gl).parseAsync(buf.slice(0), '') } },
       }),
-      m = await Press.prototype.add.call(X, ob.g, o.nm ?? 1, o.sm ?? 0, () => o.kit);
+      m = await Press.prototype.add.call(X, ob.g, o.nm ?? 1, o.sm ?? 0, () => kit);
     m.P = S;
     m.ob = ob;
     m.ld = ob.g; // упрощённое тело для дальнего плана и тени
-    K.build(
-      m.ms.find(x => x.material.name === 'body'),
-      ob.bl || 0
-    );
     // матч сшивает человека в одну сетку, тоннель и доска показывают многих сразу
     const low = o.low && typeof S.merge === 'function';
+    K.build(
+      m.ms.find(x => x.material.name === 'body'),
+      ob.bl || 0,
+      // дальние люди тоннеля и доски тоже на простой сетке
+      o.hq === -2 ? -1 : low || (o.low && o.sm) ? 0 : 1,
+      0,
+      kit && kit.lo ? 1 : 0,
+      ob.ft
+    );
     await K.fit(S, m, ob, { low, mid: o.low && !low, q: o.hq, sweat: o.sweat });
     if (!o.low) for (const x of m.ms) x.castShadow = x.receiveShadow = true;
     return m;
@@ -757,29 +1310,36 @@ export class Studio extends Press {
       l.target.position.set(0, 1.6, 0);
       return l;
     };
-    L(this.key, '#FFF1E0', 2.55, 3.8, 3.5, 3.6);
-    L(this.kf, '#DCE7FF', 0.5, -4, 2.2, 3.2);
+    // студийный свет: мягкий рисующий спереди сбоку и два ярких контровых по краям лица
+    L(this.key, '#FFF9F3', 3.55, 3.1, 3.7, 3.5);
+    L(this.kf, '#EAF1FF', 2.6, 4, 2, -2.2);
     const b = this.s.children.filter(x => x.isDirectionalLight && x !== this.key && x !== this.kf)[0];
-    L(b, '#DCE8FF', 2.2, -3.4, 3.2, -4.2);
-    this.s.environmentIntensity = 0.52;
+    L(b, '#EAF1FF', 4.4, -4, 2, -1.9);
+    this.s.environmentIntensity = 0.28;
     // тень от носа, бровей, волос и подбородка
     const k = this.key;
     this.r.shadowMap.enabled = true;
     this.r.shadowMap.type = T.PCFShadowMap;
     k.castShadow = true;
-    k.shadow.mapSize.set(1024, 1024);
+    k.shadow.mapSize.set(2048, 2048);
     Object.assign(k.shadow.camera, { left: -0.3, right: 0.3, top: 0.32, bottom: -0.3, near: 1, far: 9 });
-    k.shadow.bias = -0.0006;
-    k.shadow.normalBias = 0.002;
-    k.shadow.radius = 5;
+    k.shadow.bias = -0.0003;
+    k.shadow.normalBias = 0.0009;
+    k.shadow.radius = 6;
+    k.shadow.intensity = 0.72;
   }
   // кадр в метрах: левый край, верх, ширина, высота
-  frame(m, R, w, h, yaw = 0, dt = 0) {
-    if (this.cv.width !== w || this.cv.height !== h) this.size(w, h);
+  frame(m, R, w, h, yaw = 0, dt = 0, st) {
+    // большой портрет рисуется с запасом размера и сжимается: тонкие волосы и края без лесенок
+    const ss2 = this.fine ? Math.min(1.5, Math.max(1, 1080 / Math.max(w, h))) : 1,
+      W = Math.round(w * ss2),
+      H2 = Math.round(h * ss2);
+    if (this.cv.width !== W || this.cv.height !== H2) this.size(W, H2);
     m.g.rotation.y = yaw;
     m.bl.visible = false;
     for (const q of this.men) q.g.visible = q === m;
     m.pose(dt);
+    if (st) st();
     const c = this.o3;
     c.left = R.x;
     c.right = R.x + R.w;
@@ -788,13 +1348,34 @@ export class Studio extends Press {
     c.position.set(0, R.t, 8);
     c.rotation.set(0, 0, 0);
     c.updateProjectionMatrix();
+    // съёмка с двух метров: без перспективы уши и темя выглядят больше, чем на снимке
+    if (this.fine) {
+      const z0 = 0.09,
+        // камера на уровне глаз: снизу у любого лица тяжёлая челюсть, огромные скулы и видны ноздри
+        ds = Math.max(1.7, R.w * 2.6, R.h * 1.9),
+        hd = m.bone.Bip01_Head,
+        y0 = Math.min(R.t, hd ? hd.getWorldPosition(E1).y + 0.075 : R.t - R.h * 0.4),
+        nr = 0.3;
+      c.position.set(0, y0, z0 + ds);
+      c.projectionMatrix.makePerspective((R.x / ds) * nr, ((R.x + R.w) / ds) * nr, ((R.t - y0) / ds) * nr, ((R.t - R.h - y0) / ds) * nr, nr, 20, this.r.coordinateSystem || T.WebGLCoordinateSystem);
+      c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+    }
     this.r.render(this.s, c);
+    if (ss2 > 1) {
+      const [d, x] = (this.dn = this.dn || mk(4));
+      d.width = w;
+      d.height = h;
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(this.cv, 0, 0, w, h);
+      return d;
+    }
     return this.cv;
   }
   // голова без тела для портретов: одно тело на всех, меняются форма, кожа и волосы
-  async head(K, ob, z) {
+  async head(K, ob, z, V, back) {
     const G = K.G,
       big = z > 512;
+    this.fine = big;
     if (!this.rig)
       this.rig = (async () => {
         const X = Object.create(this, {
@@ -830,7 +1411,7 @@ export class Studio extends Press {
           strandMat(await G.tex(this, 'pr'), await G.tex(this, 'vs'))
         );
         s.name = 'strand';
-        s.renderOrder = -1;
+        s.renderOrder = 1;
         s.frustumCulled = false;
         s.castShadow = s.receiveShadow = true;
         s.customDepthMaterial = new T.MeshDepthMaterial({
@@ -849,15 +1430,28 @@ export class Studio extends Press {
             .replace('#include <common>', '#include <common>\nvarying float vk;')
             .replace('#include <map_fragment>', 'if(vk>2.5)discard;diffuseColor.a=texture2D(map,vMapUv).g;');
         };
-        return { m, me, x, s, M: [x.material, skinMat({ pores: 1 })] };
+        // тело общее: сложение меняет сетку, форма приходит готовым листом
+        const b = m.ms.find(x => x.material.name === 'body');
+        b.receiveShadow = true;
+        const M = [x.material, skinMat({ pores: 1 })];
+        return { m, me, x, s, b, bg: { 0: b.geometry }, kt: new Map(), M };
       })();
-    const { m, me, x, s, M } = await this.rig;
+    const { m, me, x, s, M, b } = await this.rig;
+    b.visible = false;
     const st = skinStyle(ob),
-      { g, P, N } = K.geo(ob, me, MOOD[ob.em] || moodOf(ob));
+      // кто улыбается на снимках, улыбается и в карточке
+      g0 = (ob.sm || 0) / 10,
+      zu = Math.min(1.08, Math.max(0.6, g0 * 1.4)),
+      // улыбка у каждого своя: шире или уже, рот открыт больше или меньше
+      zs = ((ob.seed || 0) >>> 3) % 5,
+      zp = [1, 0.82, 1.12, 0.92, 1.05][zs],
+      zo = [1, 1.12, 0.86, 1.2, 0.92][zs],
+      md = ob.md || MOOD[ob.em] || (g0 > 0.35 ? { ...moodOf(ob), zub: 1, pull: 0.28 * zu * zp, part: 0.42 * zu * zo, retr: 0.4 * zu * zp, elev: 0.15, slit: 0.2 * zu, bout: 0.1 } : moodOf(ob)),
+      { g, P, N } = K.geo(ob, me, md);
     K.attrs(g);
-    g.setIndex(big ? K.at.ix : K.at.near);
+    g.setIndex(big ? K.at.ix : md && md.zub ? K.at.zub : K.at.near);
     const mt = await K.wear(this, M[big ? 1 : 0], ob, st, big),
-      h = hair(G, ob, P, N, big ? 2 : 0);
+      h = hair(G, ob, P, N, big ? 2 : 0, { dt: !V || V.w < 0.75 ? 1 : V.w < 1.1 && V.h < 1.2 ? 0.6 : 0.4, bk: back || !V ? 1 : 0 });
     x.geometry.dispose();
     s.geometry.dispose();
     x.geometry = g;
@@ -866,8 +1460,63 @@ export class Studio extends Press {
     // маленький портрет: без карты теней, затенение уже лежит в рисунке кожи
     this.key.castShadow = x.receiveShadow = s.receiveShadow = big;
     if (s.visible) s.geometry = strandGeo(G, h);
+    s.material.userData.fine = big;
     strandSet(s.material, ob);
+    mt.userData.U.uBf.value = big ? 1 : 0;
+    const R = await this.rig;
+    if (R.ri) {
+      R.ri.removeFromParent();
+      R.ri.geometry.dispose();
+      R.ri.material.dispose();
+      R.ri = null;
+    }
+    if (ob.ri && big) {
+      R.ri = new T.Mesh(rings(G, ob, P), ringMat(ob));
+      R.ri.frustumCulled = false;
+      m.bone.Bip01_Head.add(R.ri);
+    }
     return m;
+  }
+  // игрок в форме целиком: голова, шея и ткань в одном свете. kit { key, cv() } лист формы, V вид из bust.js
+  async bust(K, ob, kit, V, w, h, back) {
+    const m = await this.head(K, ob, V.z, V, back),
+      R = await this.rig,
+      { b, bg, kt } = R,
+      bl = ob.bl || 0;
+    let t = kt.get(kit.key);
+    if (!t) {
+      kt.set(kit.key, (t = this.cvt(kit.cv())));
+      // листы больших портретов тяжёлые: в памяти только последние
+      while (kt.size > 4) {
+        const k = kt.keys().next().value;
+        kt.get(k).dispose();
+        kt.delete(k);
+      }
+    }
+    // в маленьком портрете видны только плечи, сетка там реже
+    const top = V.w > 0.7 ? 0 : 1,
+      q = V.z > 512 ? 2 : 1,
+      lo = !top && t.image.lo ? 1 : 0,
+      gk = [bl, q, top, lo, ob.ft || 0].join('|');
+    if (!bg[gk]) {
+      b.geometry = bg[0];
+      K.build(b, bl, q, top, lo, ob.ft);
+      bg[gk] = b.geometry;
+    }
+    b.geometry = bg[gk];
+    b.userData.tk.uLo.value = lo;
+    b.userData.tk.uFo.value = q > 1 ? 1 : 0.7;
+    b.material.map = t;
+    b.visible = true;
+    const k = this.key;
+    k.castShadow = R.x.receiveShadow = R.s.receiveShadow = true;
+    const f = V.w > 0.7 ? 1.1 : 0.42,
+      c = k.shadow.camera;
+    if (c.right !== f) {
+      Object.assign(c, { left: -f, right: f, top: f, bottom: -f });
+      c.updateProjectionMatrix();
+    }
+    return this.frame(m, V, w, h, 0, 0, () => stance(m, ob, R.x.material.userData.U.uEy.value, back));
   }
   drop(m) {
     m.g.removeFromParent();

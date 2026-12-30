@@ -809,10 +809,11 @@ uReg('kst', () => {
         : `<p class="m">За матч ${money(inc)}, поддержка ${kSay(sup)}</p>`
     }</div><div class="u-or sc" data-k="kst"><h3>Билет на матч</h3>${sg('kPr', s.pr)}<h3>Абонемент на сезон, цена за матч</h3>${sg('kAb', s.ab, !can || s.aby === G.y)}<p class="m kb-hint">${s.aby === G.y ? 'Цена на этот сезон уже объявлена.' : can ? 'Продаём до 14 августа, цену можно назначить один раз.' : 'Продажи закрыты до июля.'} ${kMood(s)}</p><h3>Расширение</h3>${
       w
-        ? `<div class="kb-pl">${uBar(`${w.n}, ${kNum(w.seats)} мест`, kProg(w), `ещё ${kDl(w.u)}`)}</div><p class="m kb-hint">До ${fdy(w.u)} часть мест закрыта.</p>`
+        ? `<div class="kb-pl">${uBar(`${w.n}, ${kNum(w.nw ? w.cap : w.seats)} мест`, kProg(w), `ещё ${kDl(w.u)}`)}</div><p class="m kb-hint">${w.nw ? `Откроем ${fdy(w.u)}. До этого играем на прежнем стадионе.` : `До ${fdy(w.u)} часть мест закрыта.`}</p>`
         : KST.map((_, i) => {
             const x = kStand(i);
-            return `<button class="kl-w" data-a="kAsk:st:${i}" ${x.full ? 'disabled' : ''}><span><b>${x.n}</b><small>${x.full ? 'Больше мест построить нельзя' : `+${kNum(x.seats)} мест, ${Math.round(x.days / 30.4)} мес., закроем ${kNum(x.shut)}`}</small></span><b class="wd">${money(x.cost)}</b></button>`;
+            if (!x) return '';
+            return `<button class="kl-w" data-a="kAsk:st:${i}" ${x.full ? 'disabled' : ''}><span><b>${x.n}</b><small>${x.full ? 'Больше мест построить нельзя' : x.nw ? `${kNum(x.cap)} мест, ${Math.round(x.days / 30.4)} мес., рядом со старым, 4 взноса` : `+${kNum(x.seats)} мест, ${Math.round(x.days / 30.4)} мес., закроем ${kNum(x.shut)}`}</small></span><b class="wd">${money(x.all || x.cost)}</b></button>`;
           }).join('')
     }${kCond()}</div>`,
     foot: [
@@ -1201,7 +1202,7 @@ uReg('kpr', () => {
     cls: 'kb-pr',
     back: '<div class="kb-cab"></div>',
     r: `<span class="u-mn"><b>${money(c.bal)}</b><small>на счету клуба</small></span>`,
-    b: `<div class="kb-say"><span class="kb-f big"><img alt="" src="img/nw/l_prezident.webp"></span><div><small>Президент клуба</small><p>${say}</p></div></div><div class="kb-ask"><span class="m">Просьба</span><b class="wd" style="${uFit(x.k === 'st' ? x.n : `${x.n}, уровень ${x.to}`, TN(16.5, 19), TN(0.95, 1.2))}">${x.k === 'st' ? x.n : `${x.n}, уровень ${x.to}`}</b><p>${x.k === 'st' ? `Ещё ${kNum(x.seats)} мест, на время работ закроем ${kNum(x.shut)}.` : kNote(x.k, x.to)}</p><div class="kb-ln2">${line('Цена', money(x.cost), '')}${line('Срок', `${Math.round(x.days / 30.4)} мес.`, '')}${line('Доверие к вам', Math.round(G.u.conf) + '%', G.u.conf >= 60 ? 'up' : G.u.conf >= 40 ? 'warn' : 'bad')}${line('Место в лиге', p >= 0 ? 'по плану' : 'ниже цели', p >= 0 ? 'up' : 'bad')}</div><div class="kb-bs">${bt}</div></div>`,
+    b: `<div class="kb-say"><span class="kb-f big"><img alt="" src="img/nw/l_prezident.webp"></span><div><small>Президент клуба</small><p>${say}</p></div></div><div class="kb-ask"><span class="m">Просьба</span><b class="wd" style="${uFit(x.k === 'st' ? x.n : `${x.n}, уровень ${x.to}`, TN(16.5, 19), TN(0.95, 1.2))}">${x.k === 'st' ? x.n : `${x.n}, уровень ${x.to}`}</b><p>${x.k === 'st' ? x.nw ? `${kNum(x.cap)} мест рядом со старым стадионом. Это первый взнос из четырёх.` : `Ещё ${kNum(x.seats)} мест, на время работ закроем ${kNum(x.shut)}.` : kNote(x.k, x.to)}</p><div class="kb-ln2">${line('Цена', money(x.cost), '')}${line('Срок', `${Math.round(x.days / 30.4)} мес.`, '')}${line('Доверие к вам', Math.round(G.u.conf) + '%', G.u.conf >= 60 ? 'up' : G.u.conf >= 40 ? 'warn' : 'bad')}${line('Место в лиге', p >= 0 ? 'по плану' : 'ниже цели', p >= 0 ? 'up' : 'bad')}</div><div class="kb-bs">${bt}</div></div>`,
     foot: [],
   });
 });
@@ -1313,7 +1314,7 @@ KBT.stroy = () => {
     q: `Слушаю вас. ${x.k === 'st' ? 'Хотите расширить стадион?' : 'Что нужно базе?'}`,
     a: [
       {
-        t: `Прошу ${money(x.cost)}: ${n}`,
+        t: `Прошу ${money(x.cost)}${x.nw ? ', первый взнос из четырёх' : ''}: ${n}`,
         s: 'calm',
         f: () => {
           Object.assign(KQ, kJudge(x));
