@@ -31,7 +31,8 @@ async function link(u) {
   await go('Runtime.enable');
   const ev = async x => { const r = await go('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result.result.value; };
   const until = async (x, n = 90) => { for (let i = 0; i < n; i++) { if (await ev(`!!(${x})`)) return true; await W(1000); } return false; };
-  return { ev, until, err, close: () => s.close() };
+  const gc = () => go('HeapProfiler.collectGarbage').catch(() => 0);
+  return { ev, until, err, gc, close: () => s.close() };
 }
 let g = await open();
 need(await g.until("document.querySelector('.mm')", 120), 'игра открылась');
@@ -50,24 +51,30 @@ await g.ev('ZAMER().then(()=>1)');
 await g.ev("(async()=>{home();while(!userFx())endDay();SET.intro=0;SET.m3=SET.p3=1;SET.cam='tv';SET.spd=1;POLE3.err=POLE3.slow=POLE3.q=0;MV.done=MV.ov=0;MV.start(userFx())})()");
 // перерыв не нужен: ждём, пока медленный эмулятор дорисует 3D. ZAMER ставит секундомер и не даёт игре уйти в плоский вид, пока 3D грузится
 await g.ev("Object.defineProperty(MV.m,'need',{get:()=>null,set(){}})").catch(e => console.log('need', e.message));
-let m3 = false;
-for (let i = 0; i < 28 && !m3; i++) {
-  await W(12000);
-  const x = await g.ev("JSON.stringify({готово:POLE3.ready,ошибка:POLE3.err||0,медленно:POLE3.slow||0,почему:POLE3.why||'',кадр:POLE3.S&&POLE3.S.r?POLE3.S.r.info.render.frame:-1,вид:MV.v&&MV.v.constructor.name,минута:MV.m&&MV.m.t})").catch(e => e.message);
-  if (i % 3 === 0) console.log(Math.round((Date.now() - T0) / 1000) + ' с', x);
-  m3 = /"кадр":(\d+)/.test(x) && +RegExp.$1 > 12;
+// правила игры настоящие: если 3D не успеет, она сама уйдёт в плоский вид, и проверка это покажет
+let m3 = false, z1 = 0, vy = 0;
+for (let i = 0; i < 90 && !m3; i++) {
+  await W(3000);
+  const x = await g.ev("JSON.stringify({готово:POLE3.ready,шагов:POLE3.dn,ошибка:POLE3.err||0,медленно:POLE3.slow||0,почему:POLE3.why||'',кадр:POLE3.S&&POLE3.S.r?POLE3.S.r.info.render.frame:-1,вид:MV.v&&MV.v.constructor.name,заставка:document.querySelector('.p3-load')?1:0,выход:POLE3.lu?+POLE3.lu.T.toFixed(1):-1,минута:MV.m&&MV.m.t})").catch(e => e.message);
+  if (i % 4 === 0) console.log(Math.round((Date.now() - T0) / 1000) + ' с', x);
+  if (/"вид":"Flat"/.test(x)) { console.log('ушла в плоский вид', x); shot('5-ploskiy'); break; }
+  if (/"готово":0/.test(x) && +(/"шагов":(\d+)/.exec(x) || [])[1] > 9 && !z1++) shot('4-zastavka');
+  if (+(/"выход":([\d.]+)/.exec(x) || [])[1] > 0.6 && vy < 4) shot('5-vyhod-' + ++vy);
+  m3 = /"кадр":(\d+)/.test(x) && +RegExp.$1 > 12 && (vy >= 3 || !/"выход":\d/.test(x));
 }
+need(vy, 'выход команд показан в 3D');
 need(m3, '3D-матч идёт');
-await W(20000); shot('5-match'); await W(20000); shot('6-match');
+await W(20000); shot('6-match'); await W(20000); shot('7-match');
+await g.gc();
 if (m3) console.log('загрузка 3D-матча, мс', await g.ev('Math.round(window.__rd-window.__t0)'), 'память JS, МБ', await g.ev('Math.round(performance.memory.usedJSHeapSize/1e6)'), 'картинок и сеток', await g.ev('JSON.stringify(POLE3.S.r.info.memory)'));
 if (m3) console.log('программ', await g.ev('window.__pr'), 'по шагам, мс', await g.ev('Object.entries(window.__A1).sort((a,b)=>b[1][0]-a[1][0]).map(([k,v])=>k+" "+Math.round(v[0])+"×"+v[1]).join(" | ")'));
 if (m3) console.log(String(sh(`shell dumpsys meminfo ${PK}`) || '').split('\n').filter(x => /TOTAL PSS|Graphics:|GL mtrack|Native Heap:/.test(x)).join(' | '), '|', String(sh('shell dumpsys meminfo') || '').split('\n').filter(x => /webview.*(sandbox|Sandbox)|kariera/.test(x)).slice(0, 4).join(' | '));
 if (m3) console.log('кадр', await g.ev('POLE3.S?JSON.stringify([POLE3.S.r.info.render.calls,POLE3.S.r.info.render.triangles,POLE3.S.figs.length]):"плоский вид"'));
 await g.ev('MV.done=1;home();void saveGame()').catch(e => console.log(e.message)); await W(4000);
-sh('shell input keyevent 4'); await W(2500); shot('7-nazad');
+sh('shell input keyevent 4'); await W(2500); shot('8-nazad');
 need(await g.ev("!!document.querySelector('#app')"), 'кнопка «Назад» не роняет игру');
 need(!g.err.length, 'ошибок скриптов нет ' + g.err.slice(0, 4).join('\n')); g.close();
 sh(`shell am force-stop ${PK}`); await W(2000);
 g = await open(); need(await g.until("document.querySelector('.mm')", 120), 'после закрытия игра открылась снова');
-await W(3000); need(await g.ev("!!document.querySelector('[data-a^=\"load:\"]')"), 'карьера сохранилась'); shot('8-snova'); g.close();
+await W(3000); need(await g.ev("!!document.querySelector('[data-a^=\"load:\"]')"), 'карьера сохранилась'); shot('9-snova'); g.close();
 process.exit(bad);

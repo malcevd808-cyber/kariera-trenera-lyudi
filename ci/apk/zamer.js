@@ -1,4 +1,4 @@
-// секундомер загрузки 3D-матча. Пока идёт замер, игра не уходит в плоский вид
+// секундомер загрузки 3D-матча. На игру не влияет: в плоский вид она уходит по своим правилам
 window.ZAMER = async () => {
   await trxLib();
   const A = (window.__A = {}), T = () => performance.now();
@@ -18,7 +18,7 @@ window.ZAMER = async () => {
   for (const n of ['init', 'warm', 'player', 'size']) w(S, n, 'сцена ' + n);
   for (const n of ['man', 'judges', 'staff', 'ads']) w(POLE3, n, 'матч ' + n);
   w(window, 'headsFor');
-  const P = POLE3; let r = P.ready;
-  Object.defineProperty(P, 't0', { configurable: true, get: () => performance.now(), set() { window.__t0 = performance.now(); for (const k in A) delete A[k]; } });
+  const P = POLE3; let r = P.ready, z = P.t0;
+  Object.defineProperty(P, 't0', { configurable: true, get: () => z, set(v) { z = window.__t0 = v; for (const k in A) delete A[k]; } });
   Object.defineProperty(P, 'ready', { configurable: true, get: () => r, set(v) { if (v && !window.__rd) { window.__rd = performance.now(); window.__A1 = JSON.parse(JSON.stringify(A)); window.__pr = P.S.r.info.programs.length; } r = v; } });
 };

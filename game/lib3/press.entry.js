@@ -186,6 +186,8 @@ class Man {
             : {
                 map: s ? h : b,
                 normalMap: s ? nh : nb,
+                // рисунков прежних голов в игре больше нет: если новая голова не собралась, лицо ровного тона
+                color: s && !h ? 0xc79a7c : 0xffffff,
                 roughness: s ? 0.58 : 0.86,
                 envMapIntensity: s ? 1 : 0.9,
               }

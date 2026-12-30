@@ -265,7 +265,10 @@ export class Stadion extends Pole3 {
           [104, -184, 184, -hz - 20],
           [-184, -184, -20, -hz - 20],
           [20, hz + 20, 184, 184],
-          ...(ot ? [] : [[-184, hz + 20, -96, 184]]),
+          // за железной дорогой у «Олд Траффорд» до следующей улицы тоже город
+          ...(ot
+            ? [-184, -121, -58, 5, 68, 131].flatMap(a => [140, 207, 268].map((b, i) => [a, b, a + 55, b + (i ? 53 : 59)]))
+            : [[-184, hz + 20, -96, 184]]),
         ].filter(q => !(q[0] < hx + 18 && q[2] > hx + 18 && q[1] < hz && q[3] < hz)),
       }),
       land = cvs(N, N, (x, w) => {
@@ -287,6 +290,8 @@ export class Stadion extends Pole3 {
           x.stroke();
         }
         // переулки внутри кварталов
+        if (ot) for (const a of [-125, -62, 1, 64, 127]) TW.lanes.push([a, 134, a, 322]);
+        if (ot) for (const b of [203, 264]) TW.lanes.push([-190, b, 190, b]);
         for (const [a, b, c, d] of TW.lanes)
           for (const [f, l] of [['#aaa79c', 8.4], ['#52565a', 5.4]]) {
             x.strokeStyle = f;
@@ -506,6 +511,12 @@ export class Stadion extends Pole3 {
       tree = (x, z, h) => free(x, z, -6) && !cars.some(c => Math.abs(c[0] - x) < 5 && Math.abs(c[1] - z) < 6) && TR.push([x, z, h || 7 + R() * 5, R() * 6.3, R(), R()]);
     for (const g of GR.slice(1, 5)) for (let i = -330; i < 330; i += small ? 26 : 17) for (const e of [-10.5, 10.5]) (!road(i) && tree(g + e, i + R() * 3, 6.5 + R() * 2.5), hor.includes(g) && !road(i) && tree(i + R() * 3, g + e, 6.5 + R() * 2.5));
     for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) for (let n = 0; n < 5; n++) ((x, z) => !wet(x, z, 1) && !(rz && z > rz - 6) && !(nw && inLot(x, z)) && TR.push([x, z, 6 + R() * 2.5, R() * 6, R(), 0.2]))(i * (hx - 16) + (n - 2) * 5.4, j * (hz - 14) + (n % 2 ? 5 : -5));
+    // свободная трава у площади: редкие деревья
+    for (let i = 0, n = 0; i < (small ? 20 : 46) && n < 600; n++) {
+      const x = (R() - 0.5) * 368,
+        z = (R() - 0.5) * 368;
+      if (free(x, z, -2) && !cars.some(c => Math.abs(c[0] - x) < 6 && Math.abs(c[1] - z) < 7) && !TW.L.some(l => x > l.x0 - 3 && x < l.x1 + 3 && z > l.z0 - 3 && z < l.z1 + 3)) i += TR.push([x, z, 6 + R() * 4, R() * 6.3, R(), R()]) && 1;
+    }
     // вблизи деревья подробные, дальше простые
     TW.TR.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
     const near = TR.concat(TW.TR.splice(0, Math.max(0, 420 - TR.length)));

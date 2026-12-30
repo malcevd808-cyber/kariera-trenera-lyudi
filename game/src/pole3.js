@@ -628,10 +628,12 @@
       if (P3.ready) this.attach();
       else {
         this.ld = el(
-          `<div class="p3-l">${badge(this.h, 'l')}<span class="p3-b"><i></i></span>${badge(this.a, 'l')}</div>`,
+          `<div class="p3-l">${badge(this.h, 'l')}<span class="p3-b"><i></i></span>${badge(this.a, 'l')}</div><button class="u-bt p3-fl">Играть без 3D</button>`,
           'p3-load'
         );
         this.ui.append(this.ld);
+        this.ld.lastChild.onclick = () => !P3.ready && P3.flat();
+        P3.step(0);
       }
     }
     attach() {
@@ -798,13 +800,23 @@
       if (!this.want()) return;
       const n = ++this.n;
       this.key = f;
-      this.t0 = performance.now();
+      this.t0 = this.tp = performance.now();
+      this.dn = 0;
       this.job = this.load(f, n).catch(e => {
         if (n === this.n) this.fail(e);
       });
     },
     alive(n) {
       if (n !== this.n) throw new Error('stop');
+    },
+    // загрузка идёт: полоска на заставке показывает, сколько готово. Всего 30 шагов: сцена, картинки и 22 игрока
+    step(k) {
+      this.dn = (this.dn || 0) + k;
+      this.tp = performance.now();
+      const b = MV.v && MV.v.ld && MV.v.ld.querySelector('.p3-b i');
+      if (!b || !this.dn) return;
+      b.classList.add('go');
+      b.style.transform = `scaleX(${Math.min(1, this.dn / 30)})`;
     },
     async load(f, n) {
       const T = [tacOf(f.h), tacOf(f.a)],
@@ -830,6 +842,7 @@
         this.ads(f, H),
       ]);
       this.alive(n);
+      this.step(4);
       this.cr = cr;
       this.hd = heads.slice();
       const cv = document.createElement('canvas');
@@ -859,6 +872,9 @@
         ads,
         q: this.lite ? 512 : 683,
       });
+      this.step(4);
+      // сколько подробных голов тянет это устройство
+      S.hdN = this.hdN ?? 6;
       if (SET.sp && SET.sp.q < 0.7) S.shN = Math.min(S.shN, 2);
       this.alive(n);
       const q = list.map((x, k) => ({ ...x, k, h: heads[k] })),
@@ -867,6 +883,7 @@
             const x = q.shift();
             await this.man(S, x.k, P(x.id), x.i, x.gk, x.h);
             this.alive(n);
+            this.step(1);
             await wait(0);
           }
         };
@@ -1469,11 +1486,17 @@
       this.fc = (this.fc || 0) + 1;
       const v = MV.v,
         soft = this.soft ?? (this.soft = this.isSoft());
-      // пять секунд подряд меньше 20 кадров: дальше плоский вид
+      // пять секунд подряд меньше 20 кадров: картинка упрощается, в конце плоский вид
       if (d > 50) this.sl = (this.sl || 0) + d;
       else this.sl = Math.max(0, (this.sl || 0) - d * 3);
       if (soft) return;
       if (this.sl > 5000 && v.q <= 0.62) {
+        // сначала уходят подробные головы, 3D остаётся
+        if (this.S.hdN) {
+          this.S.hdN = this.hdN = this.S.hdN > 2 ? 2 : 0;
+          this.sl = 1500;
+          return;
+        }
         this.slow = 1;
         return this.flat();
       }
@@ -1676,10 +1699,10 @@
     if (!is3()) return old.loop.apply(this, arguments);
     const S = P3.S,
       R = P3.rec;
-    // сцена ещё грузится дольше 24 с: играем в плоском виде
+    // пока 3D грузится, на экране заставка с полоской. Плоский вид только если загрузка встала или идёт больше двух минут
     if (
       !P3.ready &&
-      performance.now() - P3.t0 > (P3.lim || 24000) &&
+      (performance.now() - P3.tp > 30000 || performance.now() - P3.t0 > 120000) &&
       !(P3.soft = P3.soft ?? /Headless/.test(navigator.userAgent))
     ) {
       P3.flat();
@@ -1819,6 +1842,7 @@
       P3.err = 0;
       P3.slow = 0;
       P3.q = 0;
+      P3.hdN = null;
     }
     return sS(k, v);
   };

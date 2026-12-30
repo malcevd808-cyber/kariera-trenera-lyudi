@@ -343,6 +343,45 @@ export class Golovy {
     }
     return this;
   }
+  // нижний край шеи: сзади по бокам он поднимался выше ворота, и на бегу между шеей и воротом сквозил фон
+  neck() {
+    if (this.nb) return this.nb;
+    const { A, H, n, sw } = this,
+      y = i => A.p[i * 3 + 1] / H.fs + H.org[1],
+      W = new Int32Array(n).fill(-1),
+      K = new Map(),
+      E = new Map();
+    // точки шва картинки лежат в одном месте: считаем их одной
+    for (let i = 0; i < n; i++) {
+      if (A.k[i] || y(i) > 157) continue;
+      const k = A.p[i * 3] + '_' + A.p[i * 3 + 1] + '_' + A.p[i * 3 + 2];
+      if (!K.has(k)) K.set(k, i);
+      W[i] = K.get(k);
+    }
+    const L = A.ix;
+    for (let t = 0; t < L.length; t += 3)
+      for (let e = 0; e < 3; e++) {
+        const a = W[L[t + e]],
+          b = W[L[t + ((e + 1) % 3)]];
+        if (a < 0 || b < 0) continue;
+        const k = Math.min(a, b) * n + Math.max(a, b);
+        E.set(k, (E.get(k) || 0) + 1);
+      }
+    const B = new Set();
+    for (const [k, v] of E)
+      if (v === 1) {
+        B.add(k % n);
+        B.add(Math.floor(k / n));
+      }
+    this.nb = [];
+    for (let i = 0; i < n; i++)
+      if (W[i] >= 0 && B.has(W[i])) {
+        this.nb.push(i);
+        // край держится за спину, как и ворот
+        sw.set([0, 0.1, 0.9, 0], i * 4);
+      }
+    return this.nb;
+  }
   // картинка одна на все сцены: видеокарта у каждой сцены своя, а разбирать webp второй раз не нужно
   img(n) {
     let p = this.tx.get(n);

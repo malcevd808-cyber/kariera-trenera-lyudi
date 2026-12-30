@@ -224,14 +224,37 @@ class Skull {
 }
 const FX = new Float64Array(96),
   FN = new Float64Array(96);
+// числа подробных волос копятся в одном месте, и им по очереди пользуются все головы: память не растёт и не мусорится.
+// Готовые волосы надо забрать в сетку до того, как собирается следующая голова
+const PL = {};
+class Buf {
+  constructor(k, C) {
+    this.k = k;
+    this.a = PL[k] || (PL[k] = new C(1 << 18));
+    this.length = 0;
+  }
+  push() {
+    const m = arguments.length,
+      n = this.length;
+    if (n + m > this.a.length) {
+      const b = new this.a.constructor(Math.ceil((n + m) * 1.5));
+      b.set(this.a);
+      this.a = PL[this.k] = b;
+    }
+    const a = this.a;
+    for (let i = 0; i < m; i++) a[n + i] = arguments[i];
+    this.length = n + m;
+  }
+}
 class Out {
-  constructor() {
-    this.p = [];
-    this.n = [];
-    this.u = [];
-    this.t = [];
-    this.c = [];
-    this.i = [];
+  constructor(fine) {
+    this.fine = fine;
+    for (const k of 'pnutci') this[k] = fine ? new Buf(k, k === 'i' ? Uint32Array : k === 'c' ? Float64Array : Float32Array) : [];
+  }
+  // собрано: дальше это обычные числовые массивы
+  done() {
+    if (this.fine) for (const k of 'pnutci') this[k] = this[k].a.subarray(0, this[k].length);
+    return this;
   }
   // лента по точкам: W ширина, tl полоса листа, sh яркость, a затенение, kk цвет 0 волосы 1 борода, v0…v1 кусок листа по длине
   strip(P, N, W, tl, sh, kk, v0 = 0, v1 = 1, ao0 = 0.35, flip = 0) {
@@ -468,7 +491,7 @@ function comb(S, o, side, R) {
 export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
   const S = styleOf(ob),
     st = skinStyle(ob),
-    o = new Out(),
+    o = new Out(q > 0),
     rs = rng((ob.seed || 7) * 13 + 5),
     side = ob.pr || ((ob.seed || 0) % 2 ? 1 : -1),
     Q = [0.05, 0.2, 0.13, 1, 1.5][q + 2];
@@ -980,7 +1003,7 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
         const v = rs() * 0.7;
         o.strip(L, M, w, 7, 0.75 + 0.5 * rs(), 0, v, v + 0.28, 0.35 + 0.65 * lay);
         // ao по глубине слоя, а не вдоль ленты
-        for (let j = 0; j < 6; j++) o.c[o.c.length - 2 - j * 3] = 0.3 + 0.7 * lay;
+        for (let j = 0, C = o.c.a || o.c; j < 6; j++) C[o.c.length - 2 - j * 3] = 0.3 + 0.7 * lay;
       }
     } else if (S.k === 'd' || S.k === 't') {
       const cnt = Math.min(
@@ -1423,7 +1446,7 @@ export function hair(K, ob, P, N, q = 1, { dt = 1, bk = 1 } = {}) {
         }
       }
   }
-  return o;
+  return o.done();
 }
 // куда растёт короткий волос: та же формула, что в art/lyudi/vors.py, поэтому нити рисунка идут вдоль ворса
 function flow(x, y, z, th, ph) {
@@ -1638,9 +1661,10 @@ export function strandMat(tex, vs, live) {
         '#include <begin_vertex>\n' +
           // борода идёт за челюстью, свободные концы волос отстают от головы и не заходят внутрь неё
           (live
-            ? 'transformed+=aM*uMo*.001;if(aF.x>0.){vec3 sw=mix(uS1,uS2,aF.y)*aF.x*(.7+.6*aF.y);vec3 ho=normalize(position-uS0);sw-=ho*min(dot(sw,ho),0.);transformed+=sw;}\n'
+            ? 'transformed+=aM*uMo*.5;if(aF.x>0.){vec3 sw=mix(uS1,uS2,aF.y)*aF.x*(.7+.6*aF.y);vec3 ho=normalize(position-uS0);sw-=ho*min(dot(sw,ho),0.);transformed+=sw;}\n'
             : '') +
-          'vS=aS;vP3=position*100.;vec3 oT=aT;\n#ifdef USE_SKINNING\noT=mat3(skinMatrix)*oT;\n#endif\nvT=normalMatrix*oT;'
+          (live ? 'vS=aS*.001;vP3=position*.2;' : 'vS=aS;vP3=position*100.;') +
+          'vec3 oT=aT;\n#ifdef USE_SKINNING\noT=mat3(skinMatrix)*oT;\n#endif\nvT=normalMatrix*oT;'
       );
     q.fragmentShader = q.fragmentShader
       .replace(
@@ -1717,39 +1741,40 @@ export function strandSet(m, ob) {
 export function strandGeo(K, o, half) {
   const g = new T.BufferGeometry(),
     n = o.p.length / 3,
-    N = new Float32Array(o.n);
-  g.setAttribute('position', new T.BufferAttribute(K.bone(new Float32Array(o.p), 0, C0), 3));
-  g.setAttribute('normal', new T.BufferAttribute(K.bone(N, 1), 3));
-  g.setAttribute('aT', new T.BufferAttribute(K.bone(new Float32Array(o.t), 1), 3));
+    L = o.i;
+  g.setAttribute('position', new T.BufferAttribute(K.bone(o.p, 0, C0), 3));
+  g.setAttribute('normal', new T.BufferAttribute(K.bone(o.n, 1), 3));
+  g.setAttribute('aT', new T.BufferAttribute(K.bone(o.t, 1), 3));
   g.setAttribute('aS', new T.BufferAttribute(new Float32Array(o.c), 3));
   g.setAttribute('uv', new T.BufferAttribute(new Float32Array(o.u), 2));
   // верхние пряди рисуются первыми: закрытое ими видеокарта пропускает
-  const m = o.i.length,
+  const m = L.length,
     I = n > 65535 ? new Uint32Array(m) : new Uint16Array(m);
   if (half) {
     const R = starts(o),
       S = new Uint8Array(n);
-    // чётность волоса по порядку: шапка, ворс и всё сплошное остаётся в первой половине
+    // чётность волоса по порядку: шапка и всё сплошное остаётся в первой половине
     for (let i = 0, q = 0; i < n; i++) {
       if (R[i] === i) q++;
       const k = o.c[i * 3 + 2];
-      S[i] = R[i] === i ? (k > 0.3 && k < 0.5) || k < 0 || k >= 1.5 || (k > 0.19 && k < 0.29) || (k > 0.7 && k < 0.8) ? 0 : q & 1 : S[R[i]];
+      // у ворса через слой
+      S[i] = k >= 3 ? 1 - (Math.round(o.c[i * 3 + 1] * 7) & 1) : R[i] === i ? (k > 0.3 && k < 0.5) || k < 0 || k >= 1.5 || (k > 0.19 && k < 0.29) || (k > 0.7 && k < 0.8) ? 0 : q & 1 : S[R[i]];
     }
     let a = 0;
     for (const e of [0, 1]) {
       for (let b = m - 3; b >= 0; b -= 3)
-        if (S[o.i[b]] === e) {
-          I[a++] = o.i[b];
-          I[a++] = o.i[b + 1];
-          I[a++] = o.i[b + 2];
+        if (S[L[b]] === e) {
+          I[a++] = L[b];
+          I[a++] = L[b + 1];
+          I[a++] = L[b + 2];
         }
       if (!e && a < m) g.userData.half = a;
     }
   } else
     for (let a = 0, b = m - 3; b >= 0; a += 3, b -= 3) {
-      I[a] = o.i[b];
-      I[a + 1] = o.i[b + 1];
-      I[a + 2] = o.i[b + 2];
+      I[a] = L[b];
+      I[a + 1] = L[b + 1];
+      I[a + 2] = L[b + 2];
     }
   g.setIndex(new T.BufferAttribute(I, 1));
   return g;

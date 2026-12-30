@@ -42,7 +42,7 @@ async def main():
                 if i and not os.path.exists(os.path.join(img, 'nw', i + '.webp')): err.append('нет картинки ' + i)
             # тренеры на выбор: модель, текстуры и портрет на месте, два своих тренера соперникам не достаются
             for c in await pg.evaluate('COACH'):
-                for x in [f'press/c/{c}.webp'] + [f'press/m/{c}{z}' for z in ('.glb', '_b.webp', '_h.webp') + (('_o.webp',) if c[:4] == 'Own_' else ())]:
+                for x in [f'press/c/{c}.webp'] + [f'press/m/{c}{z}' for z in ('.glb', '_b.webp') + (('_h.webp', '_o.webp') if c[:4] == 'Own_' else ())]:
                     if not os.path.exists(os.path.join(img, x)): err.append('нет файла тренера ' + x)
             if await pg.evaluate("(()=>{const l=SET.look,r=G.clubs.some(c=>{const f=G.fx.length;G.fx.push({h:G.u.club,a:c.i});SET.look=undefined;const o=PRS.rival({f}).startsWith('Own_');SET.look=l;G.fx.length=f;return o})||COACH[0]!=='Own_Male_01';return r})()"): err.append('свой тренер достался сопернику')
             for w in set(sum([['agent_1', 'agent_2'] if x == 'agent' else [x] for x in r['faces']], [])):

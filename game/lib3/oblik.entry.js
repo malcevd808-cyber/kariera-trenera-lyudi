@@ -167,6 +167,46 @@ const slim = g => {
   }
   return g;
 };
+// волосы для матча ещё легче: место в пятисотых долях сантиметра, цвет и лист двумя байтами
+const QS = 500;
+const pack = g => {
+  const A = g.attributes,
+    n = A.position.count,
+    P = new Int16Array(n * 4),
+    C = new Int16Array(n * 4),
+    U = new Uint16Array(n * 2),
+    p = A.position.array,
+    c = A.aS.array,
+    u = A.uv.array;
+  for (let i = 0; i < n; i++) {
+    for (let q = 0; q < 3; q++) {
+      P[i * 4 + q] = clamp(Math.round(p[i * 3 + q] * QS), -32767, 32767);
+      C[i * 4 + q] = Math.round(c[i * 3 + q] * 1000);
+    }
+    U[i * 2] = clamp(u[i * 2], 0, 1) * 65535;
+    U[i * 2 + 1] = clamp(u[i * 2 + 1], 0, 1) * 65535;
+  }
+  g.setAttribute('position', new T.BufferAttribute(P, 4));
+  g.setAttribute('aS', new T.BufferAttribute(C, 4));
+  g.setAttribute('uv', new T.BufferAttribute(U, 2, true));
+  return g;
+};
+// числа уже на видеокарте: копия в памяти игры больше не нужна
+const once = a => {
+  if (a)
+    a.onUploadCallback = function () {
+      this.array = new this.array.constructor(0);
+    };
+  return a;
+};
+// свои числа этой головы: в первый раз новый буфер, потом тот же
+const fill = (g, k, a, n, nm) => {
+  const o = g.attributes[k];
+  if (o) {
+    o.array = a;
+    o.needsUpdate = true;
+  } else g.setAttribute(k, once(new T.BufferAttribute(a, n, nm)));
+};
 export class Kit {
   constructor(base, heads) {
     this.b = base;
@@ -260,6 +300,7 @@ export class Kit {
       P[i] = x * k - O[0];
       P[i + 2] = z * k - 0.4 - O[2];
     }
+    for (const i of G.neck()) P[i * 3 + 1] = Math.min(P[i * 3 + 1], 144.5 - O[1]);
   }
   // у женщин вырез: грудь и ключицы были частью прежней головы. Оставляем низ ровным тоном кожи
   chest(me, ob) {
@@ -415,7 +456,7 @@ export class Kit {
       if (n === 0) f.me.geometry.setDrawRange(n0[0], b ? n0[1] - h.n : n0[1]);
       if (b) {
         // на среднем плане хватает половины волосков
-        const g = h.x[1] && h.x[1].geometry;
+        const g = h.vo && h.vo.geometry;
         if (g && g.userData.half) {
           const s = px < (h.hf ? 760 : 700) ? 1 : 0;
           if (s !== h.hf) {
@@ -439,7 +480,7 @@ export class Kit {
         x.geometry.dispose();
         x.material.dispose();
       }
-      h.x = h.job = h.mk = null;
+      h.x = h.job = h.mk = h.vo = h.rp = null;
       h.go = h.mw = 0;
     };
     f.free = function () {
@@ -448,16 +489,18 @@ export class Kit {
       h.dead = 1;
     };
   }
-  // подробных голов в кадре не больше шести, самые крупные: остальные стоят дальше, и разницы не видно
+  // подробных голов в кадре не больше шести (на слабом устройстве двух или ни одной), самые крупные: остальные стоят дальше, и разницы не видно
   static pick(S, f, px) {
+    const m = S.hdN ?? 6;
+    if (!m) return false;
     const Q = (S.hdQ = S.hdQ || { t: -1, a: [], b: [] });
     if (Q.t !== S.tick) {
       Q.t = S.tick;
-      Q.b = Q.a.sort((a, b) => b[1] - a[1]).slice(0, 6);
+      Q.b = Q.a.sort((a, b) => b[1] - a[1]).slice(0, m);
       Q.a = [];
     }
     Q.a.push([f, px]);
-    return Q.b.length < 6 || Q.b.some(q => q[0] === f);
+    return Q.b.length < m || Q.b.some(q => q[0] === f);
   }
   // кого показывают крупно, тот собирается первым: по одному, чтобы картинка не дёргалась
   want(S, f, h, px) {
@@ -494,8 +537,8 @@ export class Kit {
         v.fromArray(n, i).applyMatrix3(R).normalize().toArray(n, i);
       }
       const g = new T.BufferGeometry();
-      g.setAttribute('position', new T.BufferAttribute(p, 3));
-      g.setAttribute('normal', new T.BufferAttribute(n, 3));
+      g.setAttribute('position', once(new T.BufferAttribute(p, 3)));
+      g.setAttribute('normal', once(new T.BufferAttribute(n, 3)));
       for (const k of ['aC', 'uv', 'skinIndex', 'skinWeight']) g.setAttribute(k, A[k]);
       g.setIndex(A.ix);
       // моргание
@@ -513,7 +556,11 @@ export class Kit {
         X = [new T.SkinnedMesh(g, mt)],
         // прожекторы светят сверху и холоднее, чем студия: без поправки лицо темнее портрета
         k = globalThis.HDK || lerp(1.1, 1.3, clamp((ob.sk - 4) / 4, 0, 1)),
-        h2 = hair(G, ob, P, N, ...(globalThis.HDQ || [2, { dt: ob.hs === 28 || ob.hs === 33 ? 0.34 : 0.25 }]));
+        h2 = hair(G, ob, P, N, ...(globalThis.HDQ || [2, { dt: ob.hs === 28 || ob.hs === 33 ? 0.34 : 0.25 }])),
+        R0 = starts(h2),
+        F = flex(ob, h2, R0),
+        rp = this.near3(h2.p, P, R0),
+        sg = h2.i.length && pack(slim(strandGeo(G, h2, 1)));
       // брови и край волос рисуют сами волоски, вторая бровь на коже не нужна
       mt.userData.U.uBf.value = 1;
       mt.envMapIntensity = 0.62;
@@ -523,20 +570,22 @@ export class Kit {
       X[0].bindMode = 'detached';
       X[0].bind(f.sk, new T.Matrix4());
       X[0].morphTargetInfluences = [0];
-      if (h2.cap) h2.i.splice(h2.cap[0], h2.cap[1]);
-      if (h2.i.length) {
-        const s = new T.Mesh(slim(strandGeo(G, h2, 1)), strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs'), 1)),
-          R0 = starts(h2),
-          F = flex(ob, h2, R0);
+      // из шара нужна только середина: по ней видеокарта раскладывает порядок
+      X[0].boundingSphere = { center: new V3(), radius: 1 };
+      if (sg) {
+        const s = new T.Mesh(sg, strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs'), 1));
         s.material.userData.fine = 1;
         if (F) s.geometry.setAttribute('aF', new T.BufferAttribute(F, 4, true));
         h.fx = !!F;
         // середина черепа: от неё волосы сдвигаются только наружу или вбок
-        s.material.userData.U.uS0.value.fromArray(G.bone(new Float32Array(3), 0, C0));
-        h.rp = this.near3(h2.p, P, R0);
+        s.material.userData.U.uS0.value.fromArray(G.bone(new Float32Array(3), 0, C0)).multiplyScalar(QS);
+        s.geometry.boundingSphere = { center: s.material.userData.U.uS0.value.clone(), radius: 20 * QS };
+        for (const k in s.geometry.attributes) once(s.geometry.attributes[k]);
+        h.rp = rp;
         strandSet(s.material, ob);
         s.material.userData.U.uWet.value = S.wet ? 0.8 : 0;
         X.push(s);
+        h.vo = s;
       }
       if (ob.ri) X.push(new T.Mesh(rings(G, ob, P), ringMat(ob)));
       const H = id[0];
@@ -552,17 +601,17 @@ export class Kit {
           x.onBeforeRender = () => {
             const w = f.wp,
               q = f.wq;
-            x.matrixWorld.compose(E1.set(w[H * 3], w[H * 3 + 1], w[H * 3 + 2]), EQ.set(q[H * 4], q[H * 4 + 1], q[H * 4 + 2], q[H * 4 + 3]), E2.setScalar(0.01 * f.sc));
+            x.matrixWorld.compose(E1.set(w[H * 3], w[H * 3 + 1], w[H * 3 + 2]), EQ.set(q[H * 4], q[H * 4 + 1], q[H * 4 + 2], q[H * 4 + 3]), E2.setScalar((0.01 * f.sc) / (x === h.vo ? QS : 1)));
           };
         S.s.add(x);
       }
       h.tri = X.map(x => x.geometry.index.count / 3);
       h.x = X;
       h.go = 1;
-      // помним не больше шестнадцати подробных голов, самую давнюю убираем
+      // помним не больше двенадцати подробных голов, самую давнюю убираем
       const Q = (S.hdL = S.hdL || []);
       Q.push(f);
-      if (Q.length > 16) {
+      if (Q.length > 12) {
         const i = Q.findIndex(q => q !== f && !q.hd.on);
         if (i >= 0) Q.splice(i, 1)[0].hd.drop();
       }
@@ -655,9 +704,9 @@ export class Kit {
       L[i * 4 + 2] = v.z * 127;
     }
     const g = h.x[0].geometry,
-      s = h.rp && h.x[1].geometry;
-    g.setAttribute('aM', new T.BufferAttribute(a, 3));
-    g.setAttribute('aL', new T.BufferAttribute(L, 4, true));
+      s = h.vo && h.vo.geometry;
+    fill(g, 'aM', a, 3);
+    fill(g, 'aL', L, 4, true);
     if (s) {
       // сдвиг волоска в тысячных сантиметра: двух байтов хватает
       const m = h.rp.length,
@@ -666,7 +715,7 @@ export class Kit {
         const j = h.rp[i] * 3;
         if (j) for (let y = 0; y < 3; y++) c[i * 4 + y] = q[j + y] * 1000;
       }
-      s.setAttribute('aM', new T.BufferAttribute(c, 4));
+      fill(s, 'aM', c, 4);
     }
   }
   // что чувствует игрок сейчас: по ленте матча, на сам матч это не влияет. Ответ [чувство, сила]
@@ -726,7 +775,7 @@ export class Kit {
       t = S.now,
       s = (h.s = h.s || { t: -1, a: [new V3(), new V3()], v: [new V3(), new V3()], p: new V3() }),
       dt = t - s.t,
-      U = h.x[1].material.userData.U;
+      U = h.vo.material.userData.U;
     EQ.set(q[H * 4], q[H * 4 + 1], q[H * 4 + 2], q[H * 4 + 3]);
     // точка у затылка: поворот головы тоже качает волосы
     E1.set(-9, -5, 0).multiplyScalar(0.01 * f.sc).applyQuaternion(EQ);
@@ -766,7 +815,7 @@ export class Kit {
     for (const [i, u] of [U.uS1, U.uS2].entries()) {
       E3.copy(s.a[i]).addScaledVector(h.vl || E3.set(0, 0, 0), i ? -0.0035 : -0.002);
       E3.y *= 0.6;
-      u.value.copy(E3.applyQuaternion(EQ).multiplyScalar(100 / f.sc));
+      u.value.copy(E3.applyQuaternion(EQ).multiplyScalar((100 / f.sc) * QS));
     }
   }
   // чувство на лице появляется и уходит плавно. Одно сменяет другое через спокойное лицо
