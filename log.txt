@@ -1,0 +1,40 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[1 с] npm
+
+  game/src/trx.js  1.2mb ⚠️
+
+⚡ Done in 78ms
+[1 с] lib3
+-rw-r--r-- 1 runner runner 1223722 Dec 30 12:38 game/src/trx.js
+
+[1 с] web
+[4 с] pip
+сезон                                           2026    2027    2028    2029    2030
+  лучший бомбардир, голов                         43      43      41      42      36    надо 34–58
+  игроков с 40+ голами                             3       1       1       1       0    надо 0–5
+  игроков с 30+ голами                            14      11       9       8       7    надо 5–22
+  центральных полузащитников с 20+ голами          0       1       0       0       0    надо 0–1
+  защитников с 9+ голами                           0       0       0       0       0    надо 0–4
+  игроков 37+ лет с 20+ голами                     0       0       0       0       0    надо 0–2
+  голов за матч в пяти лигах                    2.92    2.84    2.87    2.99    2.86    надо 2.6–3.05
+  разгромов с разницей 5+, %                     1.8     2.5     2.4     2.2     1.7    надо 0.5–2.5
+  игроков с рейтингом 90+                          4       6       6       7       9    надо 3–10
+  игроков с рейтингом 85+                         90      97     103     108     115    надо 70–115
+  средний рейтинг                              67.96   67.79   67.97   68.07   68.13    сдвиг не больше 0.5
+    2026 бомбардиры: Ousmane Dembélé 43 (30 л.), Erling Haaland 41 (26 л.), Alexander Isak 40 (27 л.), Gonçalo Ramos 36 (26 л.), Victor Osimhen 36 (28 л.)
+         «Золотой мяч»: Ousmane Dembélé 43+6 | дальше: ['Erling Haaland 41+2', 'Kylian Mbappé 33+3']
+    2027 бомбардиры: Ousmane Dembélé 43 (31 л.), Ricardo Pepi 35 (25 л.), Franculino 34 (24 л.), Hugo Ekitike 33 (26 л.), Rasmus Højlund 33 (25 л.)
+         «Золотой мяч»: Ousmane Dembélé 43+5 | дальше: ['Thibaut Courtois 0+1', 'Fermín López 26+3']
+    2028 бомбардиры: Mateo Retegui 41 (30 л.), Erling Haaland 37 (28 л.), Kaio Jorge 35 (27 л.), Marcos Leonardo 34 (26 л.), Ousmane Dembélé 33 (32 л.)
+         «Золотой мяч»: Victor Osimhen 32+5 | дальше: ['Lamine Yamal 23+13', 'Erling Haaland 37+1']
+    2029 бомбардиры: Victor Osimhen 42 (31 л.), Santiago Castro 38 (25 л.), Erling Haaland 36 (29 л.), Mateo Pellegrino 33 (28 л.), Dani Olmo 31 (32 л.)
+         «Золотой мяч»: Erling Haaland 36+4 | дальше: ['Santiago Castro 38+3', 'Victor Osimhen 42+4']
+    2030 бомбардиры: Erling Haaland 36 (30 л.), Ricardo Pepi 36 (28 л.), Mexx Meerdink 34 (27 л.), George Ilenikhena 34 (24 л.), Christian Kofane 32 (24 л.)
+         «Золотой мяч»: Kylian Mbappé 26+5 | дальше: ['Erling Haaland 36+2', 'Giannis Konstantelias 23+9']
+
+Похоже на правду
+OK     сезоны прожиты
+[25 с] тест realizm код 0
+code 0
