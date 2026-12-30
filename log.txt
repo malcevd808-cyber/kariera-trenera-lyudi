@@ -1,0 +1,27 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[1 с] npm
+
+  game/src/trx.js  1.2mb ⚠️
+
+⚡ Done in 74ms
+[1 с] lib3
+-rw-r--r-- 1 runner runner 1223909 Dec 30 12:43 game/src/trx.js
+
+[1 с] web
+[4 с] pip
+       1 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 90.5 МБ
+       2 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 90.8 МБ
+       3 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 91.2 МБ
+       4 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 91.4 МБ
+       5 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 91.6 МБ
+       6 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 91.7 МБ
+       7 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 91.8 МБ
+       8 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 92.1 МБ
+       9 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 92.3 МБ
+       10 {'live': 1, 'after': 0, 'g': 0, 't': 0, 'err': 0, 'cv': 0} 92.3 МБ
+       да  память после третьего матча 91 МБ, после десятого 92 МБ
+OK     3D-матч: память
+[117 с] тест pole3+pamyat код 0
+code 0
