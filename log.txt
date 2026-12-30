@@ -1,0 +1,23 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[2 с] npm
+
+  game/src/trx.js  1.2mb ⚠️
+
+⚡ Done in 183ms
+[2 с] lib3
+-rw-r--r-- 1 runner runner 1223722 Dec 30 12:36 game/src/trx.js
+
+[2 с] web
+[5 с] pip
+    Real Madrid 31 мая 2028 постов 583 дней без новостей 398 в сохранении 11 КБ
+      чаще всего: [['2027|4:1! Вот так и надо играть.', 2], ['2027|Один день до игры с «Valencia». Ла Лига.', 2]]
+    Wrexham 31 мая 2028 постов 555 дней без новостей 415 в сохранении 10 КБ
+      чаще всего: [['2026|Кризис? У «Wrexham» 7 матчей без побед.', 2], ['2026|«Barcelona» продаёт, «Brentford» покупает. Marc Bernal, €48\xa0млн.', 1]]
+    Ajax 31 мая 2028 постов 501 дней без новостей 428 в сохранении 11 КБ
+      чаще всего: [['2026|Проверяем шарфы. Завтра «Sparta Rotterdam».', 2], ['2026|«Utrecht» уже завтра. Готовы?', 2]]
+    ни разу не встретились: нет таких
+OK     лента
+[31 с] тест feed код 0
+code 0
