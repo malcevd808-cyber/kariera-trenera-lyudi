@@ -1,0 +1,21 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[1 с] npm
+
+  game/src/trx.js  1.2mb ⚠️
+
+⚡ Done in 124ms
+[2 с] lib3
+-rw-r--r-- 1 runner runner 1223722 Dec 30 12:38 game/src/trx.js
+
+[2 с] web
+[6 с] pip
+    {'n': 90, 'late': 0, 'same': True, 'date': '20 декабря 2027', 'club': 'Arsenal', 'sacked': False, 'retired': 3, 'kept': 0, 'ghost': 0}
+OK     сезон Arsenal
+    {'n': 79, 'late': 0, 'same': True, 'date': '20 декабря 2027', 'club': 'Wrexham', 'sacked': False, 'retired': 3, 'kept': 0, 'ghost': 0}
+OK     сезон Wrexham
+    {'n': 80, 'late': 0, 'same': True, 'date': '20 декабря 2027', 'club': 'Ajax', 'sacked': False, 'retired': 3, 'kept': 0, 'ghost': 0}
+OK     сезон Ajax
+[35 с] тест season код 0
+code 0
