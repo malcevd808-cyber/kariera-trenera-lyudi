@@ -1490,11 +1490,12 @@
       if (d > 50) this.sl = (this.sl || 0) + d;
       else this.sl = Math.max(0, (this.sl || 0) - d * 3);
       if (soft) return;
+      // сначала уходят подробные головы, 3D остаётся
+      if (this.sl > 2500 && this.S.hdN > 2) this.S.hdN = 2;
       if (this.sl > 5000 && v.q <= 0.62) {
-        // сначала уходят подробные головы, 3D остаётся
         if (this.S.hdN) {
-          this.S.hdN = this.hdN = this.S.hdN > 2 ? 2 : 0;
-          this.sl = 1500;
+          this.S.hdN = this.hdN = 0;
+          this.sl = 3000;
           return;
         }
         this.slow = 1;

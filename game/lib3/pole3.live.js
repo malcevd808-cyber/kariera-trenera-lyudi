@@ -524,21 +524,31 @@ export class Crew {
       const hi = f.up || f.rg ? 0.1 : 0.4;
       for (const da of [0.4, -0.4, 0.1, -0.1, 0.75, -0.75]) {
         const x = p[0] + sin(a0 + da) * 2.9,
-          z = p[2] + cos(a0 + da) * 2.9;
-        if (Math.abs(x) > 56.8 || Math.abs(z) > 37.8) continue;
-        let w = -Math.abs(Math.abs(da) - hi) * 0.6 - n * 0.12 - (f.up ? 0.15 : 0) - Math.abs(v.y) * 0.5 - (f.hd && f.hd.go ? 0 : 0.35);
-        for (const g of S.figs) {
-          if (!g.on || g === f) continue;
-          // где человек сейчас и куда бежит
-          for (const o of g.tg ? [g, g.tg] : [g]) {
-            const u = clamp(((o.x - x) * (p[0] - x) + (o.z - z) * (p[2] - z)) / 8.41, 0, 0.9),
-              d = Math.hypot(o.x - x - (p[0] - x) * u, o.z - z - (p[2] - z) * u);
-            if (d < 0.85) w -= 3 * (0.85 - d);
+          z = p[2] + cos(a0 + da) * 2.9,
+          // у самых щитов камера стоит за ними на дорожке, чуть выше края щита
+          far = Math.abs(x) > 56.8 || Math.abs(z) > 37.8;
+        if (Math.abs(x) > 59.6 || Math.abs(z) > 40.6) continue;
+        // второй вариант повыше: через головы тех, кто обступил
+        for (const el of [0, 0.85, 1.2]) {
+          let w = (far ? -0.1 : 0) - el * 0.35 - Math.abs(Math.abs(da) - hi) * 0.6 - n * 0.12 - (f.up ? 0.15 : 0) - Math.abs(v.y) * 0.5 - (f.hd && f.hd.go ? 0 : 0.35);
+          for (const g of S.figs) {
+            if (!g.on || g === f) continue;
+            const top = 1.9 * g.sc,
+              // поднятые руки по бокам от головы мешают меньше
+              arm = g.up || g.rg ? top + 0.4 : 0;
+            // где человек сейчас и куда бежит
+            for (const o of g.tg ? [g, g.tg] : [g]) {
+              const u = clamp(((o.x - x) * (p[0] - x) + (o.z - z) * (p[2] - z)) / 8.41, 0, 0.9),
+                d = Math.hypot(o.x - x - (p[0] - x) * u, o.z - z - (p[2] - z) * u);
+              const y = p[1] + el * (1 - u);
+              if (d < 0.85 && y < top) w -= 3 * (0.85 - d);
+              else if (d < 0.6 && y < arm) w -= 0.2;
+            }
           }
-        }
-        if (w > bs) {
-          bs = w;
-          best = { f, x: x - f.x, y: p[1], z: z - f.z };
+          if (w > bs) {
+            bs = w;
+            best = { f, x: x - f.x, y: p[1], z: z - f.z, up: el ? p[1] + el : far ? 1.85 : 0 };
+          }
         }
       }
     });
@@ -556,7 +566,7 @@ export class Crew {
       b = 1 - Math.exp(-u * 8);
     // на бегу камера едет рядом, а качание головы остаётся видно
     if (ok) m.y += (Math.max(1.1, w[H + 1] + 0.05) - m.y) * 0.06;
-    return { p: S.V(f.x + m.x, m.y + 0.02, f.z + m.z), t: S.V(lerp(hx, f.x, 0.35 * b), m.y, lerp(hz, f.z, 0.35 * b)), f: lerp(17, 14.5, ss(0, 2.2, u)), k: 30, kt: 30, key: 'mug' + f.k };
+    return { p: S.V(f.x + m.x, Math.max(m.up, m.y + 0.02), f.z + m.z), t: S.V(lerp(hx, f.x, 0.35 * b), m.y, lerp(hz, f.z, 0.35 * b)), f: lerp(17, 14.5, ss(0, 2.2, u)), k: 30, kt: 30, key: 'mug' + f.k };
   }
   // досада после промаха
   face(e) {
