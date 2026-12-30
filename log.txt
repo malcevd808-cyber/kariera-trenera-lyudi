@@ -1,0 +1,23 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[2 с] npm
+
+  game/src/trx.js  1.2mb ⚠️
+
+⚡ Done in 121ms
+[2 с] lib3
+-rw-r--r-- 1 runner runner 1223722 Dec 30 12:37 game/src/trx.js
+
+[2 с] web
+[6 с] pip
+    Manchester United {'calls': 7, 'back': 7, 'tour': 4, 'goals': 30, 'keep': 4, 'refuse': 3, 'slow': 145, 'top': 'ENG POR ESP GER ITA FRA', 'won': 'NLF POR, CAN MAR, COPA USA, EURO ENG', 'late': 0, 'kb': 27}
+OK     сборные: Manchester United
+    Wrexham {'calls': 4, 'back': 4, 'tour': 1, 'goals': 2, 'keep': 1, 'refuse': 3, 'slow': 185, 'top': 'FRA ESP GER ENG BRA ARG', 'won': 'NLF GER', 'late': 0, 'kb': 19}
+OK     сборные: Wrexham
+    Ajax {'calls': 5, 'back': 5, 'tour': 1, 'goals': 1, 'keep': 5, 'refuse': 0, 'slow': 164, 'top': 'FRA ENG BRA ESP ITA ARG', 'won': 'NLF ENG', 'late': 0, 'kb': 20}
+OK     сборные: Ajax, старая карьера
+OK     экраны сборных, планшет
+OK     экраны сборных, телефон
+[83 с] тест sborn код 0
+code 0
