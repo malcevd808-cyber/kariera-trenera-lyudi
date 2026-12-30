@@ -1,0 +1,136 @@
+12-30 12:13:34.627   513   549 I ActivityManager: Start proc 3028:com.android.chrome/u0a125 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-30 12:13:34.991   513   549 I ActivityManager: Start proc 3094:com.google.android.webview:webview_service/u0a123 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-30 12:13:35.434   513   572 V BackupManagerService: [UserID:0] restoreAtInstall pkg=kariera.trenera.proba token=1 restoreSet=0
+12-30 12:13:35.965   513   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-30 12:13:35.965   513   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-30 12:13:35.965   513   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-30 12:13:37.158   513   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-30 12:13:37.158   513   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-30 12:13:37.158   513   547 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-30 12:13:37.212  1098  1157 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{kariera.trenera.proba/kariera.trenera.proba.Main}
+12-30 12:13:37.826   513   796 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='kariera.trenera.proba'}
+12-30 12:13:37.827   513   513 V GameManagerService_GamePackageConfiguration: No android.game_mode_config meta-data found for package kariera.trenera.proba
+12-30 12:13:37.827   513   513 I GameManagerService: Disabling downscale for kariera.trenera.proba
+12-30 12:13:37.829   513   513 V GameManagerService: Package configuration not found for kariera.trenera.proba
+12-30 12:13:37.832   513  2625 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=kariera.trenera.proba/.Main} from uid 2000
+12-30 12:13:37.839  1059  1059 D CarrierSvcBindHelper: onPackageAdded: kariera.trenera.proba
+12-30 12:13:37.839  1028  1028 D MediaPlayerList: Name of package changed: kariera.trenera.proba
+12-30 12:13:37.844  1059  1059 D ImsResolver: maybeAddedImsService, packageName: kariera.trenera.proba
+12-30 12:13:37.877   513   549 I ActivityManager: Start proc 3452:kariera.trenera.proba/u0a174 for next-top-activity {kariera.trenera.proba/kariera.trenera.proba.Main}
+12-30 12:13:37.887   513   591 D CoreBackPreview: Window{9b2f72f u0 Splash Screen kariera.trenera.proba}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2843a70, mPriority=0}
+12-30 12:13:38.042  1028  1028 D MediaPlayerList: Name of package changed: kariera.trenera.proba
+12-30 12:13:38.043   513  1727 W BackupTransportManager: Package kariera.trenera.proba enabled setting: 0
+12-30 12:13:38.098  1059  1059 D CarrierSvcBindHelper: onPackageModified: kariera.trenera.proba
+12-30 12:13:38.108  1059  1059 D ImsResolver: maybeAddedImsService, packageName: kariera.trenera.proba
+12-30 12:13:38.281  3452  3452 W ziparchive: Unable to open '/data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/base.dm': No such file or directory
+12-30 12:13:38.281  3452  3452 W ziparchive: Unable to open '/data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/base.dm': No such file or directory
+12-30 12:13:38.282  3452  3452 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/kariera.trenera.proba
+12-30 12:13:38.327  3452  3452 V GraphicsEnvironment: ANGLE Developer option for 'kariera.trenera.proba' set to: 'default'
+12-30 12:13:38.328  3452  3452 V GraphicsEnvironment: ANGLE GameManagerService for kariera.trenera.proba: false
+12-30 12:13:38.831  3452  3513 I cr_VariationsUtils: Failed reading seed file "/data/user/0/kariera.trenera.proba/app_webview/variations_seed_new"
+12-30 12:13:38.831  3452  3513 I cr_VariationsUtils: Failed reading seed file "/data/user/0/kariera.trenera.proba/app_webview/variations_seed"
+12-30 12:13:38.864   513   549 I ActivityManager: Start proc 3521:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {kariera.trenera.proba/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 12:13:39.024  3521  3521 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-30 12:13:39.036  3452  3552 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-30 12:13:39.934  3452  3558 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/kariera.trenera.proba/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-30 12:13:39.934  3452  3558 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-30 12:13:39.937  3452  3558 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/kariera.trenera.proba/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-30 12:13:39.937  3452  3558 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-30 12:13:40.021   513   590 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{59ffb5a com.google.android.as/10117} BLOCKED
+12-30 12:13:40.134   513   549 I ActivityManager: Start proc 3674:com.google.android.webview:webview_apk/u0a123 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-30 12:13:40.679   513  2332 D CoreBackPreview: Window{4e30f54 u0 kariera.trenera.proba/kariera.trenera.proba.Main}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6d3ae43, mPriority=0}
+12-30 12:13:41.004   513   537 W ziparchive: Unable to open '/data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/base.dm': No such file or directory
+12-30 12:13:41.005   513   537 I ActivityTaskManager: Displayed kariera.trenera.proba/.Main: +3s176ms
+12-30 12:13:41.120  3674  3722 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-30 12:13:41.225  1577  1577 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kariera.trenera.proba fieldId=-1 fieldName=null extras=null}, false)
+12-30 12:13:41.757   513  2625 W InputManager-JNI: Input channel object '9b2f72f Splash Screen kariera.trenera.proba (client)' was disposed without first being removed with the input manager!
+12-30 12:13:41.900  3674  3722 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-30 12:13:41.974  3674  3721 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-30 12:13:41.975  3674  3721 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-30 12:13:42.864   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{be07fa4 com.google.android.youtube/10138} BLOCKED
+12-30 12:13:42.864   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{252810d com.google.android.googlequicksearchbox/10120} BLOCKED
+12-30 12:13:42.865   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{d8ed6d3 com.google.android.apps.messaging/10111} BLOCKED
+12-30 12:13:42.865   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{59ffb5a com.google.android.as/10117} BLOCKED
+12-30 12:13:42.865   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{8332109 com.google.android.gm/10144} BLOCKED
+12-30 12:13:42.865   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{7cbff0e com.google.android.partnersetup/10104} BLOCKED
+12-30 12:13:42.865   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{c660d2f com.android.remoteprovisioner/10149} BLOCKED
+12-30 12:13:42.865   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{d21f3c com.google.android.apps.youtube.music/10121} BLOCKED
+12-30 12:13:45.483  1391  3346 I BlockstoreStorage: Clearing Blockstore Data for package kariera.trenera.proba [CONTEXT service_id=258 ]
+12-30 12:13:45.673  1140  3945 W .gms.persistent: Verification of int org.chromium.base.ApplicationStatus.getStateForApplication() took 161.928ms (55.58 bytecodes/s) (1560B approximate peak alloc)
+12-30 12:13:45.683  1140  2649 I FontLog : Package kariera.trenera.proba has no metadata [CONTEXT service_id=132 ]
+12-30 12:13:51.177  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 12:13:51.177  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 12:13:51.177  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.177  1875  2189 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.177  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 12:13:51.177  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 12:13:51.177  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.177  1875  2189 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.178  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 12:13:51.178  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 12:13:51.178  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.178  1875  2189 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.183  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 12:13:51.183  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 12:13:51.183  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.183  1875  2189 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.183  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 12:13:51.183  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 12:13:51.183  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.183  1875  2189 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.184  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 12:13:51.184  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 12:13:51.184  1875  2189 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 12:13:51.184  1875  2189 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 12:13:52.830  1875  4330 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@c56d9e1
+12-30 12:13:53.396   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{682d4 com.google.android.youtube/10138} BLOCKED
+12-30 12:13:53.396   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{29a7c7d com.google.android.googlequicksearchbox/10120} BLOCKED
+12-30 12:13:53.396   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{3634772 com.google.android.apps.messaging/10111} BLOCKED
+12-30 12:13:53.396   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{53657c3 com.google.android.apps.docs/10131} BLOCKED
+12-30 12:13:53.396   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{1b93bb3 com.google.android.apps.maps/10140} BLOCKED
+12-30 12:13:53.396   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{bb634f8 com.google.android.calendar/10122} BLOCKED
+12-30 12:13:53.397   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{ab2f840 com.google.android.settings.intelligence/10107} BLOCKED
+12-30 12:14:01.196   513  2626 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{7dcc685 com.google.android.gm/10144} BLOCKED
+12-30 12:14:03.614   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{2750e09 com.google.android.googlequicksearchbox/10120} BLOCKED
+12-30 12:14:03.614   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{a13e80e com.android.camera2/10143} BLOCKED
+12-30 12:14:03.615   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{402422f com.google.android.gm/10144} BLOCKED
+12-30 12:14:03.615   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{ab8064c com.google.android.apps.maps/10140} BLOCKED
+12-30 12:14:03.615   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{47ab03c com.google.android.apps.photos/10142} BLOCKED
+12-30 12:14:03.615   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{45781c5 com.android.remoteprovisioner/10149} BLOCKED
+12-30 12:14:05.585   513  1831 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{688bc0b com.google.android.settings.intelligence/10107} BLOCKED
+12-30 12:14:13.817   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{96f3024 com.google.android.googlequicksearchbox/10120} BLOCKED
+12-30 12:14:13.817   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{4daa78d com.google.android.gm/10144} BLOCKED
+12-30 12:14:13.817   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{4347d42 com.google.android.setupwizard/10116} BLOCKED
+12-30 12:14:13.817   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{b8fa153 com.google.android.settings.intelligence/10107} BLOCKED
+12-30 12:14:13.817   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{bc98628 com.google.android.projection.gearhead/10108} BLOCKED
+12-30 12:14:28.793   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{471e1ad com.google.android.as/10117} BLOCKED
+12-30 12:14:32.283   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{8e895f8 com.google.android.gm/10144} BLOCKED
+12-30 12:14:54.567   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{8bc8078 com.google.android.as/10117} BLOCKED
+12-30 12:14:55.663   513  1831 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{eae666 com.google.android.settings.intelligence/10107} BLOCKED
+12-30 12:15:03.548   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{553f6e7 com.google.android.googlequicksearchbox/10120} BLOCKED
+12-30 12:15:23.908   513   572 I AppsFilter: interaction: PackageSetting{5b6f05 kariera.trenera.proba/10174} -> PackageSetting{5e4bd34 com.google.android.apps.messaging/10111} BLOCKED
+12-30 12:17:49.724   513  2624 I ActivityManager: Force stopping kariera.trenera.proba appid=10174 user=0: from pid 7744
+12-30 12:17:49.724   513  2624 I ActivityManager: Killing 3452:kariera.trenera.proba/u0a174 (adj 0): stop kariera.trenera.proba due to from pid 7744
+12-30 12:17:49.736   513  2624 I ActivityManager: Killing 3521:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i0 (adj 0): isolated not needed
+12-30 12:17:49.736   513  2624 W ActivityTaskManager: Force removing ActivityRecord{17def47 u0 kariera.trenera.proba/.Main} t9 f}}: app died, no saved state
+12-30 12:17:49.739   513  2624 W InputManager-JNI: Input channel object '4e30f54 kariera.trenera.proba/kariera.trenera.proba.Main (client)' was disposed without first being removed with the input manager!
+12-30 12:17:49.851   513  1170 V ActivityManager: Got obituary of 3452:kariera.trenera.proba
+12-30 12:17:49.918  1059  1059 D CarrierSvcBindHelper: onHandleForceStop: [kariera.trenera.proba]
+12-30 12:17:51.853   513  2090 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=kariera.trenera.proba/.Main} from uid 2000
+12-30 12:17:51.870   513   532 D CoreBackPreview: Window{508a062 u0 Splash Screen kariera.trenera.proba}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@fe4906b, mPriority=0}
+12-30 12:17:51.872   513   549 I ActivityManager: Start proc 7791:kariera.trenera.proba/u0a174 for next-top-activity {kariera.trenera.proba/kariera.trenera.proba.Main}
+12-30 12:17:52.111  7791  7791 W ziparchive: Unable to open '/data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/base.dm': No such file or directory
+12-30 12:17:52.111  7791  7791 W ziparchive: Unable to open '/data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/base.dm': No such file or directory
+12-30 12:17:52.117  7791  7791 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/kariera.trenera.proba
+12-30 12:17:52.124  7791  7791 V GraphicsEnvironment: ANGLE Developer option for 'kariera.trenera.proba' set to: 'default'
+12-30 12:17:52.125  7791  7791 V GraphicsEnvironment: ANGLE GameManagerService for kariera.trenera.proba: false
+12-30 12:17:52.515   513   549 I ActivityManager: Start proc 7833:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {kariera.trenera.proba/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 12:17:52.520  7791  7830 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-30 12:17:52.571  7791  7827 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-30 12:17:52.573  7833  7833 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-30 12:17:52.743   513  1170 D CoreBackPreview: Window{723edf5 u0 kariera.trenera.proba/kariera.trenera.proba.Main}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dc811fb, mPriority=0}
+12-30 12:17:53.130   513   537 W ziparchive: Unable to open '/data/app/~~nzzuHjo_4yO6KNbmLZY_-A==/kariera.trenera.proba-dZFjeFD_6OORd0wK4k0_8w==/base.dm': No such file or directory
+12-30 12:17:53.131   513   537 I ActivityTaskManager: Displayed kariera.trenera.proba/.Main: +1s276ms
+12-30 12:17:53.187  1577  1577 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kariera.trenera.proba fieldId=-1 fieldName=null extras=null}, false)
+12-30 12:17:53.551   513  2171 D CoreBackPreview: Window{508a062 u0 Splash Screen kariera.trenera.proba EXITING}: Setting back callback null
+12-30 12:17:53.551   513  2090 W InputManager-JNI: Input channel object '508a062 Splash Screen kariera.trenera.proba (client)' was disposed without first being removed with the input manager!
