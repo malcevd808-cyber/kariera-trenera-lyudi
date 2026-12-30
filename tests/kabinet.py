@@ -35,6 +35,8 @@ FREQ = """years=>{const n={},end=D(G.y+years,7,1),bad=[];while(G.d<end){const f=
  if(G.u.sacked){n.sack=(n.sack||0)+1;const x=kbDue();if(!x)bad.push('уволен без разговора');G.u.sacked=0;G.u.conf=55;G.u.kb=null;continue}
  const x=kbNext();if(x){n[x.k]=(n[x.k]||0)+1;try{const t=KBT[x.k](x);t.a[x.k==='bid'?1:0].f()}catch(e){bad.push(x.k+': '+e.message)}G.u.kb.q=[];DLQ=[]}}return{n,bad}}"""
 
+# экран въезжает сбоку: меряем, когда он встал на место
+STILL = "Promise.race([Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>0))),new Promise(r=>setTimeout(r,3000))]).then(()=>0)"
 BOX = """()=>{const o=[],H=innerHeight,W=innerWidth;for(const e of document.querySelectorAll('.prb>*,.pra button,.prr .b,.prr .ch,.prl,.prt,.kb-pt')){const r=e.getBoundingClientRect();if(!r.width)continue;const n=e.className||e.tagName;if(r.bottom>H+1||r.top<-1||r.right>W+1||r.left<-1)o.push(n+' за краем');if(e.tagName==='BUTTON'&&r.height<(W>1000?44:34))o.push(n+' низкая: '+Math.round(r.height))}
 const b=document.querySelector('.prb').getBoundingClientRect(),t=document.querySelector('.prt').getBoundingClientRect(),l=document.querySelector('.prl').getBoundingClientRect();if(b.top<t.bottom-4&&b.height)o.push('ответы на шапке');if(l.right>b.left+2&&l.bottom>b.top)o.push('подпись на ответах');return[...new Set(o)]}"""
 
@@ -60,12 +62,12 @@ async def main():
                 for _ in range(60):
                     await pg.evaluate("KAB.wt&&KAB.wt()"); await pg.wait_for_timeout(60)
                     if await pg.query_selector('.pra'): break
-                await pg.wait_for_timeout(250); err += [f'{nm}, {k}: {x}' for x in await pg.evaluate(BOX)]; await pg.screenshot(path=os.path.join(OUT, f"kab_{'t' if vp is TABLET else 'p'}_{k}.jpg"), type='jpeg', quality=85)
+                await pg.wait_for_timeout(250); await pg.evaluate(STILL); err += [f'{nm}, {k}: {x}' for x in await pg.evaluate(BOX)]; await pg.screenshot(path=os.path.join(OUT, f"kab_{'t' if vp is TABLET else 'p'}_{k}.jpg"), type='jpeg', quality=85)
                 await pg.evaluate(f"ACT.kbA({0 if k != 'fire' else 1})")
                 for _ in range(60):
                     await pg.evaluate("KAB.wt&&KAB.wt()"); await pg.wait_for_timeout(60)
                     if await pg.query_selector('.prr .b'): break
-                await pg.wait_for_timeout(250); err += [f'{nm}, {k}, ответ: {x}' for x in await pg.evaluate(BOX)]; await pg.screenshot(path=os.path.join(OUT, f"kab_{'t' if vp is TABLET else 'p'}_{k}2.jpg"), type='jpeg', quality=85)
+                await pg.wait_for_timeout(250); await pg.evaluate(STILL); err += [f'{nm}, {k}, ответ: {x}' for x in await pg.evaluate(BOX)]; await pg.screenshot(path=os.path.join(OUT, f"kab_{'t' if vp is TABLET else 'p'}_{k}2.jpg"), type='jpeg', quality=85)
                 await pg.evaluate("ACT.kbN()"); await pg.wait_for_timeout(300); s = await pg.evaluate("cur().s")
                 if s != {'bid': 'deal', 'warn': 'hub', 'fire': 'jobs'}[k]: err.append(f'{nm}, {k}: после разговора экран {s}')
                 if k == 'warn':

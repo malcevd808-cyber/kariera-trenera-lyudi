@@ -74,7 +74,7 @@ async def main():
 
         async def fresh(club='Arsenal', vp=TABLET, off=False):
             err = []; pg = await b.new_page(viewport=vp); watch(pg, err)
-            if off: await pg.route('**/{klub,leto,telefon,baza,muzey,zadachi,centr}.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=''))
+            if off: await pg.route('**/{klub,leto,telefon,baza,muzey,zadachi,centr,stadion,prolet}.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=''))
             await career(pg, url, club); return pg, err
 
         pg, err = await fresh('Fulham'); r = await pg.evaluate(SAME, min(YEARS, 3)); err += r.pop('err'); print('   ', r); ok &= report('клуб: без действий всё как раньше', err); await pg.close()

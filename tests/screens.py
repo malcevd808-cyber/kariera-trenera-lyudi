@@ -27,7 +27,7 @@ async def main():
             await pg.evaluate("()=>{home();go('cups',{id:'CUP_ENG'})}"); await shot('cups')
             await pg.evaluate("()=>{home();go('pl',{id:uc().sq[0]})}"); await shot('player')
             await pg.evaluate("()=>{home();while(!userFx())endDay();go('pre')}"); await shot('pre')
-            await pg.evaluate("()=>{ACT.play();INT.end()}"); await pg.wait_for_timeout(2500); await shot('match')
+            await pg.evaluate("()=>{SET.sf=0;ACT.play();INT.end()}"); await pg.wait_for_timeout(2500); await shot('match')
             await pg.evaluate("()=>{MV.m.autoU=true;return MV.skip()}"); await pg.wait_for_timeout(1200); await shot('post')
             ok &= report('экраны ' + name, err); await pg.close()
         await b.close()

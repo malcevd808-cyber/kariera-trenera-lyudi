@@ -58,7 +58,7 @@ await new Promise(r=>setTimeout(r,330));const I=[...document.querySelectorAll('#
             await pg.evaluate("()=>{home();ACT.exit?0:0;window.Lp=ACT.load(1)}"); await shot('vhod')
             await pg.evaluate("()=>window.Lp"); await pg.wait_for_timeout(500)
             if await pg.evaluate("()=>document.querySelectorAll('.ld').length"): err.append('экран загрузки не закрылся после входа')
-            await pg.evaluate("()=>{home();while(!userFx())endDay();G.cer=null;G.sum=null;SET.intro=0;SET.m3=0;fixTac();go('pre');ACT.play()}"); await pg.wait_for_timeout(120); await shot('match_zagruzka')
+            await pg.evaluate("()=>{home();while(!userFx())endDay();G.cer=null;G.sum=null;SET.intro=0;SET.m3=0;SET.sf=0;fixTac();go('pre');ACT.play()}"); await pg.wait_for_timeout(120); await shot('match_zagruzka')
             try:
                 await pg.wait_for_function("()=>!document.querySelector('.ld')&&cur().s==='match'&&!MV.paused", timeout=20000); await pg.wait_for_timeout(700)
                 if not await pg.evaluate("()=>MV.v.adc&&MV.v.adc.width>2000"): err.append('щиты у поля не нарисованы')

@@ -90,7 +90,7 @@ const PRO = {
       this.job = 0;
       $('#tkl')?.classList.add('off');
       $('#prt')?.classList.add('on');
-      this.last = this.ft = this.fn = 0;
+      this.last = this.ft = this.fn = this.t1 = 0;
       SFX.on();
       requestAnimationFrame(x => this.loop(x, S));
     } catch (e) {
@@ -135,7 +135,8 @@ const PRO = {
     S.render(clamp(raw / 1000, 0, 0.08));
     const p = (S.time - S.t0) / S.flyT;
     SFX.lvl(0.04 + 0.16 * clamp(p, 0, 1));
-    if (S.flown) this.end();
+    // на очень медленном планшете пролёт не тянется дольше пятнадцати секунд
+    if (S.flown || t - (this.t1 = this.t1 || t) > 15000) this.end();
   },
   // сцена закрыта полностью, потом всё остальное
   end() {
