@@ -382,7 +382,9 @@ export class Kit {
       if (h) {
         h.K.near(this, f, h);
         // нападающих показывают крупно чаще всех: их головы собираются вместе с матчем, и первый гол не ждёт сборки
-        if (f.team != null && !f.nosh && k < 22 && k % 11 > 6) {
+        // на слабом планшете загрузка и так долгая: там подробная голова соберётся, когда понадобится
+        this.hd0 = this.hd0 || performance.now();
+        if (f.team != null && !f.nosh && k < 22 && k % 11 > 6 && performance.now() - this.hd0 < 6000) {
           await h.K.big(this, f, h);
           if (!this.hd1) for (const x of h.x || []) this.r.compile(x, this.c, this.s);
           this.hd1 = 1;
@@ -411,7 +413,18 @@ export class Kit {
       }
       // лёгкая голова и волосы стоят в конце списка: на крупном плане рисуется только тело
       if (n === 0) f.me.geometry.setDrawRange(n0[0], b ? n0[1] - h.n : n0[1]);
-      if (b) K.live(S, f, h);
+      if (b) {
+        // на среднем плане хватает половины волосков
+        const g = h.x[1] && h.x[1].geometry;
+        if (g && g.userData.half) {
+          const s = px < (h.hf ? 760 : 700) ? 1 : 0;
+          if (s !== h.hf) {
+            h.hf = s;
+            g.setDrawRange(0, s ? g.userData.half : g.index.count);
+          }
+        }
+        K.live(S, f, h);
+      }
     };
     f.show = function (v) {
       pr.show.call(f, v);
@@ -512,12 +525,14 @@ export class Kit {
       X[0].morphTargetInfluences = [0];
       if (h2.cap) h2.i.splice(h2.cap[0], h2.cap[1]);
       if (h2.i.length) {
-        const s = new T.Mesh(slim(strandGeo(G, h2)), strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs'), 1)),
+        const s = new T.Mesh(slim(strandGeo(G, h2, 1)), strandMat(await G.tex(S, 'pr'), await G.tex(S, 'vs'), 1)),
           R0 = starts(h2),
           F = flex(ob, h2, R0);
         s.material.userData.fine = 1;
         if (F) s.geometry.setAttribute('aF', new T.BufferAttribute(F, 4, true));
         h.fx = !!F;
+        // середина черепа: от неё волосы сдвигаются только наружу или вбок
+        s.material.userData.U.uS0.value.fromArray(G.bone(new Float32Array(3), 0, C0));
         h.rp = this.near3(h2.p, P, R0);
         strandSet(s.material, ob);
         s.material.userData.U.uWet.value = S.wet ? 0.8 : 0;
@@ -732,8 +747,8 @@ export class Kit {
       const n = Math.max(1, Math.ceil(dt / 0.012)),
         d = dt / n;
       for (let i = 0; i < 2; i++) {
-        const k = i ? 230 : 420,
-          c = i ? 10 : 14,
+        const k = i ? 260 : 460,
+          c = i ? 13 : 18,
           a = s.a[i],
           v = s.v[i];
         // a: отставание конца пряди от головы в метрах, v его скорость
@@ -743,7 +758,7 @@ export class Kit {
           a.addScaledVector(v, d);
         }
         const l = a.length();
-        if (l > 0.05) a.multiplyScalar(0.05 / l);
+        if (l > 0.03) a.multiplyScalar((0.03 + 0.025 * (1 - Math.exp((0.03 - l) / 0.025))) / l);
       }
       (h.vl = h.vl || new V3()).copy(E2);
     }

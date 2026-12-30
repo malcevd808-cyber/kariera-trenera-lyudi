@@ -3,7 +3,7 @@ import * as T from 'three';
 import { Pole3, rr, CROWD_VS, CROWD_FS } from './pole3.entry.js';
 import { Arena } from './pole3.arena.js';
 import { Skin, SKIN_VS, SKIN_FS, SEC, at, pt } from './stad.plan.js';
-import { sunOf, Sun, shaded, sky, groundMat, trees, movers, hills, glow } from './stad.world.js';
+import { sunOf, Sun, shaded, sky, groundMat, trees, town, houses, outskirts, movers, hills, glow } from './stad.world.js';
 
 const V3 = T.Vector3,
   lerp = (a, b, t) => a + (b - a) * t,
@@ -248,6 +248,26 @@ export class Stadion extends Pole3 {
       hor = GR.filter(g => !(ot && g === 195) && !(rz > 300 && g === 330)),
       cars = [],
       lamps = [],
+      brit = ot || small || /^(eng|anf|stj|avi|stb|cra|ell|sol|vic|eve|cel|ibr)$/.test(o.std.t),
+      free = (x, z, e = 0) =>
+        !(Math.abs(x) < hx + 18 + e && Math.abs(z) < hz + 18 + e) && !(Math.abs(x) < 14 + e && Math.abs(z) < 200) && !(Math.abs(z) < 14 + e && Math.abs(x) < 200) && !wet(x, z, 4 + e) && !inLot(x, z) && !(rz && z > rz - 12 - e && z < rz + 30 + e) && !(ot && Math.abs(x - 236) < 14 + e && z < 100) && !(ot && x > 224 && Math.abs(z - 96) < 14 + e) && !(o.oldPitch && Math.abs(x + SITE[0]) < 80 && Math.abs(z + SITE[1]) < 62),
+      TW = town(R, {
+        V: [-SZ / 2 - 9, ...GR, SZ / 2 + 9],
+        H: [-SZ / 2 - 9, ...hor, SZ / 2 + 9],
+        mid: 190,
+        small,
+        brit,
+        free,
+        // свободные углы между площадью и ближними улицами
+        infill: [
+          [hx + 20, 20, 184, 184],
+          [-184, 20, -hx - 20, 184],
+          [104, -184, 184, -hz - 20],
+          [-184, -184, -20, -hz - 20],
+          [20, hz + 20, 184, 184],
+          ...(ot ? [] : [[-184, hz + 20, -96, 184]]),
+        ].filter(q => !(q[0] < hx + 18 && q[2] > hx + 18 && q[1] < hz && q[3] < hz)),
+      }),
       land = cvs(N, N, (x, w) => {
         const X_ = v => (v + SZ / 2) * k,
           rect = (a, b, c, d, f) => {
@@ -255,30 +275,27 @@ export class Stadion extends Pole3 {
             x.fillRect(X_(a), X_(b), (c - a) * k, (d - b) * k);
           };
         rect(-SZ / 2, -SZ / 2, SZ / 2, SZ / 2, small ? '#5f7d41' : '#7b8766');
-        // кварталы: дворы, газоны, дорожки
-        for (let i = 0; i < 300; i++) {
-          x.fillStyle = `rgba(${small ? '82,120,52' : R() < 0.6 ? '88,118,62' : '150,146,132'},${0.18 + R() * 0.4})`;
-          x.fillRect(R() * w, R() * w, 20 + R() * 120, 14 + R() * 90);
-        }
-        const park = (a, b, c, d) => {
-          rect(a, b, c, d, '#567a38');
-          x.strokeStyle = '#b8b09a';
-          x.lineWidth = 2.4 * k;
+        // кварталы: дворы, сады, дорожки, поля
+        for (const [f, a, b, c, d] of TW.D) rect(a, b, c, d, f);
+        for (const [f, a, b, c, d, w] of TW.LN) {
+          x.strokeStyle = f;
+          x.lineWidth = (w ? 2.2 : 0.6) * k;
           x.beginPath();
           x.moveTo(X_(a), X_(b));
-          x.quadraticCurveTo(X_((a + c) / 2 + 20), X_(b + 8), X_(c), X_(d));
-          x.moveTo(X_(c), X_(b));
-          x.quadraticCurveTo(X_((a + c) / 2 - 24), X_((b + d) / 2), X_(a), X_(d));
+          if (w) x.quadraticCurveTo(X_((a + c) / 2 + 9), X_((b + d) / 2 - 7), X_(c), X_(d));
+          else x.lineTo(X_(c), X_(d));
           x.stroke();
-        };
-        this.parks = [];
-        for (let i = 0; i < 6; i++) {
-          const a = (R() - 0.5) * 900,
-            b = (R() - 0.5) * 900,
-            q = [a, b, a + 70 + R() * 90, b + 60 + R() * 70];
-          this.parks.push(q);
-          park(...q);
         }
+        // переулки внутри кварталов
+        for (const [a, b, c, d] of TW.lanes)
+          for (const [f, l] of [['#aaa79c', 8.4], ['#52565a', 5.4]]) {
+            x.strokeStyle = f;
+            x.lineWidth = l * k;
+            x.beginPath();
+            x.moveTo(X_(a), X_(b));
+            x.lineTo(X_(c), X_(d));
+            x.stroke();
+          }
         const road = (a, b, c, d) => {
           const go = (st, l, dash = []) => {
             x.strokeStyle = st;
@@ -424,47 +441,12 @@ export class Stadion extends Pole3 {
     this.s.add(hills(LU, X, R() * 6));
     // дома
     const sk = new Skin(),
-      free = (x, z, e = 0) =>
-        !(Math.abs(x) < hx + 18 + e && Math.abs(z) < hz + 18 + e) && !(Math.abs(x) < 14 + e && Math.abs(z) < 200) && !(Math.abs(z) < 14 + e && Math.abs(x) < 200) && !wet(x, z, 4 + e) && !inLot(x, z) && !(rz && z > rz - 12 - e && z < rz + 30 + e) && !(ot && Math.abs(x - 236) < 14 + e && z < 100) && !(o.oldPitch && Math.abs(x + SITE[0]) < 80 && Math.abs(z + SITE[1]) < 62) && !this.parks.some(q => x > q[0] - e && x < q[2] + e && z > q[1] - e && z < q[3] + e && e > 0),
-      road = v => GR.some(g => Math.abs(v - g) < 15),
-      BR = ['#8d5342', '#9a6450', '#7b4a3c', '#a8765d'],
-      LG = ['#c4bfb4', '#a4aab0', '#d3ccbd', '#8d959c', '#b8a68e'],
-      brit = ot || small || /^(eng|anf|stj|avi|stb|cra|ell|sol|vic|eve|cel|ibr)$/.test(o.std.t);
-    if (brit)
-      // ряды кирпичных домов с двускатными крышами
-      for (let z = ot ? 150 : hz + 60; z < 320; z += 26)
-        for (let x = -300; x < 300; x += 8.4) {
-          if (road(x) || road(z) || !free(x, z, 4) || Math.floor((x + 300) / 100) % 3 === 2) continue;
-          const c = BR[Math.floor(z / 26) & 3],
-            y = 6.2,
-            d = 4.6;
-          sk.box(x, 0, z, 8.4, y, 9.2, c, 4);
-          sk.quad([x - 4.2, y, z + d], [x + 4.2, y, z + d], [x + 4.2, y + 3.2, z], [x - 4.2, y + 3.2, z], '#5a4f4c', 7);
-          sk.quad([x + 4.2, y, z - d], [x - 4.2, y, z - d], [x - 4.2, y + 3.2, z], [x + 4.2, y + 3.2, z], '#5a4f4c', 7);
-          if (R() < 0.6) sk.box(x + 2.6, y + 2, z + 0.8, 0.8, 2.6, 1.1, '#7b4a3c');
-        }
-    for (let i = 0; i < (small ? 110 : 430); i++) {
-      const e = i > (small ? 60 : 250) ? 2100 : 1100,
-        x = (R() - 0.5) * e,
-        z = (R() - 0.5) * e,
-        d = Math.hypot(x, z),
-        w = 16 + R() * 28,
-        g = 14 + R() * 24,
-        h = small ? 6 + R() * 6 : d > 300 ? 9 + R() * R() * R() * 76 : 8 + R() * 12;
-      if (road(x) || road(z) || !free(x, z, 22) || (brit && z > hz + 40 && z < 334 && Math.abs(x) < 314)) continue;
-      if (cars.some(c => Math.abs(c[0] - x) < w / 2 + 6 && Math.abs(c[1] - z) < g / 2 + 6)) continue;
-      const q = R(),
-        c = q < 0.4 ? BR[(R() * 4) | 0] : LG[(R() * 5) | 0];
-      sk.box(x, 0, z, w, h, g, c, q < 0.62 ? 4 : q < 0.82 ? 2 : 1, 0, ['#6d6f70', '#7d7a72', '#5b5f63'][i % 3]);
-      if (d < 620) {
-        // бортик и надстройка на крыше
-        sk.box(x, h, z, w - 1.4, 0.5, g - 1.4, '#8c8d8a', 0, 0, ['#5d6062', '#6f6c66', '#777a7b'][i % 3]);
-        if (h > 8) sk.box(x + (R() - 0.5) * w * 0.4, h + 0.5, z + (R() - 0.5) * g * 0.4, 5, 2.4, 4, '#9a9c9c', 1);
-        if (h > 24) sk.box(x, h + 0.5, z, w * 0.5, 4, g * 0.5, c, 1);
-      }
-    }
+      road = v => GR.some(g => Math.abs(v - g) < 15);
+    houses(sk, TW.B, R);
+    outskirts(sk, TW, R, SZ, { wet, rz, small });
+    cars.push(...TW.CR);
     const CC = ['#d8dadb', '#25282c', '#8f959b', '#9c2b2b', '#2d4d78', '#e9e9e6', '#4b4f54'];
-    for (const [x, z] of cars.slice(0, 420)) {
+    for (const [x, z] of cars.slice(0, 900)) {
       const c = CC[(R() * 7) | 0];
       sk.box(x, 0.25, z, 1.8, 0.75, 4.2, c);
       sk.box(x, 1, z - 0.2, 1.5, 0.55, 2.1, '#1d2328', 0, 0, c);
@@ -523,15 +505,14 @@ export class Stadion extends Pole3 {
     const TR = [],
       tree = (x, z, h) => free(x, z, -6) && !cars.some(c => Math.abs(c[0] - x) < 5 && Math.abs(c[1] - z) < 6) && TR.push([x, z, h || 7 + R() * 5, R() * 6.3, R(), R()]);
     for (const g of GR.slice(1, 5)) for (let i = -330; i < 330; i += small ? 26 : 17) for (const e of [-10.5, 10.5]) (!road(i) && tree(g + e, i + R() * 3, 6.5 + R() * 2.5), hor.includes(g) && !road(i) && tree(i + R() * 3, g + e, 6.5 + R() * 2.5));
-    for (const q of this.parks) for (let i = 0; i < 16; i++) ((x, z) => !road(x) && !road(z) && tree(x, z))(lerp(q[0], q[2], R()), lerp(q[1], q[3], R()));
     for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) for (let n = 0; n < 5; n++) ((x, z) => !wet(x, z, 1) && !(rz && z > rz - 6) && !(nw && inLot(x, z)) && TR.push([x, z, 6 + R() * 2.5, R() * 6, R(), 0.2]))(i * (hx - 16) + (n - 2) * 5.4, j * (hz - 14) + (n % 2 ? 5 : -5));
-    for (let i = 0, n = 0; i < (small ? 240 : 150) && n < 3000; n++) {
-      const x = (R() - 0.5) * 820,
-        z = (R() - 0.5) * 820;
-      if (!road(x) && !road(z) && tree(x, z)) i++;
-    }
-    const woods = trees(LU, X, TR.slice(0, 520), { snow });
+    // вблизи деревья подробные, дальше простые
+    TW.TR.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+    const near = TR.concat(TW.TR.splice(0, Math.max(0, 420 - TR.length)));
+    const woods = trees(LU, X, near, { snow });
     this.s.add(woods);
+    const lo = TW.TR.concat(TW.FT).slice(0, 2600);
+    if (lo.length) this.s.add(trees(LU, X, lo, { snow, lo: 1 }));
     this.yd = [city, woods];
     this.walk(R, { hx, hz, small, GR, hor, wet, rz, ot, inLot });
     if (X.nt > 0.4) this.s.add(glow(X, P.s.N ? P.s.N.Y * 0.8 : 20, hx));

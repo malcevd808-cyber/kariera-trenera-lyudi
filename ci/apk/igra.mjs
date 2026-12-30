@@ -27,7 +27,7 @@ async function link(u) {
     if (M.has(d.id)) { M.get(d.id)(d); M.delete(d.id); }
     if (d.method === 'Runtime.exceptionThrown') err.push(JSON.stringify(d.params.exceptionDetails).slice(0, 300));
   };
-  const go = (method, params = {}) => new Promise((r, j) => { const n = ++id, t = setTimeout(() => j(new Error('нет ответа 90 с: ' + (params.expression || method).slice(0, 80))), 90000); M.set(n, d => { clearTimeout(t); r(d); }); s.send(JSON.stringify({ id, method, params })); });
+  const go = (method, params = {}) => new Promise((r, j) => { const n = ++id, t = setTimeout(() => j(new Error('нет ответа 240 с: ' + (params.expression || method).slice(0, 80))), 240000); M.set(n, d => { clearTimeout(t); r(d); }); s.send(JSON.stringify({ id, method, params })); });
   await go('Runtime.enable');
   const ev = async x => { const r = await go('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400)); return r.result.result.value; };
   const until = async (x, n = 90) => { for (let i = 0; i < n; i++) { if (await ev(`!!(${x})`)) return true; await W(1000); } return false; };
@@ -45,8 +45,9 @@ await g.ev("void go('squad')"); await W(25000); shot('3-sostav');
 await g.ev("(()=>{const p=uc().sq.map(P).sort((a,b)=>b.o-a.o)[2];go('pl',{id:p.id})})()").catch(e => console.log('карточка', e.message)); await W(20000); shot('4-igrok');
 need(await g.ev("Object.keys(BUI).length>5"), 'портреты нарисованы ' + (await g.ev('Object.keys(BUI).length')));
 }
-await g.ev("void(window.ZAMER=()=>{const P=POLE3;let r=P.ready;Object.defineProperty(P,'t0',{configurable:true,get:()=>performance.now(),set(){window.__t0=performance.now()}});Object.defineProperty(P,'ready',{configurable:true,get:()=>r,set(v){if(v&&!window.__rd)window.__rd=performance.now();r=v}})})");
-await g.ev("(async()=>{home();while(!userFx())endDay();SET.intro=0;SET.m3=SET.p3=1;SET.cam='tv';SET.spd=1;POLE3.err=POLE3.slow=POLE3.q=0;ZAMER();MV.done=MV.ov=0;MV.start(userFx())})()");
+await g.ev(fs.readFileSync(new URL('./zamer.js', import.meta.url), 'utf8') + ';0');
+await g.ev('ZAMER().then(()=>1)');
+await g.ev("(async()=>{home();while(!userFx())endDay();SET.intro=0;SET.m3=SET.p3=1;SET.cam='tv';SET.spd=1;POLE3.err=POLE3.slow=POLE3.q=0;MV.done=MV.ov=0;MV.start(userFx())})()");
 // перерыв не нужен: ждём, пока медленный эмулятор дорисует 3D. ZAMER ставит секундомер и не даёт игре уйти в плоский вид, пока 3D грузится
 await g.ev("Object.defineProperty(MV.m,'need',{get:()=>null,set(){}})").catch(e => console.log('need', e.message));
 let m3 = false;
@@ -59,6 +60,7 @@ for (let i = 0; i < 28 && !m3; i++) {
 need(m3, '3D-матч идёт');
 await W(20000); shot('5-match'); await W(20000); shot('6-match');
 if (m3) console.log('загрузка 3D-матча, мс', await g.ev('Math.round(window.__rd-window.__t0)'), 'память JS, МБ', await g.ev('Math.round(performance.memory.usedJSHeapSize/1e6)'), 'картинок и сеток', await g.ev('JSON.stringify(POLE3.S.r.info.memory)'));
+if (m3) console.log('программ', await g.ev('window.__pr'), 'по шагам, мс', await g.ev('Object.entries(window.__A1).sort((a,b)=>b[1][0]-a[1][0]).map(([k,v])=>k+" "+Math.round(v[0])+"×"+v[1]).join(" | ")'));
 if (m3) console.log(String(sh(`shell dumpsys meminfo ${PK}`) || '').split('\n').filter(x => /TOTAL PSS|Graphics:|GL mtrack|Native Heap:/.test(x)).join(' | '), '|', String(sh('shell dumpsys meminfo') || '').split('\n').filter(x => /webview.*(sandbox|Sandbox)|kariera/.test(x)).slice(0, 4).join(' | '));
 if (m3) console.log('кадр', await g.ev('POLE3.S?JSON.stringify([POLE3.S.r.info.render.calls,POLE3.S.r.info.render.triangles,POLE3.S.figs.length]):"плоский вид"'));
 await g.ev('MV.done=1;home();void saveGame()').catch(e => console.log(e.message)); await W(4000);

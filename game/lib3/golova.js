@@ -853,7 +853,7 @@ export const MOOD = {
 export const FEEL = {
   roar: { open: 0.66, parl: 0.45, elev: 0.75, bdown: 0.8, slit: 0.5, ncomp: 0.3, nel: 0.25, plat: 0.5, ndil: 0.5, bout: 0.1 },
   joy: { pull: 0.9, elev: 1, open: 0.36, parl: 0.42, slit: 0.6, bout: 0.45, nel: 0.6 },
-  sad: { bin: 1.5, dep: 1, comp: 0.4, close: 0.3, elev: 0.3, prot: 0.2 },
+  sad: { bin: 1.35, bup: 0.15, dep: 0.42, comp: 0.35, close: 0.3, elev: 0.15 },
   mad: { bdown: 1.5, slit: 0.4, ncomp: 0.9, open: 0.3, parl: 0.7, depr: 0.45, ndil: 0.9, elev: 0.5, nel: 0.4 },
   grim: { bdown: 0.9, bin: 0.6, comp: 1, dep: 0.8, slit: 0.4, retr: 0.4, elev: 0.3, ndil: 0.3 },
   pain: { close: 0.92, wide: -0.9, bdown: 0.9, bin: 0.8, ncomp: 0.9, elev: 1, parl: 0.7, open: 0.2, retr: 0.5, nel: 0.7 },

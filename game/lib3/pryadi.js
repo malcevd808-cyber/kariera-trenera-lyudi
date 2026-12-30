@@ -1616,6 +1616,7 @@ export function strandMat(tex, vs, live) {
     uW: { value: new T.Vector3() },
     tV: { value: vs },
     uMo: { value: 0 },
+    uS0: { value: new T.Vector3() },
     uS1: { value: new T.Vector3() },
     uS2: { value: new T.Vector3() },
   });
@@ -1630,14 +1631,14 @@ export function strandMat(tex, vs, live) {
     q.vertexShader = q.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\n' + VS_ + (live ? 'attribute vec3 aM;attribute vec4 aF;uniform float uMo;uniform vec3 uS1,uS2;' : '')
+        '#include <common>\n' + VS_ + (live ? 'attribute vec3 aM;attribute vec4 aF;uniform float uMo;uniform vec3 uS0,uS1,uS2;' : '')
       )
       .replace(
         '#include <begin_vertex>',
         '#include <begin_vertex>\n' +
           // борода идёт за челюстью, свободные концы волос отстают от головы и не заходят внутрь неё
           (live
-            ? 'transformed+=aM*uMo*.001;if(aF.x>0.){vec3 sw=mix(uS1,uS2,aF.y)*aF.x*(.7+.6*aF.y);sw-=normal*min(dot(sw,normal),0.);transformed+=sw;}\n'
+            ? 'transformed+=aM*uMo*.001;if(aF.x>0.){vec3 sw=mix(uS1,uS2,aF.y)*aF.x*(.7+.6*aF.y);vec3 ho=normalize(position-uS0);sw-=ho*min(dot(sw,ho),0.);transformed+=sw;}\n'
             : '') +
           'vS=aS;vP3=position*100.;vec3 oT=aT;\n#ifdef USE_SKINNING\noT=mat3(skinMatrix)*oT;\n#endif\nvT=normalMatrix*oT;'
       );
@@ -1712,7 +1713,8 @@ export function strandSet(m, ob) {
   U.uG.value = Math.max(ob.gy || 0, ob.hc === 6 ? 0.4 : 0) * 0.8;
 }
 // сетка прядей в кости головы
-export function strandGeo(K, o) {
+// half: сначала каждый второй волос, потом остальные. Издалека рисуется только первая половина
+export function strandGeo(K, o, half) {
   const g = new T.BufferGeometry(),
     n = o.p.length / 3,
     N = new Float32Array(o.n);
@@ -1724,11 +1726,31 @@ export function strandGeo(K, o) {
   // верхние пряди рисуются первыми: закрытое ими видеокарта пропускает
   const m = o.i.length,
     I = n > 65535 ? new Uint32Array(m) : new Uint16Array(m);
-  for (let a = 0, b = m - 3; b >= 0; a += 3, b -= 3) {
-    I[a] = o.i[b];
-    I[a + 1] = o.i[b + 1];
-    I[a + 2] = o.i[b + 2];
-  }
+  if (half) {
+    const R = starts(o),
+      S = new Uint8Array(n);
+    // чётность волоса по порядку: шапка, ворс и всё сплошное остаётся в первой половине
+    for (let i = 0, q = 0; i < n; i++) {
+      if (R[i] === i) q++;
+      const k = o.c[i * 3 + 2];
+      S[i] = R[i] === i ? (k > 0.3 && k < 0.5) || k < 0 || k >= 1.5 || (k > 0.19 && k < 0.29) || (k > 0.7 && k < 0.8) ? 0 : q & 1 : S[R[i]];
+    }
+    let a = 0;
+    for (const e of [0, 1]) {
+      for (let b = m - 3; b >= 0; b -= 3)
+        if (S[o.i[b]] === e) {
+          I[a++] = o.i[b];
+          I[a++] = o.i[b + 1];
+          I[a++] = o.i[b + 2];
+        }
+      if (!e && a < m) g.userData.half = a;
+    }
+  } else
+    for (let a = 0, b = m - 3; b >= 0; a += 3, b -= 3) {
+      I[a] = o.i[b];
+      I[a + 1] = o.i[b + 1];
+      I[a + 2] = o.i[b + 2];
+    }
   g.setIndex(new T.BufferAttribute(I, 1));
   return g;
 }
@@ -1752,13 +1774,16 @@ export function flex(ob, o, R) {
     { p, c } = o;
   let any = 0;
   if (ob.hs === 34 || !ob.hs) return null;
+  // тугие кудри и афро пружинят, а не развеваются
+  const S = styleOf(ob),
+    z = S && (S.k === 'c' || S.k === 'a') ? 0.45 : 1;
   for (let i = 0; i < n; i++) {
     const k = c[i * 3 + 2];
     // борода, брови, ресницы, шапка и ворс
     if (k < 0 || k >= 0.5 || (k > 0.19 && k < 0.29)) continue;
     const r = R[i] * 3,
       d = Math.hypot(p[i * 3] - p[r], p[i * 3 + 1] - p[r + 1], p[i * 3 + 2] - p[r + 2]),
-      f = clamp((d - 1.2) / 15, 0, 1) ** 1.25;
+      f = clamp((d - 1.2) / 15, 0, 1) ** 1.25 * z;
     if (f < 0.01) continue;
     F[i * 4] = Math.round(f * 255);
     F[i * 4 + 1] = (((R[i] * 2654435761) >>> 0) / 4294967296) * 255;
