@@ -1,0 +1,19 @@
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+[2 с] npm
+
+  game/src/trx.js  1.2mb ⚠️
+
+⚡ Done in 123ms
+[2 с] lib3
+-rw-r--r-- 1 runner runner 1223722 Dec 30 12:36 game/src/trx.js
+
+[3 с] web
+[5 с] pip
+    Manchester United писем 541 подписано 16 в основу 6 {'travma': 29, 'trenirovka': 70, 'sluh': 33, 'kontrakt': 27, 'okno': 7, 'debyut': 6, 'arenda': 51, 'porazhenie': 4, 'pressa': 26, 'bolelshiki': 22, 'pobeda': 3, 'gol': 23, 'akademiya': 35, 'trofey': 19, 'perehod': 166, 'uvolnenie': 16, 'nichya': 4} {'Следующая встреча': 'bolelshiki', 'Переход': 'perehod', 'Приглашение на предсезонный турнир': 'trofey', 'Дерби': 'derbi', '«Lyon» хочет Diogo Dalot': 'sluh', 'Ничья': 'nichya', 'Лидер чемпионата': 'pobeda', 'Лучший бомбардир': 'gol', 'Договор подписал совет директоров': 'kontrakt', 'Травма в сборной: Tielemans': 'travma', 'Победа': 'pobeda', 'Вызовы в сборные: 14': 'arenda', 'Поражение': 'porazhenie', 'Травма: Diogo Dalot': 'travma', 'Carlos Baleba пропустит матч': 'arenda', 'Агент требует надбавку': 'kontrakt', 'Развитие игроков за месяц': 'trenirovka', 'Травма: Matheus Cunha': 'travma', 'Вызовы в сборные: 13': 'arenda', '«Werder Bremen» хочет Diogo Dalot': 'sluh', '«Nordsjælland» хочет Ethan Wheatley': 'sluh', 'Кто бьёт пенальти': 'gol', 'Скучает по дому': 'arenda', 'Noussair Mazraoui удалён': 'arenda', 'Diogo Dalot пропустит матч': 'arenda', 'Bruno Fernandes пропустит матч': 'arenda', 'Травма на тренировке: Amad Diallo': 'travma', 'Матч ради больницы': 'bolelshiki', 'Дыра в бюджете': 'kontrakt'}
+    Al-Hilal писем 527 подписано 12 в основу 2 {'travma': 32, 'trenirovka': 70, 'sluh': 41, 'kontrakt': 25, 'okno': 7, 'debyut': 8, 'arenda': 55, 'porazhenie': 4, 'pressa': 36, 'bolelshiki': 27, 'pobeda': 6, 'gol': 22, 'akademiya': 37, 'trofey': 21, 'perehod': 103, 'uvolnenie': 28, 'nichya': 5} {'Следующая встреча': 'bolelshiki', 'Переход': 'perehod', 'Приглашение на предсезонный турнир': 'trofey', 'Дерби': 'derbi', '«Thun» хочет Mohammed Mahzari': 'sluh', 'Победа': 'pobeda', 'Лидер чемпионата': 'pobeda', 'Лучший бомбардир': 'gol', 'Договор подписал совет директоров': 'kontrakt', 'Вы тренер месяца': 'pobeda', 'Mohamed Kanno пропустит матч': 'arenda', 'Поражение': 'porazhenie', 'Королевский кубок: 1/4 финала': 'bolelshiki', 'Зимнее окно открыто': 'okno', 'Королевский кубок: 1/2 финала': 'bolelshiki', 'Отчёт по молодым игрокам': 'akademiya', 'Травля в соцсетях': 'pressa', 'Крупное поражение': 'porazhenie', 'Вызовы в сборные: 14': 'arenda', 'Вирус в раздевалке': 'travma', 'Развитие игроков за месяц': 'trenirovka', 'Первый вызов: Al-Yousef': 'debyut', '«Sporting CP» хочет Rúben Neves': 'sluh', 'Crysencio Summerville пропустит матч': 'arenda', 'Ничья': 'nichya', 'Новое меню': 'trenirovka', 'Darwin Núñez пропустит матч': 'arenda'}
+ОШИБКИ картинки, юниоры, загрузка, звук
+    нет файла img/tr/ENG_m.webp
+[102 с] тест media код 1
+code 1
