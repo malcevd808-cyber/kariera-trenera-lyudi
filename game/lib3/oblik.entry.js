@@ -1081,6 +1081,26 @@ export class Kit {
     }
     const A = rgb(HAIR[ob.hc]),
       B = rgb(TIP[S.k === 'c' ? (ob.tc ?? ob.hc) : ob.hc]);
+    // без седины цвет зависит только от яркости образца: таблица на 256 значений вместо счёта на каждую точку
+    if (!gy) {
+      const c4 = new Uint8ClampedArray(1024),
+        U = new Uint32Array(c4.buffer),
+        O = new Uint32Array(D.buffer);
+      for (let v = 0; v < 256; v++) {
+        const r = v / 255,
+          w = (0.25 + 1.05 * r) * dk,
+          m = r * 0.75,
+          e = Math.max(0, r - 0.3) * (0.45 + 0.6 * r) * 78;
+        for (let y = 0; y < 3; y++) c4[v * 4 + y] = (A[y] + (B[y] - A[y]) * m) * w + e;
+        c4[v * 4 + 3] = 255;
+      }
+      for (let j = 0, q = h * z; j < h; j++) {
+        const s0 = ((((j + 0.5) * 256) / h) | 0) * 512;
+        for (let i = 0; i < z; i++) O[q++] = U[q0[s0 + ux[i]]];
+      }
+      x.putImageData(I, 0, 0);
+      return c;
+    }
     let t = h * z * 4;
     for (let j = 0; j < h; j++) {
       const s0 = (((j + 0.5) * 256) / h) | 0;

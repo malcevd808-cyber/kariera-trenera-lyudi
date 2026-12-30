@@ -890,8 +890,8 @@ export const MOOD = {
 };
 // чувства в матче на крупном плане: крик, радость, досада, злость, боль, усилие
 export const FEEL = {
-  roar: { open: 0.66, parl: 0.45, elev: 0.75, bdown: 0.8, slit: 0.5, ncomp: 0.3, nel: 0.25, plat: 0.5, ndil: 0.5, bout: 0.1 },
-  joy: { pull: 0.9, elev: 1, open: 0.36, parl: 0.42, slit: 0.6, bout: 0.45, nel: 0.6 },
+  roar: { open: 0.66, parl: 0.45, elev: 0.6, bdown: 0.8, slit: 0.5, ncomp: 0.2, nel: 0.1, plat: 0.5, ndil: 0.5, bout: 0.1 },
+  joy: { pull: 0.9, elev: 1, open: 0.36, parl: 0.42, slit: 0.6, bout: 0.15, bin: 0.5, bup: 0.3, nel: 0.6 },
   sad: { bin: 1.35, bup: 0.15, dep: 0.42, comp: 0.35, close: 0.3, elev: 0.15 },
   mad: { bdown: 1.5, slit: 0.4, ncomp: 0.9, open: 0.3, parl: 0.7, depr: 0.45, ndil: 0.9, elev: 0.5, nel: 0.4 },
   grim: { bdown: 0.9, bin: 0.6, comp: 1, dep: 0.8, slit: 0.4, retr: 0.4, elev: 0.3, ndil: 0.3 },
@@ -981,7 +981,7 @@ if(vC.z<.5){
  vec3 ir=uIris*(.36+1.25*g.r);ir=mix(ir,uIris*vec3(1.25,1.02,.72),smoothstep(.115,.075,d)*.3);col=mix(col,ir,i);col=mix(col,vec3(.012,.01,.01),smoothstep(.078,.068,d));
  col=mix(col,uIris*.12,smoothstep(.030,.0,abs(d-.196))*.75);
  gLid=gAO;gAO=smoothstep(.0,.62,gAO);col*=mix(.30,1.,gAO)*mix(.55,1.,smoothstep(-.34,-.12,(vMapUv.y-.86)/.28));
-}else{col=base*${GREY};if(vC.z>2.5){col=mix(col,vec3(.62,.585,.54),.55);gAO=min(1.,gAO+.5);gZ=smoothstep(-.89,-.86,vC.y);col*=vec3(1.24,1.20,1.13)*mix(.45,1.05,gZ);}}
+}else{col=base*${GREY};if(vC.z>2.5){col=mix(col,vec3(.62,.585,.54),.55);gAO=min(1.,gAO+.5);gZ=smoothstep(-.89,-.86,vC.y);col*=vec3(1.24,1.20,1.13)*mix(vec3(.4,.25,.21),vec3(1.05),gZ);}}
 col=toL(clamp(col,0.,1.));diffuseColor.rgb=col;`;
 export function skinMat(o) {
   const m = new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.62 });

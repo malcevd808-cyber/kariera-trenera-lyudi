@@ -1801,7 +1801,7 @@ export function flex(ob, o, R) {
   if (ob.hs === 34 || !ob.hs) return null;
   // тугие кудри и афро пружинят, а не развеваются
   const S = styleOf(ob),
-    z = S && (S.k === 'c' || S.k === 'a') ? 0.45 : 1;
+    z = S && (S.k === 'c' || S.k === 'a') ? 0.32 : 1;
   for (let i = 0; i < n; i++) {
     const k = c[i * 3 + 2];
     // борода, брови, ресницы, шапка и ворс
