@@ -17,6 +17,8 @@ case $P in
     cp -r $R/ci ci; cp game/src/trx.js /tmp/trx0.js; npm ci --no-audit --no-fund 2>&1 | tail -1; npm run lib3 2>&1 | tail -2
     cmp game/src/trx.js /tmp/trx0.js && echo 'trx.js из архива совпал с собранным заново'; du -sh game; P=${P#*-} ;;
 esac
+# at-<коммит>-apkm: та же проверка на игре из этого коммита, для сравнения
+case $P in at-*) X=${P#at-}; C=${X%%-*}; git fetch -q --depth 1 origin $C && rm -rf game && git checkout -q FETCH_HEAD -- game; P=${X#*-}; t "игра из $C" ;; esac
 case $P in oldtest-*) S0=$(cat ci/bylo.txt); git fetch -q --depth 1 origin $S0 && rm -rf game && git checkout -q FETCH_HEAD -- game; P=test-${P#oldtest-}; t 'исходная игра' ;; esac
 case $P in old-*) S0=$(cat ci/bylo.txt); git fetch -q --depth 1 origin $S0 && rm -rf game && git checkout -q FETCH_HEAD -- game; P=lab-${P#old-}; t 'исходная игра' ;; esac
 npm run lib3 2>&1 | tail -4 || exit 1; t lib3
